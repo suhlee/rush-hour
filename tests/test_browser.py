@@ -196,6 +196,27 @@ class BoardCase(unittest.TestCase):
             seen[key] = page.evaluate("() => __rushhour.carAverage(0)")
         return seen
 
+    def assertHighView(self):
+        view = self.page.evaluate("() => __rushhour.view()")
+        self.assertAlmostEqual(view["el"], 1.24, places=3, msg="the board is looked at from 71 degrees")
+        self.assertAlmostEqual(view["homeEl"], 1.24, places=3, msg="and a tap returns to that angle")
+        self.assertAlmostEqual(view["az"], 0.0, places=3, msg="the exit stays at three o'clock")
+
+    def assertGlossy(self, floor=215, spread=90):
+        """Every style paints a piece with a bright clearcoat and a shaded flank."""
+        for key in ("plastic", "wood", "city"):
+            self.page.evaluate("(k) => __rushhour.setTheme(k)", key)
+            self.page.wait_for_timeout(260)
+            self.page.evaluate("() => __rushhour.renderNow()")
+            self.page.wait_for_timeout(60)
+            for index in (0, 1, 2):
+                gloss = self.page.evaluate("(i) => __rushhour.carGloss(i)", index)
+                self.assertIsNotNone(gloss, f"{key} piece {index} painted nothing")
+                self.assertGreaterEqual(gloss["max"], floor,
+                                        f"{key} piece {index} has no highlight ({gloss})")
+                self.assertGreaterEqual(gloss["spread"], spread,
+                                        f"{key} piece {index} has no shaded side ({gloss})")
+
     def assertPainted(self):
         avg = self.page.evaluate("() => __rushhour.canvasAverage()")
         self.assertIsNotNone(avg)
@@ -221,6 +242,15 @@ class FullWebGLTests(BoardCase):
         self.assertGreaterEqual(meshes, 10, "a piece is built from body, glass, wheels and lamps")
         self.assertFalse(page.evaluate("() => document.getElementById('glfail').classList.contains('show')"))
         self.assertEqual(self.errors, [])
+
+    def test_the_tray_fits_the_viewport(self):
+        page = self.page
+        box = page.evaluate("() => __rushhour.probe()['box']")
+        self.assertLessEqual(abs(box[0]), 1.0, "the tray's left edge stays on screen")
+        self.assertLessEqual(abs(box[1]), 1.0, "the tray's right edge stays on screen")
+        self.assertLessEqual(abs(box[2]), 1.0, "the tray's top edge stays on screen")
+        self.assertLessEqual(abs(box[3]), 1.0, "the tray's bottom edge stays on screen")
+        self.assertGreater(max(abs(box[0]), abs(box[1])), 0.9, "and the board fills the width")
 
     def test_a_piece_can_be_picked_and_dragged(self):
         page = self.page
@@ -394,6 +424,33 @@ class FlatBoardTests(BoardCase):
         self.assertTrue(page.evaluate("() => !!document.querySelector('#gl')"))
         self.assertPainted()
         self.assertEqual(self.errors, [], "the fallback must not throw")
+
+    def test_the_flat_board_is_looked_at_from_high_up(self):
+        self.assertHighView()
+
+    def test_the_flat_tray_fits_the_viewport(self):
+        page = self.page
+        corners = page.evaluate(
+            """() => {
+              const c = document.querySelector('#board canvas');
+              const r = c.getBoundingClientRect();
+              const corners = [[-0.42,-0.52,-0.42],[7.42,-0.52,-0.42],[-0.42,0.46,-0.42],[7.42,0.46,-0.42],
+                               [-0.42,-0.52,6.42],[7.42,-0.52,6.42],[-0.42,0.46,6.42],[7.42,0.46,6.42]];
+              return { rect: [r.left, r.top, r.width, r.height],
+                       pts: corners.map(q => __rushhour.project(q[0], q[1], q[2])) };
+            }"""
+        )
+        left, top, width, height = corners["rect"]
+        for p in corners["pts"]:
+            self.assertIsNotNone(p)
+            self.assertGreaterEqual(p["x"], left - 1, "the tray's left edge stays on screen")
+            self.assertLessEqual(p["x"], left + width + 1, "the tray's right edge stays on screen")
+            self.assertGreaterEqual(p["y"], top - 1, "the tray's far edge stays on screen")
+            self.assertLessEqual(p["y"], top + height + 1, "the tray's near edge stays on screen")
+
+    def test_the_flat_board_paints_glossy_pieces(self):
+        self.fresh(0)
+        self.assertGlossy()
 
     def test_the_flat_board_can_be_picked_and_dragged(self):
         page = self.page

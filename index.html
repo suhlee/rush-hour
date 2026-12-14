@@ -920,7 +920,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   /* the default seat is a high three-quarter view: ~62° down, so the 6×6 grid
    * reads at a glance and no car hides the one behind it, while the sides,
    * wheels and tray wall still show. The exit stays at 3 o'clock (az 0). */
-  const view = { az: 0.0, el: 1.08, azT: 0.0, elT: 1.08, home: { az: 0.0, el: 1.08 } };
+  const view = { az: 0.0, el: 1.24, azT: 0.0, elT: 1.24, home: { az: 0.0, el: 1.24 } };
   const TARGET = { x: 3.15, y: 0.05, z: 3.0 };
 
   const nowMs = function () { return performance.now(); };
@@ -1884,7 +1884,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     plastic: {
       stage: ["#3a4a66", "#1b2537", "#070b12"],
       glow: "rgba(170,205,255,.18)",
-      shadow: "rgba(3,7,14,.50)",
+      shadow: "rgba(3,7,14,.62)",
       base: 0x6f7a88, baseLip: 0x545e6c,
       rim: 0x9ca7b5, rimTop: 0xb7c1cf, rimHi: "rgba(255,255,255,.62)", rimLo: "rgba(28,38,54,.42)",
       floor: [0xa4afbd, 0xc2ccda], pocket: [0x939fae, 0xa6b1c0],
@@ -1902,12 +1902,12 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     wood: {
       stage: ["#5a3a24", "#2b1a0d", "#0a0603"],
       glow: "rgba(255,190,110,.20)",
-      shadow: "rgba(8,4,1,.55)",
+      shadow: "rgba(8,4,1,.66)",
       base: 0x4d3016, baseLip: 0x3a2210,
       rim: 0x6d4523, rimTop: 0x8a5a30, rimHi: "rgba(255,224,178,.45)", rimLo: "rgba(30,14,4,.55)",
       floor: [0xd8b172, 0xe7c894], pocket: [0xd2a967, 0xc79c5c],
       pocketLine: "rgba(255,240,205,.42)", pocketShade: "rgba(96,58,16,.26)",
-      mark: "rgba(120,78,28,.20)", mark2: "rgba(255,246,222,.65)",
+      mark: "rgba(104,66,22,.34)", mark2: "rgba(255,246,222,.65)",
       lane: "grain",
       exit: "brass", mouth: 0x2c1a09, mouthGlow: "#ffd88a",
       brass: 0xf2d489, brassDark: 0x8a6418,
@@ -1920,7 +1920,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     city: {
       stage: ["#d9f0fb", "#a7d4e9", "#7cb4ce"],
       glow: "rgba(255,255,255,.34)",
-      shadow: "rgba(30,54,70,.34)",
+      shadow: "rgba(30,54,70,.44)",
       base: 0x7d848d, baseLip: 0x626a74,
       rim: 0x63b95c, rimTop: 0x7fd070, rimHi: "rgba(228,255,214,.75)", rimLo: "rgba(28,72,24,.42)",
       floor: [0x6f7883, 0x848e9a], pocket: [0x6c7580, 0x79838f],
@@ -1987,28 +1987,56 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
   }
 
-  /* diffuse + ambient + a Blinn-Phong highlight: a glossy toy is mostly the
-   * highlight, and a matte one is not, so one number per style does it */
+  /* diffuse + ambient + a two-lobe specular: a broad coat that gives a
+   * surface its body of gloss, a tight clearcoat spark that reads as a
+   * polished edge, and a grazing rim that picks up the studio light along
+   * the silhouette.  A glossy toy is mostly these highlights, a matte one is
+   * not, so one number per style (gloss) still drives all of it. */
   function shaded(base, n, mid, gloss) {
     const c = rgbOf(base);
     if (typeof c === "string") return c;
     const lam = Math.max(0, n[0] * LIGHT_DIR[0] + n[1] * LIGHT_DIR[1] + n[2] * LIGHT_DIR[2]);
-    const amb = 0.34 + 0.12 * Math.max(0, n[1]);
-    const k = amb + 0.60 * lam;
-    let spec = 0;
+    const amb = 0.29 + 0.13 * Math.max(0, n[1]);
+    const k = amb + 0.62 * lam;
+    let spec = 0, warm = 0;
     if (gloss) {
       const vx = FLAT.eye[0] - mid[0], vy = FLAT.eye[1] - mid[1], vz = FLAT.eye[2] - mid[2];
       const vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
       const hx = LIGHT_DIR[0] + vx / vl, hy = LIGHT_DIR[1] + vy / vl, hz = LIGHT_DIR[2] + vz / vl;
       const hl = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1;
-      const sp = (n[0] * hx + n[1] * hy + n[2] * hz) / hl;
-      if (sp > 0) spec = Math.pow(sp, 26) * gloss * 240;
+      const sp = Math.max(0, (n[0] * hx + n[1] * hy + n[2] * hz) / hl);
+      spec = gloss * (sp * sp * sp * 40 + Math.pow(sp, 15) * 235);
+      const face = Math.min(1, Math.abs((n[0] * vx + n[1] * vy + n[2] * vz) / vl));
+      const rim = Math.pow(1 - face, 4);
+      spec += gloss * rim * 110;
+      warm = gloss * rim * 16;
     }
     return cssOf([
-      Math.min(255, c[0] * k + spec),
-      Math.min(255, c[1] * k + spec),
+      Math.min(255, c[0] * k + spec + warm),
+      Math.min(255, c[1] * k + spec + warm * 0.70),
       Math.min(255, c[2] * k + spec)
     ]);
+  }
+
+  /* the light the studio softbox throws across a top surface, in screen space:
+   * a hard-edged diagonal band with a hot core, the way a clearcoat mirrors a
+   * window.  Drawn over a cap, it is what turns flat paint into lacquer. */
+  function coatBand(box, spread, core, angle) {
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+    const len = Math.max(1, Math.hypot(box[2] - box[0], box[3] - box[1])) * 0.62;
+    return {
+      g: [cx - dx * len * 0.5, cy - dy * len * 0.5, cx + dx * len * 0.5, cy + dy * len * 0.5],
+      s: [
+        [0, "rgba(255,255,255,0)"],
+        [Math.max(0, 0.5 - spread), "rgba(255,255,255,0)"],
+        [Math.max(0, 0.5 - spread * 0.5), "rgba(255,255,255," + (core * 0.55).toFixed(3) + ")"],
+        [0.5, "rgba(255,255,255," + core.toFixed(3) + ")"],
+        [Math.min(1, 0.5 + spread * 0.5), "rgba(255,255,255," + (core * 0.22).toFixed(3) + ")"],
+        [Math.min(1, 0.5 + spread), "rgba(255,255,255,0)"],
+        [1, "rgba(255,255,255,0)"]
+      ]
+    };
   }
 
   /* ---------- projection: the same camera the 3D tray is seen through ---------- */
@@ -2195,10 +2223,61 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       if (p[1] < miny) miny = p[1];
       if (p[1] > maxy) maxy = p[1];
     }
-    const top = brightenOf(paint, opt && opt.hi != null ? opt.hi : 0.26);
-    const bot = darkenOf(paint, opt && opt.lo != null ? opt.lo : 0.10);
-    const fill = { g: [minx, miny, maxx, maxy], s: [[0, top], [0.55, brightenOf(paint, 0.05)], [1, bot]] };
-    pushFace(list, pts3, fill, { bias: opt && opt.bias, stroke: opt && opt.stroke, lw: 1.2 });
+    const top = opt && opt.hi != null ? opt.hi : 0.26;
+    const bot = opt && opt.lo != null ? opt.lo : 0.10;
+    /* the light comes from one place, so a top surface is bright where it
+     * faces that corner and rolls off to a shaded rim on the far side — a
+     * radial gradient sunk towards the light gives the plate the bulge a
+     * moulded roof has, instead of a flat wash of colour */
+    let mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < pts3.length; i++) { mx += pts3[i][0]; my += pts3[i][1]; mz += pts3[i][2]; }
+    mx /= pts3.length; my /= pts3.length; mz /= pts3.length;
+    const pA = flatProject(mx, sec.y, mz);
+    const pB = flatProject(mx - 0.45, sec.y, mz + 0.34);
+    let lx = -0.55, ly = 0.83;
+    if (pA && pB) {
+      const vx = pB[0] - pA[0], vy = pB[1] - pA[1];
+      const vl = Math.hypot(vx, vy);
+      if (vl > 0.5) { lx = vx / vl; ly = vy / vl; }
+    }
+    const cx0 = (minx + maxx) / 2, cy0 = (miny + maxy) / 2;
+    const rad = Math.hypot(maxx - minx, maxy - miny) * 0.62;
+    const bias = (opt && opt.bias) || 0;
+    pushFace(list, pts3, {
+      rad: [cx0 + lx * rad * 0.50, cy0 + ly * rad * 0.50, rad * 1.22],
+      s: [[0, brightenOf(paint, top)], [0.38, brightenOf(paint, top * 0.30)],
+          [0.78, darkenOf(paint, bot * 0.45)], [1, darkenOf(paint, bot)]]
+    }, { bias: bias, stroke: opt && opt.stroke, lw: 0.9 });
+    /* the moulded lip: a bevel ring inside the outline, bright where it faces
+     * the light and shaded where it turns away.  This rolled edge is what
+     * separates a moulded, glossy part from a printed flat one. */
+    const bevel = opt && opt.bevel != null ? opt.bevel : 0.84;
+    if (bevel < 0.999 && pts3.length > 3) {
+      const cen = at(0, 0, sec.y);
+      const lh = norm3([LIGHT_DIR[0], 0, LIGHT_DIR[2]]);
+      const n = outline.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const o0 = pts3[i], o1 = pts3[j];
+        const i0 = at(outline[i][0] * bevel, outline[i][1] * bevel, sec.y);
+        const i1 = at(outline[j][0] * bevel, outline[j][1] * bevel, sec.y);
+        let nx = (o0[0] + o1[0]) / 2 - cen[0], nz = (o0[2] + o1[2]) / 2 - cen[2];
+        const nl = Math.sqrt(nx * nx + nz * nz) || 1;
+        nx /= nl; nz /= nl;
+        const d = nx * lh[0] + nz * lh[2];
+        const col = d > 0 ? lightenOf(paint, d * (opt && opt.lipHi != null ? opt.lipHi : 0.85))
+                          : darkenOf(paint, -d * (opt && opt.lipLo != null ? opt.lipLo : 0.55));
+        pushFace(list, [o0, o1, i1, i0], col, { bias: bias - 0.015 });
+      }
+    }
+    /* the clearcoat: one wide, soft reflection over the paint — the sheet of
+     * light a softbox lays on a lacquered roof, not a scratch across it */
+    if (opt && opt.gloss > 0.04) {
+      const box = [minx, miny, maxx, maxy];
+      const angle = opt.angle == null ? -0.62 : opt.angle;
+      const core = Math.min(0.18, opt.gloss * 0.18);
+      pushFace(list, pts3, coatBand(box, opt.spread || 0.52, core, angle), { bias: bias - 0.02 });
+    }
   }
 
   /* a round highlight lying on a horizontal surface, as a radial glow */
@@ -2217,7 +2296,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     }
     pushFace(list, ring, {
       rad: [p[0], p[1], rad],
-      s: [[0, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [0.55, "rgba(255,255,255," + (alpha * 0.35).toFixed(2) + ")"], [1, "rgba(255,255,255,0)"]]
+      s: [[0, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [0.42, "rgba(255,255,255," + (alpha * 0.46).toFixed(2) + ")"], [0.72, "rgba(255,255,255," + (alpha * 0.14).toFixed(2) + ")"], [1, "rgba(255,255,255,0)"]]
     }, { bias: -0.19 });
   }
 
@@ -2420,6 +2499,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     g.fillStyle = grad;
     g.fill();
 
+    paintWoodGrain(g, stl);
     paintPockets(g, stl);
 
     /* the mould falls off towards the tray's edges */
@@ -2474,24 +2554,72 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         [5.12, 0.007, az - 0.14], [4.60, 0.007, az - 0.14]
       ], stl.mark2);
       paintFaces(g, marks, false);
-    } else {
-      /* walnut: long grain running the length of the tray */
-      const rnd = makeRand(37);
-      g.strokeStyle = stl.mark;
-      for (let i = 0; i < 22; i++) {
-        const z = rnd() * SIZE;
-        const w = Math.max(1, FLAT.w / (i % 3 ? 640 : 380));
-        g.lineWidth = w;
-        const a1 = flatProject(0, 0.005, z);
-        const b1 = flatProject(SIZE * 0.5, 0.005, z + (rnd() - 0.5) * 0.5);
-        const c1 = flatProject(SIZE, 0.005, z + (rnd() - 0.5) * 0.5);
-        if (!a1 || !b1 || !c1) continue;
-        g.beginPath();
-        g.moveTo(a1[0], a1[1]);
-        g.quadraticCurveTo(b1[0], b1[1], c1[0], c1[1]);
-        g.stroke();
-      }
     }
+
+    paintVarnish(g, stl);
+  }
+
+  /* walnut: long grain running the length of the tray.  Painted under the
+   * pockets, because a recess cuts through the grain rather than under it. */
+  function paintWoodGrain(g, stl) {
+    if (stl.lane !== "grain") return;
+    const rnd = makeRand(37);
+    g.strokeStyle = stl.mark;
+    for (let i = 0; i < 22; i++) {
+      const z = rnd() * SIZE;
+      const w = Math.max(1, FLAT.w / (i % 3 ? 640 : 380));
+      g.lineWidth = w;
+      const a1 = flatProject(0, 0.005, z);
+      const b1 = flatProject(SIZE * 0.5, 0.005, z + (rnd() - 0.5) * 0.5);
+      const c1 = flatProject(SIZE, 0.005, z + (rnd() - 0.5) * 0.5);
+      if (!a1 || !b1 || !c1) continue;
+      g.beginPath();
+      g.moveTo(a1[0], a1[1]);
+      g.quadraticCurveTo(b1[0], b1[1], c1[0], c1[1]);
+      g.stroke();
+    }
+    /* darker grain, the way the late growth rings of walnut read */
+    g.strokeStyle = "rgba(84,50,14,.30)";
+    const rnd2 = makeRand(91);
+    for (let i = 0; i < 9; i++) {
+      const z = rnd2() * SIZE;
+      g.lineWidth = Math.max(1.2, FLAT.w / (i % 2 ? 300 : 210));
+      const a1 = flatProject(0, 0.005, z);
+      const b1 = flatProject(SIZE * 0.5, 0.005, z + (rnd2() - 0.5) * 0.9);
+      const c1 = flatProject(SIZE, 0.005, z + (rnd2() - 0.5) * 0.9);
+      if (!a1 || !b1 || !c1) continue;
+      g.beginPath();
+      g.moveTo(a1[0], a1[1]);
+      g.quadraticCurveTo(b1[0], b1[1], c1[0], c1[1]);
+      g.stroke();
+    }
+  }
+
+  /* the oiled finish, for the wooden tray: a broad sweep of light where the
+   * varnish mirrors the softbox, and a deep shade where it stops.  Laid over
+   * the pockets, the way a coat of oil covers the whole board. */
+  function paintVarnish(g, stl) {
+    if (stl.lane !== "grain") return;
+    const vp = [];
+    const ring = rrOutline(3.01, 3.01, 0.36, 6);
+    for (let i = 0; i < ring.length; i++) {
+      const p = flatProject(3 + ring[i][0], 0, 3 + ring[i][1]);
+      if (p) vp.push(p);
+    }
+    if (vp.length < 5) return;
+    const q0 = flatProject(0.4, 0, 5.6), q1 = flatProject(5.6, 0, 0.4);
+    if (!q0 || !q1) return;
+    g.beginPath();
+    g.moveTo(vp[0][0], vp[0][1]);
+    for (let i = 1; i < vp.length; i++) g.lineTo(vp[i][0], vp[i][1]);
+    g.closePath();
+    const vg = g.createLinearGradient(q0[0], q0[1], q1[0], q1[1]);
+    vg.addColorStop(0, "rgba(255,236,190,.20)");
+    vg.addColorStop(0.34, "rgba(255,226,170,.07)");
+    vg.addColorStop(0.62, "rgba(52,26,4,.06)");
+    vg.addColorStop(1, "rgba(40,18,2,.20)");
+    g.fillStyle = vg;
+    g.fill();
   }
 
   /* ---------- the tray's moulded rim, ramp and exit furniture ---------- */
@@ -2540,6 +2668,26 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       pushLitQuad(list, i0, i1, o1, o0, ref, stl.rimTop, 0.22, null);
     }
 
+    /* the moulded lip: a hairline of light along the rim's outer edge and the
+     * shade just inside it, which is what gives the tray a rolled edge instead
+     * of a cut one — the gloss on a plastic moulding lives on exactly this */
+    for (let i = 0; i < n - 1; i++) {
+      const j = i + 1;
+      const nx = nrm[i][0], nz = nrm[i][1];
+      const nx2 = nrm[j][0], nz2 = nrm[j][1];
+      const w = thick - 0.075;
+      const lipA = [edge[i][0] + nx * (w - 0.026), TRAY.top + 0.001, edge[i][1] + nz * (w - 0.026)];
+      const lipB = [edge[j][0] + nx2 * (w - 0.026), TRAY.top + 0.001, edge[j][1] + nz2 * (w - 0.026)];
+      const lipC = [edge[j][0] + nx2 * w, TRAY.top + 0.001, edge[j][1] + nz2 * w];
+      const lipD = [edge[i][0] + nx * w, TRAY.top + 0.001, edge[i][1] + nz * w];
+      pushFace(list, [lipA, lipB, lipC, lipD], stl.rimHi, { bias: -0.05 });
+      const inA = [edge[i][0], TRAY.top + 0.001, edge[i][1]];
+      const inB = [edge[j][0], TRAY.top + 0.001, edge[j][1]];
+      const inC = [edge[j][0] + nx2 * 0.020, TRAY.top + 0.001, edge[j][1] + nz2 * 0.020];
+      const inD = [edge[i][0] + nx * 0.020, TRAY.top + 0.001, edge[i][1] + nz * 0.020];
+      pushFace(list, [inA, inB, inC, inD], "rgba(20,26,36,.22)", { bias: -0.05 });
+    }
+
     /* the inside wall of the well, seen on the far side */
     const innerSecs = [{ y: 0.0, off: 0.0 }, { y: 0.20, off: 0.0 }];
     for (let s = 0; s < innerSecs.length - 1; s++) {
@@ -2575,9 +2723,17 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     });
 
     if (t.exit === "brass") {
-      flatBox(list, 6.90, 0.0, EXIT_ROW + 0.5, 0.60, 0.055, 0.88, stl.brass, { gloss: 0.55 });
-      /* a small tab that says where the way out is */
-      flatBox(list, 7.10, 0.0, EXIT_ROW + 0.5, 0.11, 0.19, 0.74, stl.brass, { gloss: 0.55 });
+      /* the brass plate: polished, so it mirrors the studio instead of being
+       * a yellow box — a dark-to-white sweep along its length */
+      const brassAt = function (u, v, y) { return [6.90 + u, y, EXIT_ROW + 0.5 + v]; };
+      metalBox(list, brassAt, -0.30, 0.30, -0.44, 0.44, 0.0, 0.055, stl.brass, { bias: -0.04 });
+      const tabAt = function (u, v, y) { return [7.10 + u, y, EXIT_ROW + 0.5 + v]; };
+      metalBox(list, tabAt, -0.055, 0.055, -0.37, 0.37, 0.0, 0.19, stl.brass, { bias: -0.04 });
+      /* the plate's own bright edge, and the shadow it casts on the tray */
+      pushFace(list, [
+        [6.90, 0.003, EXIT_ROW + 0.5 - 0.44], [6.90, 0.003, EXIT_ROW + 0.5 + 0.44],
+        [6.90, 0.058, EXIT_ROW + 0.5 + 0.44], [6.90, 0.058, EXIT_ROW + 0.5 - 0.44]
+      ], "rgba(255,246,214,.45)", { bias: -0.10 });
     } else if (t.exit === "arrow") {
       [EXIT_ROW + 0.11, EXIT_ROW + 0.89].forEach(function (z) {
         flatBox(list, 6.98, 0.02, z, 0.17, 0.26, 0.17, stl.cone, { gloss: 0.18 });
@@ -2672,14 +2828,15 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       { y: 0.300, hl: L / 2 - 0.008, hw: W / 2 - 0.008, r: 0.15 },
       { y: TOP, hl: L / 2 - 0.048, hw: W / 2 - 0.048, r: 0.115 }
     ];
-    const bodyShade = [0.46, 0.28, 0.13, 0.02, -0.05];
+    const bodyShade = [0.50, 0.30, 0.14, 0.01, -0.17];
     loft(list, bodySecs, at, ctr, {
       seg: SEG, gloss: body.gloss * 0.5,
       band: function (s) { return bodyShade[s] > 0 ? darkenOf(paint, bodyShade[s]) : lightenOf(paint, -bodyShade[s]); },
       bandGloss: function (s) { return s < 2 ? 0.03 : body.gloss * 0.5; }
     });
     cap(list, bodySecs[bodySecs.length - 1], at, paint, {
-      seg: SEG, hi: 0.30, lo: 0.14, stroke: "rgba(255,255,255,.28)"
+      seg: SEG, hi: 0.20, lo: 0.28, gloss: body.gloss * 0.92, spread: 0.50,
+      lipHi: 0.88, lipLo: 0.52, stroke: "rgba(255,255,255,.42)"
     });
 
     /* wheels, tucked under the body with just a sliver showing */
@@ -2728,7 +2885,17 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       bandGloss: function (s) { return s === 1 ? 1.0 : body.gloss * 0.45; }
     });
     /* the roof is the paint; the glass lies on it, at the nose and the tail */
-    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: 0.30, lo: 0.10 });
+    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: 0.30, lo: 0.10, gloss: body.gloss * 0.8, spread: 0.42, angle: -0.30 });
+    /* the greenhouse glass: a hard reflection running across each side, so
+     * the windows read as deep tinted glass catching the softbox */
+    [-1, 1].forEach(function (s) {
+      streakQuad(list, [
+        at(cabOff - cabLen / 2 + 0.03, s * (W / 2 - 0.070), TOP + 0.012),
+        at(cabOff + cabLen / 2 - 0.03, s * (W / 2 - 0.070), TOP + 0.012),
+        at(cabOff + cabLen / 2 - 0.075, s * (W / 2 - 0.098), ROOF - 0.026),
+        at(cabOff - cabLen / 2 + 0.045, s * (W / 2 - 0.098), ROOF - 0.026)
+      ], 0.5, -0.16);
+    });
     const seat = cabLen / 2 - 0.135;
     pushFace(list, [
       at(cabOff + seat, -W / 2 + 0.155, ROOF + 0.003), at(cabOff + seat, W / 2 - 0.155, ROOF + 0.003),
@@ -2739,15 +2906,15 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       at(cabOff - seat, W / 2 - 0.155, ROOF + 0.003), at(cabOff - seat, -W / 2 + 0.155, ROOF + 0.003)
     ], darkenOf(body.glassTop, 0.18), { bias: -0.05 });
     /* one streak of light down the windscreen */
-    pushFace(list, [
+    streakQuad(list, [
       at(cabOff + seat - 0.015, -W / 2 + 0.17, ROOF + 0.004), at(cabOff + seat - 0.085, -W / 2 + 0.17, ROOF + 0.004),
       at(cabOff + seat - 0.10, W / 2 - 0.20, ROOF + 0.004), at(cabOff + seat - 0.03, W / 2 - 0.20, ROOF + 0.004)
-    ], "rgba(255,255,255,.26)", { bias: -0.07 });
+    ], 0.34, -0.07);
 
     /* the paint's highlight, and the shade where the cabin rises out of it */
     if (body.gloss > 0.3) {
-      hotSpot(list, at, -L * 0.02, -W * 0.16, TOP + 0.005, W * 0.60, Math.min(0.30, body.gloss * 0.34));
-      hotSpot(list, at, cabOff, -W * 0.10, ROOF + 0.005, cabLen * 0.38, Math.min(0.26, body.gloss * 0.30));
+      hotSpot(list, at, -L * 0.16, W * 0.12, TOP + 0.005, Math.min(0.22, L * 0.18), Math.min(0.52, body.gloss * 0.58));
+      hotSpot(list, at, cabOff - cabLen * 0.16, W * 0.06, ROOF + 0.005, Math.min(0.14, cabLen * 0.18), Math.min(0.44, body.gloss * 0.48));
     }
     const footRing = rrOutline(cabLen / 2 + 0.055, W / 2 - 0.035, 0.12, 4);
     const footPts = [];
@@ -2771,9 +2938,13 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       for (let i = 0; i < 6; i++) {
         const u = -bl + 0.16 + i * (bl * 2 - 0.32) / 5;
         pushFace(list, [
-          at(bc + u - 0.010, -W / 2 + 0.09, 0.616), at(bc + u + 0.010, -W / 2 + 0.09, 0.616),
-          at(bc + u + 0.010, W / 2 - 0.09, 0.616), at(bc + u - 0.010, W / 2 - 0.09, 0.616)
-        ], darkenOf(paint, 0.20), { bias: -0.09, alpha: 0.8 });
+          at(bc + u - 0.008, -W / 2 + 0.09, 0.616), at(bc + u + 0.008, -W / 2 + 0.09, 0.616),
+          at(bc + u + 0.008, W / 2 - 0.09, 0.616), at(bc + u - 0.008, W / 2 - 0.09, 0.616)
+        ], darkenOf(paint, 0.14), { bias: -0.09, alpha: 0.7 });
+        pushFace(list, [
+          at(bc + u + 0.008, -W / 2 + 0.09, 0.616), at(bc + u + 0.016, -W / 2 + 0.09, 0.616),
+          at(bc + u + 0.016, W / 2 - 0.09, 0.616), at(bc + u + 0.008, W / 2 - 0.09, 0.616)
+        ], "rgba(255,255,255,.30)", { bias: -0.10 });
       }
     } else {
       /* a bonnet crease and the boot lid, the lines that say "pressed steel" */
@@ -2814,13 +2985,18 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         at(L / 2 + 0.007, W / 2, lampY + 0.22), at(L / 2 + 0.007, -W / 2, lampY + 0.22)
       ], { rad: [np[0], np[1], rad * 1.6], s: [[0, rgbaOf(stl.lamp, 0.26)], [1, "rgba(0,0,0,0)"]] }, { bias: -0.22 });
     }
-    /* one-piece bumpers: the same plastic, so the car reads as moulded */
+    /* one-piece bumpers: the same plastic, so the car reads as moulded —
+     * with a bright moulded lip along the top, which is where the light lands */
     [-1, 1].forEach(function (end) {
       const u = end * (L / 2 + 0.008);
       pushFace(list, [
         at(u, -0.30, 0.052), at(u, 0.30, 0.052),
         at(u, 0.30, 0.086), at(u, -0.30, 0.086)
       ], lightenOf(paint, 0.26), { bias: -0.07, alpha: 0.85 });
+      pushFace(list, [
+        at(u, -0.30, 0.084), at(u, 0.30, 0.084),
+        at(u, 0.30, 0.094), at(u, -0.30, 0.094)
+      ], "rgba(255,255,255,.42)", { bias: -0.09 });
     });
 
     /* the grille: three dark bars under the nose */
@@ -2846,13 +3022,27 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       });
     }
 
-    /* the sheen along the bonnet that tells glossy paint from matte */
+    /* the sheen along the bonnet that tells glossy paint from matte: a pair
+     * of hard clearcoat bands, one across the bonnet and one along the
+     * flank, exactly where a softbox would mirror in a real miniature */
     if (body.gloss > 0.2) {
-      const a = Math.min(0.18, body.gloss * 0.18);
+      const a = Math.min(0.26, body.gloss * 0.28);
       pushFace(list, [
-        at(-L * 0.06, -W * 0.30, TOP + 0.006), at(L * 0.30, -W * 0.24, TOP + 0.006),
-        at(L * 0.30, 0.02, TOP + 0.006), at(-L * 0.06, -0.02, TOP + 0.006)
-      ], "rgba(255,255,255," + a.toFixed(2) + ")", { bias: -0.14 });
+        at(-L * 0.06, -W * 0.32, TOP + 0.006), at(L * 0.34, -W * 0.26, TOP + 0.006),
+        at(L * 0.34, -W * 0.02, TOP + 0.006), at(-L * 0.06, -W * 0.08, TOP + 0.006)
+      ], "rgba(255,255,255," + (a * 0.35).toFixed(2) + ")", { bias: -0.14 });
+      pushFace(list, [
+        at(-L * 0.04, -W * 0.26, TOP + 0.007), at(L * 0.30, -W * 0.21, TOP + 0.007),
+        at(L * 0.30, -W * 0.13, TOP + 0.007), at(-L * 0.04, -W * 0.18, TOP + 0.007)
+      ], "rgba(255,255,255," + a.toFixed(2) + ")", { bias: -0.15 });
+      /* and the light that runs the length of the flank just under the belt */
+      [-1, 1].forEach(function (s) {
+        const v = s * (W / 2 - 0.004);
+        pushFace(list, [
+          at(-L / 2 + 0.08, v, 0.262), at(L / 2 - 0.08, v, 0.262),
+          at(L / 2 - 0.08, v, 0.286), at(-L / 2 + 0.08, v, 0.286)
+        ], "rgba(255,255,255," + Math.min(0.34, a * 0.85).toFixed(2) + ")", { bias: -0.08 });
+      });
     }
   }
 
@@ -2873,7 +3063,8 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     }
   }
 
-  /* a round brick stud standing on a roof */
+  /* a round brick stud standing on a roof: a turned cylinder with a bright
+   * top face, and the glint a moulded stud catches at this size */
   function carStud(list, at, u0, v0, y, r, h, color, capColor) {
     function st(u, v, yy) { return at(u0 + u, v0 + v, yy); }
     function sc(yy) { return at(u0, v0, yy); }
@@ -2881,10 +3072,12 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       { y: y, hl: r, hw: r, r: r * 0.99 },
       { y: y + h * 0.55, hl: r * 0.98, hw: r * 0.98, r: r * 0.97 },
       { y: y + h, hl: r * 0.90, hw: r * 0.90, r: r * 0.89 }
-    ], st, sc, { seg: 5, color: color, gloss: 0.3 });
+    ], st, sc, { seg: 5, color: color, gloss: 0.7 });
     cap(list, { y: y + h, hl: r * 0.90, hw: r * 0.90, r: r * 0.89 }, st, capColor, {
-      seg: 5, hi: 0.24, lo: 0.08, stroke: "rgba(255,255,255,.36)"
+      seg: 5, hi: 0.34, lo: 0.14, gloss: 0.8, spread: 0.5, lipHi: 0.55,
+      stroke: "rgba(255,255,255,.5)"
     });
+    hotSpot(list, st, -r * 0.28, r * 0.22, y + h + 0.002, r * 0.55, 0.5);
   }
 
   /* a round lens on the nose or the tail, glowing from its own centre */
@@ -2902,14 +3095,24 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     pushFace(list, pts, { rad: [cp[0], cp[1], rad], s: [[0, glow], [0.5, tint], [1, tint]] }, { bias: bias });
   }
 
-  /* a hub cap on the side of a wheel */
+  /* a hub cap on the side of a wheel, turned on a lathe: white flare at the
+   * centre, tinted steel at the rim */
   function carHub(list, at, u0, v, y0, r, color, bias) {
     const pts = [];
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2;
       pts.push(at(u0 + Math.cos(a) * r, v, y0 + Math.sin(a) * r));
     }
-    pushFace(list, pts, color, { bias: bias });
+    const c = at(u0, v, y0);
+    const e = at(u0 + r, v, y0);
+    const cp = flatProject(c[0], c[1], c[2]);
+    const ep = flatProject(e[0], e[1], e[2]);
+    if (!cp || !ep) { pushFace(list, pts, color, { bias: bias }); return; }
+    const rad = Math.max(1.5, Math.abs(ep[0] - cp[0]));
+    pushFace(list, pts, {
+      rad: [cp[0] - rad * 0.18, cp[1] - rad * 0.22, rad * 0.95],
+      s: [[0, "rgba(255,255,255,.92)"], [0.26, "rgba(255,255,255,.55)"], [0.52, color], [1, "rgba(22,24,30,.62)"]]
+    }, { bias: bias });
   }
 
   /* a soft specular streak lying across the paint, the way a metal finish
@@ -2920,8 +3123,81 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     if (!s0 || !s1) return;
     pushFace(list, [c0, at(u1, v0, y), at(u1, v1, y), c1], {
       g: [s0[0], s0[1], s1[0], s1[1]],
-      s: [[0, "rgba(255,255,255,0)"], [0.45, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [1, "rgba(255,255,255,0)"]]
+      s: [[0, "rgba(255,255,255,0)"], [0.30, "rgba(255,255,255," + (alpha * 0.30).toFixed(2) + ")"],
+          [0.46, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [0.56, "rgba(255,255,255," + alpha.toFixed(2) + ")"],
+          [1, "rgba(255,255,255,0)"]]
     }, { bias: -0.16 });
+  }
+
+  /* polished metal: dark chrome at the ends, a hard white flare where the
+   * studio light hits, tinted steel in between.  This is what makes a bumper
+   * read as chrome rather than as grey paint. */
+  function metalFill(box, tint) {
+    const c = typeof tint === "string" ? null : rgbOf(tint);
+    const hi = c ? cssOf([Math.min(255, c[0] * 0.55 + 150), Math.min(255, c[1] * 0.55 + 152), Math.min(255, c[2] * 0.55 + 155)]) : tint;
+    const mid = c ? cssOf([Math.min(255, c[0] * 0.92 + 18), Math.min(255, c[1] * 0.92 + 18), Math.min(255, c[2] * 0.92 + 18)]) : tint;
+    const lo = c ? cssOf([c[0] * 0.30, c[1] * 0.32, c[2] * 0.36]) : tint;
+    return {
+      g: [box[0], box[1], box[2], box[3]],
+      s: [[0, lo], [0.24, mid], [0.44, hi], [0.52, "rgba(255,255,255,0.92)"], [0.62, mid], [0.84, lo], [1, lo]]
+    };
+  }
+
+  /* one face of polished metal, lit as metal instead of as paint */
+  function pushMetalQuad(list, pts3, tint, opts) {
+    const pts = [];
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    for (let i = 0; i < pts3.length; i++) {
+      const p = flatProject(pts3[i][0], pts3[i][1], pts3[i][2]);
+      if (!p) return;
+      pts.push(p);
+      if (p[0] < minx) minx = p[0];
+      if (p[0] > maxx) maxx = p[0];
+      if (p[1] < miny) miny = p[1];
+      if (p[1] > maxy) maxy = p[1];
+    }
+    pushFace(list, pts3, metalFill([minx, miny, maxx, maxy], tint), opts);
+  }
+
+  /* a moulded box of chrome, brass or any other polished thing */
+  function metalBox(list, at, u0, u1, v0, v1, y0, y1, tint, opts) {
+    function P(u, v, y) { return at(u, v, y); }
+    const faces = [
+      [P(u0, v0, y1), P(u1, v0, y1), P(u1, v1, y1), P(u0, v1, y1)],
+      [P(u1, v0, y0), P(u1, v1, y0), P(u1, v1, y1), P(u1, v0, y1)],
+      [P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1)],
+      [P(u0, v0, y0), P(u1, v0, y0), P(u1, v0, y1), P(u0, v0, y1)],
+      [P(u0, v1, y0), P(u1, v1, y0), P(u1, v1, y1), P(u0, v1, y1)]
+    ];
+    const c = P((u0 + u1) / 2, (v0 + v1) / 2, (y0 + y1) / 2);
+    for (let i = 0; i < faces.length; i++) {
+      const f = faceNormal(faces[i][0], faces[i][1], faces[i][2], faces[i][3], c);
+      if (!f) continue;
+      pushMetalQuad(list, faces[i], tint, { bias: opts && opts.bias });
+    }
+  }
+
+  /* a hard diagonal reflection running across a face — the window of a car
+   * catching the studio light.  Two bands, a wide faint one and a thin bright
+   * core, so the glass looks deep and wet rather than printed. */
+  function streakQuad(list, q, alpha, bias) {
+    const p0 = flatProject(q[0][0], q[0][1], q[0][2]);
+    const p2 = flatProject(q[2][0], q[2][1], q[2][2]);
+    if (!p0 || !p2) return;
+    const s0 = [p0[0] + (p2[0] - p0[0]) * 0.30, p0[1] + (p2[1] - p0[1]) * 0.30];
+    const s1 = [p0[0] + (p2[0] - p0[0]) * 0.72, p0[1] + (p2[1] - p0[1]) * 0.72];
+    pushFace(list, q, {
+      g: [s0[0], s0[1], s1[0], s1[1]],
+      s: [[0, "rgba(255,255,255,0)"], [0.40, "rgba(255,255,255," + (alpha * 0.42).toFixed(3) + ")"],
+          [0.54, "rgba(255,255,255," + alpha.toFixed(3) + ")"], [1, "rgba(255,255,255,0)"]]
+    }, { bias: bias == null ? -0.15 : bias });
+  }
+
+  /* a thin bright line along the shoulder of a body: the rim light that tells
+   * a moulded edge from a printed one */
+  function rimLine(list, pts3, color, lw, bias) {
+    if (pts3.length < 3) return;
+    pushFace(list, pts3, "rgba(0,0,0,0)", { stroke: color, lw: lw || 1.4, bias: bias == null ? -0.04 : bias });
   }
 
   /* B — the die-cast classic: a long bonnet, a narrow painted roof ringed
@@ -2968,7 +3244,8 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       bandGloss: function (s) { return s < 2 ? 0.06 : 0.14; }
     });
     cap(list, secs[secs.length - 1], at, paint, {
-      seg: SEG, hi: 0.04, lo: 0.32, stroke: "rgba(255,255,255,.14)"
+      seg: SEG, hi: 0.24, lo: 0.34, gloss: body.gloss * 0.9, spread: 0.44, lipHi: 0.95,
+      stroke: "rgba(255,255,255,.30)"
     });
 
     /* the wheel arches: a dark scallop where the body meets the tyre */
@@ -3017,7 +3294,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       band: function (s) { return s === 1 ? body.glass : paint; },
       bandGloss: function (s) { return s === 1 ? 1.0 : 0.10; }
     });
-    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: -0.04, lo: 0.40 });
+    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: 0.16, lo: 0.40, gloss: body.gloss * 0.85, spread: 0.46, lipHi: 0.95, angle: -0.34 });
 
     /* the chrome rim around the roof panel */
     const rl = cabLen / 2 - 0.185, rw = W / 2 - 0.235, ry = ROOF + 0.003, rt = 0.014;
@@ -3027,27 +3304,27 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       [cabOff - rl, cabOff - rl + rt, -rw, rw],
       [cabOff + rl - rt, cabOff + rl, -rw, rw]
     ].forEach(function (q) {
-      pushFace(list, [
+      pushMetalQuad(list, [
         at(q[0], q[2], ry), at(q[1], q[2], ry), at(q[1], q[3], ry), at(q[0], q[3], ry)
-      ], chromeCss, { bias: -0.13, alpha: 0.45 });
+      ], chrome, { bias: -0.13 });
     });
 
     /* the chrome rubbing strip low on the body, where a real one sits */
     [-1, 1].forEach(function (s) {
       const v = s * (W / 2 - 0.006);
-      pushFace(list, [
+      pushMetalQuad(list, [
         at(-L / 2 + 0.12, v, 0.120), at(L / 2 - 0.12, v, 0.120),
         at(L / 2 - 0.12, v, 0.152), at(-L / 2 + 0.12, v, 0.152)
-      ], chromeCss, { bias: -0.06, alpha: 0.42 });
+      ], chrome, { bias: -0.06 });
     });
 
     /* thick chrome bumpers with their guards */
     [-1, 1].forEach(function (end) {
       const uA = end > 0 ? L / 2 - 0.030 : -L / 2 - 0.052;
       const uB = end > 0 ? L / 2 + 0.052 : -L / 2 + 0.030;
-      carBox(list, at, uA, uB, -W / 2 + 0.035, W / 2 - 0.035, 0.040, 0.122, chrome, 0.18);
+      metalBox(list, at, uA, uB, -W / 2 + 0.035, W / 2 - 0.035, 0.040, 0.122, chrome, { bias: -0.05 });
       [-1, 1].forEach(function (s) {
-        carBox(list, at, uA - 0.014, uB + 0.014, s * 0.085 - 0.028, s * 0.085 + 0.028, 0.026, 0.150, chrome, 0.15);
+        metalBox(list, at, uA - 0.014, uB + 0.014, s * 0.085 - 0.028, s * 0.085 + 0.028, 0.026, 0.150, chrome, { bias: -0.07 });
       });
     });
 
@@ -3058,10 +3335,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     ], "rgba(9,12,16,.85)", { bias: -0.07 });
     for (let i = 0; i < 5; i++) {
       const v = -0.175 + i * 0.0875;
-      pushFace(list, [
+      pushMetalQuad(list, [
         at(noseU + 0.002, v - 0.009, 0.152), at(noseU + 0.002, v + 0.009, 0.152),
         at(noseU + 0.002, v + 0.009, 0.246), at(noseU + 0.002, v - 0.009, 0.246)
-      ], chromeCss, { bias: -0.09, alpha: 0.95 });
+      ], chrome, { bias: -0.09 });
     }
     [-1, 1].forEach(function (s) {
       carLens(list, at, noseU + 0.002, s * 0.288, 0.205, 0.055, "rgba(252,246,222,.95)", "rgba(255,255,255,1)", -0.10);
@@ -3071,7 +3348,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     /* wing mirrors on the front corners of the greenhouse */
     const mirU = cabOff + cabLen / 2 + 0.012;
     [-1, 1].forEach(function (s) {
-      carBox(list, at, mirU, mirU + 0.058, s * (W / 2 - 0.030), s * (W / 2 + 0.052), 0.300, 0.360, chrome, 0.9);
+      metalBox(list, at, mirU, mirU + 0.058, s * (W / 2 - 0.030), s * (W / 2 + 0.052), 0.300, 0.360, chrome, { bias: -0.12 });
     });
 
     /* the pressed crease down the bonnet */
@@ -3094,7 +3371,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         { y: 0.598, hl: bl - 0.035, hw: W / 2 - 0.055, r: 0.04 }
       ];
       loft(list, bSecs, boxAt, ctr, { seg: 3, gloss: body.gloss * 0.6, band: function () { return paint; } });
-      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.20, lo: 0.22, stroke: "rgba(255,255,255,.16)" });
+      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.30, lo: 0.24, gloss: body.gloss * 0.9, spread: 0.46, lipHi: 0.9, stroke: "rgba(255,255,255,.30)" });
       [-1, 1].forEach(function (s) {
         carBox(list, at, bc - bl + 0.05, bc + bl - 0.05, s * (W / 2 - 0.052) - 0.011, s * (W / 2 - 0.052) + 0.011, 0.598, 0.616, chrome, 0.6);
         const v = s * (W / 2 - 0.026);
@@ -3156,7 +3433,8 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       bandGloss: function (s) { return s < 2 ? 0.02 : body.gloss * 0.7; }
     });
     cap(list, secs[secs.length - 1], at, paint, {
-      seg: SEG, hi: 0.24, lo: 0.08, stroke: "rgba(255,255,255,.34)"
+      seg: SEG, hi: 0.30, lo: 0.16, gloss: body.gloss * 0.9, spread: 0.46, lipHi: 0.8, lipLo: 0.42,
+      stroke: "rgba(255,255,255,.45)"
     });
 
     /* fat toy wheels, a light hub cap on the side that faces the room */
@@ -3190,7 +3468,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       { y: ROOF - 0.020, hl: roofSec.hl + 0.008, hw: roofSec.hw + 0.008, r: 0.11 },
       roofSec
     ], cabAt, ctr, { seg: 5, color: paint, gloss: body.gloss * 0.8 });
-    cap(list, roofSec, cabAt, paint, { seg: 5, hi: 0.28, lo: 0.06, stroke: "rgba(255,255,255,.40)" });
+    cap(list, roofSec, cabAt, paint, { seg: 5, hi: 0.34, lo: 0.14, gloss: body.gloss * 0.95, spread: 0.5, lipHi: 0.8, stroke: "rgba(255,255,255,.5)" });
 
     /* two studs on the cab roof of a car */
     if (!truck) {
@@ -3223,7 +3501,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         { y: 0.600, hl: bl - 0.030, hw: W / 2 - 0.045, r: 0.050 }
       ];
       loft(list, bSecs, boxAt, ctr, { seg: 3, gloss: body.gloss * 0.7, band: function () { return paint; } });
-      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.26, lo: 0.08, stroke: "rgba(255,255,255,.34)" });
+      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.32, lo: 0.16, gloss: body.gloss * 0.9, spread: 0.46, lipHi: 0.8, stroke: "rgba(255,255,255,.45)" });
       const winW = (bl * 2 - 0.26) / 3 - 0.05;
       [-1, 1].forEach(function (s) {
         const v = s * (W / 2 - 0.006);
@@ -3267,7 +3545,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       const horiz = car.dir === "H";
       const hx = ((horiz ? L : 0.84) / 2) + 0.075;
       const hz = ((horiz ? 0.84 : L) / 2) + 0.075;
-      const ox = 0.11, oz = 0.17;
+      const ox = 0.06, oz = 0.11;
       const pts = [];
       let cx = 0, cy = 0, ok = true;
       const ring = rrOutline(hx, hz, 0.30, 4);
@@ -3290,11 +3568,20 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       g.moveTo(pts[0][0], pts[0][1]);
       for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
       g.closePath();
-      const rg = g.createRadialGradient(cx, cy, rad * 0.45, cx, cy, rad * 1.04);
-      rg.addColorStop(0, rgbaOf(stl.shadow, 0.85));
-      rg.addColorStop(0.74, rgbaOf(stl.shadow, 0.42));
+      /* a wide penumbra, then a tight dark core: the two together are what
+       * stop a car from looking pasted on the tray */
+      const rg = g.createRadialGradient(cx, cy, rad * 0.50, cx, cy, rad * 1.10);
+      rg.addColorStop(0, rgbaOf(stl.shadow, 0.95));
+      rg.addColorStop(0.62, rgbaOf(stl.shadow, 0.62));
+      rg.addColorStop(0.88, rgbaOf(stl.shadow, 0.24));
       rg.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = rg;
+      g.fill();
+      const core = g.createRadialGradient(cx - rad * 0.05, cy - rad * 0.06, rad * 0.12, cx - rad * 0.05, cy - rad * 0.06, rad * 0.78);
+      core.addColorStop(0, "rgba(2,5,10,.55)");
+      core.addColorStop(0.55, "rgba(2,5,10,.30)");
+      core.addColorStop(1, "rgba(2,5,10,0)");
+      g.fillStyle = core;
       g.fill();
       g.restore();
     });
@@ -3953,6 +4240,40 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     return [Math.round(r / n), Math.round(gg / n), Math.round(b / n), Math.round(a / n)];
   }
 
+  /* how much gloss a piece carries: the brightest pixel it paints (the
+   * clearcoat highlight) and the spread between its lit top and its shaded
+   * flank.  A matte piece has neither. */
+  function carGloss(index) {
+    if (!D.canvas) return null;
+    const car = S.cars[index];
+    if (!car) return null;
+    let px = null, py = null;
+    if (FLAT.on) {
+      const p = flatProject(car.fx, 0.30, car.fz);
+      if (p) { px = p[0] * (D.canvas.width / FLAT.w); py = p[1] * (D.canvas.height / FLAT.h); }
+    } else if (car.group && D.camera) {
+      const v = new THREE.Vector3(car.group.position.x, 0.30, car.group.position.z).project(D.camera);
+      px = (v.x * 0.5 + 0.5) * D.canvas.width;
+      py = (-v.y * 0.5 + 0.5) * D.canvas.height;
+    }
+    if (px == null || !isFinite(px) || !isFinite(py)) return null;
+    const side = Math.max(24, Math.round(Math.min(D.canvas.width, D.canvas.height) * 0.13));
+    const off = document.createElement("canvas");
+    off.width = side; off.height = side;
+    const g = off.getContext("2d");
+    g.drawImage(D.canvas, px - side / 2, py - side / 2, side, side, 0, 0, side, side);
+    const d = g.getImageData(0, 0, side, side).data;
+    const lum = [];
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 8) continue;
+      lum.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+    }
+    if (!lum.length) return null;
+    lum.sort(function (a, b) { return a - b; });
+    const at = function (q) { return Math.round(lum[Math.min(lum.length - 1, Math.max(0, Math.round(q * (lum.length - 1))))]); };
+    return { max: Math.round(lum[lum.length - 1]), p90: at(0.9), p10: at(0.1), spread: at(0.9) - at(0.1) };
+  }
+
   function canvasAverage() {
     if (!D.canvas) return null;
     function sample() {
@@ -4529,6 +4850,8 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     },
     canvasAverage: canvasAverage,
     carAverage: carAverage,
+    carGloss: carGloss,
+    view: function () { return { az: view.az, el: view.el, homeAz: view.home.az, homeEl: view.home.el }; },
     applyTheme: applyTheme,
     ready: function () { return !!D.ready; },
     touch: function () { wake(900); },

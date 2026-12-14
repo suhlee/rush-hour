@@ -161,6 +161,23 @@ class MiniAppRuleTests(unittest.TestCase):
         self.assertIn("S.tilt", APP)
         self.assertIn("view.home.az - 0.34", APP, "the camera may only lean, never spin")
 
+    def test_the_board_is_looked_at_from_high_up(self):
+        # 71 degrees above the tray: the 6x6 grid still reads as a grid and the
+        # cars stop hiding each other, while the flanks keep some form
+        self.assertIn("const view = { az: 0.0, el: 1.24, azT: 0.0, elT: 1.24, home: { az: 0.0, el: 1.24 } };", APP)
+        self.assertEqual(round(1.24 * 180 / 3.141592653589793), 71)
+
+    def test_the_paint_has_a_clearcoat(self):
+        # the three things that turn flat fills into a glossy moulding: a
+        # two-lobe specular, a hard reflection band and a moulded bevel lip
+        for name in ("function coatBand(", "function streakQuad(", "function rimLine(",
+                     "function metalFill(", "function metalBox(", "function carGloss("):
+            self.assertIn(name, APP, f"the flat board needs {name[:-1]}")
+        self.assertIn("the moulded lip", APP, "every cap carries a bevel ring")
+        self.assertIn("spec = gloss * (sp * sp * sp * 40 + Math.pow(sp, 15) * 235)", APP,
+                      "a broad coat and a tight clearcoat, not one highlight")
+        self.assertIn("Math.pow(1 - face, 4)", APP, "the rim of a rounding catches the light")
+
     def test_there_is_a_level_for_the_kid_and_for_the_parent(self):
         pars = [lv["par"] for lv in DATA["levels"]]
         self.assertLessEqual(min(pars), 4)
