@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1020">
+<title>러시아워</title>
+<style>
+/* ------------------------------------------------------------------ *
+ *  러시아워 — a toy parking-garage board game.
+ *  Palette: night asphalt + sodium-lamp yellow + candy plastic cars.
+ * ------------------------------------------------------------------ */
+:root{
+  --bg:#080d1a; --bg2:#101a33; --glow:#ffb037;
+  --bezel:#141c2d; --bezel-hi:#2b3752; --asphalt:#26324d;
+  --line:rgba(255,255,255,.115); --groove:rgba(255,255,255,.07);
+  --ink:#eef3ff; --muted:#94a3c4; --faint:rgba(255,255,255,.07);
+  --card:rgba(255,255,255,.05); --edge:rgba(255,255,255,.10);
+  --accent:#ffcf3a; --accent-ink:#2a1c00; --danger:#ff5a4e;
+  --shadow:0 18px 40px rgba(0,0,0,.55);
+  --r-lg:26px; --r-md:16px; --r-sm:12px;
+  --font-ui:"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-display:"Jua", "Pretendard", -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#e9eef7; --bg2:#ffffff; --glow:#ffb937;
+    --bezel:#c2cee2; --bezel-hi:#f2f6fd; --asphalt:#b9c0ca;
+    --line:rgba(26,38,60,.13); --groove:rgba(26,38,60,.06);
+    --ink:#132036; --muted:#5a6a86; --faint:rgba(19,32,54,.08);
+    --card:rgba(255,255,255,.72); --edge:rgba(19,32,54,.12);
+    --accent:#ffc21f; --accent-ink:#2a1c00;
+    --shadow:0 18px 36px rgba(30,52,90,.22);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+html{background:var(--bg);}
+body{
+  min-height:100dvh; color:var(--ink); font-family:var(--font-ui);
+  background:
+    radial-gradient(120% 70% at 80% -10%, rgba(255,176,55,.16), transparent 60%),
+    radial-gradient(90% 60% at 0% 110%, rgba(90,140,255,.16), transparent 65%),
+    linear-gradient(180deg, var(--bg2), var(--bg) 55%);
+  background-attachment:fixed;
+  font-size:15px; line-height:1.35;
+  overscroll-behavior:none;
+  -webkit-user-select:none; user-select:none;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer;}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+.wrap{
+  max-width:520px; margin:0 auto;
+  min-height:100dvh; display:flex; flex-direction:column; gap:8px;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);
+}
+
+/* ---------- header ---------- */
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.brand{display:flex; align-items:center; gap:9px; min-width:0;}
+.plate{
+  width:34px; height:34px; flex:none; border-radius:11px; display:grid; place-items:center;
+  background:linear-gradient(160deg,#3a4b70,#212c44);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.35);
+  font-family:var(--font-display); font-size:17px; color:#dbe6ff;
+}
+.brand h1{
+  margin:0; font-family:var(--font-display); font-weight:400; font-size:23px; letter-spacing:.5px;
+  text-shadow:0 2px 10px rgba(255,176,55,.25);
+}
+.brand p{margin:0; font-size:11px; color:var(--muted); letter-spacing:.2px;}
+.score{display:flex; align-items:center; gap:8px;}
+.moves{
+  display:flex; align-items:baseline; gap:3px; padding:7px 11px; border-radius:14px;
+  background:var(--card); box-shadow:inset 0 0 0 1px var(--edge);
+}
+.moves b{font-family:var(--font-display); font-weight:400; font-size:19px; line-height:1;}
+.moves span{font-size:12px; color:var(--muted);}
+.stars{display:flex; gap:2px;}
+.stars svg{width:17px; height:17px; display:block;}
+.star-off{fill:var(--faint);}
+.star-on{fill:var(--accent); filter:drop-shadow(0 0 5px rgba(255,207,58,.55));}
+
+/* ---------- tiers ---------- */
+.tiers{display:flex; gap:6px; padding:3px; border-radius:14px; background:var(--card); box-shadow:inset 0 0 0 1px var(--edge);}
+.tier{
+  flex:1; padding:7px 2px; border-radius:11px; font-size:13px; color:var(--muted);
+  font-weight:600; letter-spacing:.2px; transition:background .18s, color .18s;
+}
+.tier[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 rgba(0,0,0,.25);}
+
+/* ---------- level strip ---------- */
+.strip{display:flex; gap:7px; overflow-x:auto; overflow-y:hidden; padding:2px 2px 4px; scrollbar-width:none; min-width:0;}
+.strip::-webkit-scrollbar{display:none;}
+.chip{
+  flex:none; width:44px; padding:5px 0 4px; border-radius:12px; background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--edge); display:flex; flex-direction:column; align-items:center; gap:1px;
+  transition:transform .15s, background .2s;
+}
+.chip:active{transform:scale(.94);}
+.chip .n{font-family:var(--font-display); font-size:15px; line-height:1.1;}
+.chip .dots{display:flex; gap:1.5px; height:6px;}
+.chip .dots i{width:4px; height:4px; border-radius:50%; background:var(--faint);}
+.chip .dots i.on{background:var(--accent);}
+.chip[aria-current="true"]{background:linear-gradient(180deg,#ffd85c,#f5b71e); color:#2a1c00; box-shadow:0 3px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.6);}
+.chip[aria-current="true"] .dots i{background:rgba(42,28,0,.25);}
+.chip[aria-current="true"] .dots i.on{background:#7a4a00;}
+
+.lvline{display:flex; align-items:baseline; gap:7px; padding:0 3px; min-width:0;}
+.lvline .no{font-family:var(--font-display); font-size:14px; color:var(--muted);}
+.lvline .nm{font-family:var(--font-display); font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.lvline .pr{margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap;}
+
+/* ---------- board ---------- */
+.stage{flex:1; display:flex; align-items:center; justify-content:center; min-height:0;}
+.boardcol{position:relative; width:min(100%, calc(100dvh - 300px), 470px); display:flex; flex-direction:column; gap:7px;}
+.boardcol::before{content:""; position:absolute; left:-10%; right:-10%; top:2%; bottom:-6%; z-index:-1; pointer-events:none;
+  background:radial-gradient(58% 52% at 50% 52%, rgba(255,176,55,.26), transparent 74%); filter:blur(16px);}
+@media (prefers-color-scheme: light){ .boardcol::before{background:radial-gradient(60% 55% at 50% 55%, rgba(255,180,60,.22), transparent 72%);} }
+.boardwrap{width:100%;}
+.progress{display:flex; flex-direction:column-reverse; gap:5px; padding:2px 3px 0;}
+.progress .bar{height:5px; border-radius:99px; background:var(--faint); overflow:hidden;}
+.progress .bar i{display:block; height:100%; width:0; border-radius:99px;
+  background:linear-gradient(90deg,#ffd85c,#ffb02e); transition:width .4s cubic-bezier(.2,.9,.3,1);}
+.progress .pinfo{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); letter-spacing:.2px;}
+.progress .pinfo b{color:var(--ink); font-weight:700;}
+.board{
+  display:grid; grid-template-columns:minmax(0,1fr) 34px; padding:9px; border-radius:var(--r-lg); overflow:hidden;
+  background:linear-gradient(180deg, var(--bezel-hi), var(--bezel) 40%, #0f1626 100%);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 6px rgba(0,0,0,.6);
+  position:relative; isolation:isolate;
+}
+@media (prefers-color-scheme: light){
+  .board{background:linear-gradient(180deg,#eef3fb,#d7e0ee 45%,#b9c6da 100%); box-shadow:var(--shadow), inset 0 1px 0 #fff, inset 0 -2px 6px rgba(40,60,95,.18);}
+}
+.lot{
+  position:relative; aspect-ratio:1/1; border-radius:var(--r-md); overflow:hidden;
+  background:
+    radial-gradient(75% 55% at 18% 8%, rgba(255,255,255,.10), transparent 70%),
+    radial-gradient(60% 50% at 88% 96%, rgba(0,0,0,.35), transparent 70%),
+    var(--asphalt);
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 0 2px rgba(0,0,0,.45);
+  touch-action:none;
+  --cell:0px;
+}
+@media (prefers-color-scheme: light){
+  .lot{background:radial-gradient(70% 55% at 20% 5%, #ffffff55, transparent 70%), radial-gradient(60% 50% at 90% 95%, #7c8ea655, transparent 70%), var(--asphalt);
+       box-shadow:inset 0 2px 8px rgba(30,50,80,.35), inset 0 0 0 1px rgba(30,50,80,.18);}
+}
+/* painted bay lines + lane grooves at every cell centre */
+.markings{position:absolute; inset:0; pointer-events:none;
+  /* painted bay lines, plus a faint groove down the middle of every lane the
+     cars slide along */
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--groove) 0 1.5px, transparent 1.5px),
+    linear-gradient(to right, var(--groove) 0 1.5px, transparent 1.5px);
+  background-size:
+    calc(100%/6) calc(100%/6),
+    calc(100%/6) calc(100%/6),
+    100% calc(100%/6),
+    calc(100%/6) 100%;
+  background-position:
+    0 0,
+    0 0,
+    0 calc(100%/12),
+    calc(100%/12) 0;
+}
+.markings::after{content:""; position:absolute; inset:0;
+  background:radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%);}
+/* the exit lane, painted on row 3 */
+.exitword{position:absolute; right:8px; top:50%; transform:translateY(-50%);
+  font-family:var(--font-display); font-size:11px; letter-spacing:3px; color:rgba(255,207,58,.75); opacity:.9;}
+.exitlane{position:absolute; left:0; right:0; top:calc(100%/6*2); height:calc(100%/6); pointer-events:none;
+  background:linear-gradient(90deg, rgba(255,207,58,0) 0%, rgba(255,207,58,.10) 30%, rgba(255,207,58,.30) 100%);
+}
+.exitlane::before{content:""; position:absolute; inset:0;
+  background-image:repeating-linear-gradient(115deg, rgba(255,207,58,.30) 0 9px, rgba(255,207,58,0) 9px 26px);
+  -webkit-mask-image:linear-gradient(90deg, transparent 40%, #000 100%);
+          mask-image:linear-gradient(90deg, transparent 40%, #000 100%);
+  opacity:.55;
+}
+.exitlane::after{content:""; position:absolute; left:0; right:0; bottom:1px; height:2px;
+  background:linear-gradient(90deg, transparent, rgba(255,207,58,.55));
+}
+
+.cars{position:absolute; inset:0;}
+
+/* ---------- a car ---------- */
+/* candy plastic bodies */
+.car[data-color="red"]{--c1:#ff9a8e;--c2:#ff3f31;--c3:#c41208;}
+.car[data-color="amber"]{--c1:#ffe084;--c2:#ffbf2b;--c3:#cf8700;}
+.car[data-color="sky"]{--c1:#96deff;--c2:#34aef6;--c3:#1a6dbb;}
+.car[data-color="mint"]{--c1:#a6f4d7;--c2:#38d9a2;--c3:#0f9469;}
+.car[data-color="violet"]{--c1:#d2bdff;--c2:#9a6bff;--c3:#5b2fc4;}
+.car[data-color="orange"]{--c1:#ffc592;--c2:#ff8534;--c3:#c44e08;}
+.car[data-color="lime"]{--c1:#e0f79a;--c2:#b3d92c;--c3:#79960a;}
+.car[data-color="pink"]{--c1:#ffbdd4;--c2:#ff6ea8;--c3:#c42760;}
+.car[data-color="teal"]{--c1:#adf2f4;--c2:#2fc9d1;--c3:#0a8a92;}
+.car[data-color="indigo"]{--c1:#bcc4ff;--c2:#6373ff;--c3:#2e3cb0;}
+.car[data-color="olive"]{--c1:#e8dda3;--c2:#bfa94b;--c3:#86731e;}
+.car[data-color="plum"]{--c1:#f4bcf6;--c2:#cf62d8;--c3:#8a2794;}
+.car[data-color="slate"]{--c1:#d7dfee;--c2:#96a3ba;--c3:#59667f;}
+
+.car{
+  position:absolute; left:0; top:0;
+  padding:3px;
+  transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)), 0);
+  transition:transform .19s cubic-bezier(.22,.9,.3,1.06), opacity .3s;
+  will-change:transform; touch-action:none; cursor:grab;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));
+}
+.car[data-dir="H"]{width:calc(var(--n) * var(--cell)); height:var(--cell);}
+.car[data-dir="V"]{width:var(--cell); height:calc(var(--n) * var(--cell));}
+.car.dragging{transition:none; cursor:grabbing; z-index:40; filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));}
+.car.escaping{transition:transform .78s cubic-bezier(.35,.05,.8,.3), opacity .38s ease-in .42s; z-index:50;}
+.car.dragging .shell{filter:brightness(1.08) saturate(1.05);}
+.car.returning{transition:transform .22s cubic-bezier(.3,1.4,.5,1);}
+.shell{
+  position:absolute; inset:0; border-radius:11px;
+  background:linear-gradient(168deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.55),
+    inset 0 -4px 9px rgba(0,0,0,.30),
+    inset 0 0 0 1px rgba(0,0,0,.20),
+    0 1px 0 rgba(0,0,0,.35);
+}
+.shell::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.06) 26%, transparent 55%);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);
+          mask-image:linear-gradient(180deg,#000,transparent 70%);
+  opacity:.7;
+}
+.glass{
+  position:absolute; border-radius:5px 8px 8px 5px;
+  background:linear-gradient(175deg,#d8ecff 0%,#8fb6d8 32%,#3f6384 70%,#233a52 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25);
+}
+.glass::after{content:""; position:absolute; inset:8% 14% auto 14%; height:24%; border-radius:4px;
+  background:linear-gradient(180deg, rgba(255,255,255,.85), transparent); opacity:.6;}
+.lamp{position:absolute; border-radius:44%;
+  background:radial-gradient(circle at 45% 40%, #fffce8, #ffe27a 55%, #f0ad2a 100%);
+  box-shadow:0 0 7px rgba(255,226,120,.75), inset 0 0 2px rgba(255,255,255,.9);}
+.lamp.r{background:radial-gradient(circle at 45% 40%, #ffd0c8, #ff6b58 55%, #b81f10 100%);
+  box-shadow:0 0 6px rgba(255,90,70,.55), inset 0 0 2px rgba(255,220,210,.7);}
+.tire{position:absolute; border-radius:3px; background:linear-gradient(180deg,#232833,#0b0e14);}
+
+/* horizontal car trim */
+.car[data-dir="H"] .glass{right:27%; width:32%; top:18%; bottom:18%; border-radius:7px;}
+.car[data-dir="H"] .lamp{width:7.5%; height:20%;}
+.car[data-dir="H"] .lamp.f1{right:2.5%; top:13%;}
+.car[data-dir="H"] .lamp.f2{right:2.5%; bottom:13%;}
+.car[data-dir="H"] .lamp.r1{left:2.5%; top:13%;}
+.car[data-dir="H"] .lamp.r2{left:2.5%; bottom:13%;}
+.car[data-dir="H"] .tire{width:16%; height:4px; bottom:1.5px; opacity:.55;}
+.car[data-dir="H"] .tire.t1{left:13%;}
+.car[data-dir="H"] .tire.t2{left:70%;}
+/* vertical car trim */
+.car[data-dir="V"] .glass{left:18%; right:18%; bottom:27%; height:32%; border-radius:7px;}
+.car[data-dir="V"] .lamp{height:7.5%; width:20%;}
+.car[data-dir="V"] .lamp.f1{left:13%; bottom:2.5%;}
+.car[data-dir="V"] .lamp.f2{right:13%; bottom:2.5%;}
+.car[data-dir="V"] .lamp.r1{left:13%; top:2.5%;}
+.car[data-dir="V"] .lamp.r2{right:13%; top:2.5%;}
+.car[data-dir="V"] .tire{height:16%; width:4px; right:1.5px; opacity:.55;}
+.car[data-dir="V"] .tire.t1{top:13%;}
+.car[data-dir="V"] .tire.t2{top:70%;}
+
+/* trucks: cab in front, ribbed cargo box behind */
+.car[data-len="3"] .shell{border-radius:9px;}
+.car[data-len="3"] .box{position:absolute; border-radius:7px;
+  background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.16));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
+.car[data-len="3"] .ribs{position:absolute; border-radius:5px; opacity:.45; background-size:auto 100%;
+  background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 2px, rgba(255,255,255,.26) 2px 4px, transparent 4px 18px);}
+.car[data-dir="H"][data-len="3"] .box{left:4%; right:38%; top:12%; bottom:12%;}
+.car[data-dir="H"][data-len="3"] .ribs{left:8%; right:42%; top:22%; bottom:22%;}
+.car[data-dir="H"][data-len="3"] .glass{right:12%; width:18%; top:20%; bottom:20%;}
+.car[data-dir="V"][data-len="3"] .box{top:4%; bottom:38%; left:12%; right:12%;}
+.car[data-dir="V"][data-len="3"] .ribs{top:8%; bottom:42%; left:22%; right:22%;
+  background-image:repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 3px, rgba(255,255,255,.30) 3px 7px);}
+.car[data-dir="V"][data-len="3"] .glass{bottom:12%; height:18%; left:20%; right:20%;}
+
+/* the hero */
+.car[data-id="X"]{filter:drop-shadow(0 3px 5px rgba(180,20,10,.5));}
+.car[data-id="X"][data-dir="H"] .shell{border-radius:12px 20px 20px 12px;}
+.car[data-id="X"][data-dir="V"] .shell{border-radius:12px 12px 20px 20px;}
+.car[data-id="X"] .shell{
+  background:linear-gradient(168deg,#ff7f72 0%,#ff4032 42%,#cf1409 100%);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.6), inset 0 -4px 9px rgba(90,0,0,.45), inset 0 0 0 1px rgba(60,0,0,.35);
+}
+.car[data-id="X"] .stripe{position:absolute; border-radius:4px; background:rgba(255,255,255,.92); box-shadow:0 0 6px rgba(255,255,255,.45);}
+.car[data-id="X"][data-dir="H"] .stripe{left:5%; right:5%; top:28%; height:44%;
+  background:repeating-linear-gradient(180deg, rgba(255,255,255,.95) 0 3px, transparent 3px 9px);}
+.car[data-id="X"][data-dir="V"] .stripe{top:5%; bottom:5%; left:28%; width:44%;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 3px, transparent 3px 9px);}
+.car[data-id="X"] .glass{background:linear-gradient(175deg,#eaf6ff 0%,#9dc4e4 32%,#4d7597 70%,#27405c 100%);}
+
+.car.hinted{animation:hintPulse 1s ease-in-out infinite;}
+.car.hinted .shell{box-shadow:inset 0 2px 2px rgba(255,255,255,.6), inset 0 -4px 9px rgba(0,0,0,.3), 0 0 0 2px var(--accent), 0 0 16px rgba(255,207,58,.75);}
+@keyframes hintPulse{0%,100%{transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)),0) scale(1);}
+  50%{transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)),0) scale(1.045);}}
+.hintbadge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5;
+  font-family:var(--font-display); font-size:19px; color:#2a1c00; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; background:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.45);
+  animation:badgeIn .25s ease-out both;}
+@keyframes badgeIn{from{transform:translate(-50%,-50%) scale(.4); opacity:0;} to{transform:translate(-50%,-50%) scale(1); opacity:1;}}
+
+/* ---------- exit rail ---------- */
+.rail{position:relative; display:grid; grid-template-rows:repeat(6,1fr); border-radius:0 var(--r-md) var(--r-md) 0;
+  background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.05));}
+.gate{grid-row:3; position:relative; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(90deg, rgba(255,207,58,.22), rgba(255,207,58,.62));
+  border-top:2px solid #ffcf3a; border-bottom:2px solid #ffcf3a;
+}
+.gate .chevs{color:#3a2a00; text-shadow:0 1px 0 rgba(255,255,255,.35);}
+.gate svg{width:22px; height:22px;}
+.gate .chevs{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:19px; letter-spacing:-3px;}
+.gate.lit{box-shadow:0 0 22px rgba(255,207,58,.55); background:linear-gradient(90deg, rgba(255,207,58,.28), rgba(255,207,58,.65)); animation:gatePulse 1.6s ease-in-out infinite;}
+@keyframes gatePulse{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.35);}}
+
+@media (prefers-color-scheme: light){
+  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.20) 30%, rgba(255,196,40,.60) 100%);}
+  .exitword{color:rgba(122,74,0,.9);}
+  .gate{background:linear-gradient(90deg, rgba(255,186,10,.55), rgba(255,176,0,.92)); border-top-color:#e0a200; border-bottom-color:#e0a200;}
+  .gate .chevs{color:#4a3200; text-shadow:none;}
+}
+
+/* ---------- controls ---------- */
+.pad{display:flex; gap:8px;}
+.btn{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0 8px;
+  border-radius:var(--r-md); background:var(--card); box-shadow:inset 0 0 0 1px var(--edge), 0 4px 0 rgba(0,0,0,.28);
+  color:var(--ink); font-size:11.5px; font-weight:600; letter-spacing:.2px;
+  transition:transform .1s, box-shadow .1s, opacity .2s;
+}
+.btn svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
+.btn:active{transform:translateY(3px); box-shadow:inset 0 0 0 1px var(--edge), 0 1px 0 rgba(0,0,0,.28);}
+.btn:disabled{opacity:.38;}
+.btn.primary{background:linear-gradient(180deg,#ffd85c,#f0b016); color:#2a1c00; box-shadow:0 4px 0 #a97400, inset 0 1px 0 rgba(255,255,255,.6);}
+.btn.primary:active{box-shadow:0 1px 0 #a97400, inset 0 1px 0 rgba(255,255,255,.6);}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 108px); transform:translate(-50%,14px);
+  padding:9px 15px; border-radius:999px; font-size:13px; font-weight:600;
+  background:rgba(14,20,34,.92); color:#fff; box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.12);
+  opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:88vw; text-align:center; z-index:60;
+}
+@media (prefers-color-scheme: light){ .toast{background:rgba(20,32,54,.92);} }
+.toast.show{opacity:1; transform:translate(-50%,0);}
+
+/* ---------- win sheet ---------- */
+.sheet{position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center;
+  background:rgba(4,8,18,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) calc(16px + env(safe-area-inset-left,0px));
+}
+.sheet.show{opacity:1; pointer-events:auto;}
+.card{
+  width:100%; max-width:420px; border-radius:24px; padding:20px 20px 18px; text-align:center;
+  background:linear-gradient(180deg,#1b2540,#121a2e);
+  box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18);
+  transform:translateY(22px) scale(.97); transition:transform .3s cubic-bezier(.2,1.1,.4,1);
+}
+@media (prefers-color-scheme: light){ .card{background:linear-gradient(180deg,#ffffff,#eaf0fa); box-shadow:0 24px 50px rgba(30,55,95,.35), inset 0 1px 0 #fff;} }
+.sheet.show .card{transform:none;}
+.card h2{margin:6px 0 2px; font-family:var(--font-display); font-weight:400; font-size:26px; letter-spacing:.5px;}
+.card p{margin:0; color:var(--muted); font-size:13px;}
+.bigstars{display:flex; justify-content:center; gap:6px; margin:10px 0 4px;}
+.bigstars svg{width:38px; height:38px; transform:scale(.2); opacity:0; animation:starPop .45s cubic-bezier(.2,1.4,.5,1) forwards;}
+.bigstars svg:nth-child(2){animation-delay:.12s;}
+.bigstars svg:nth-child(3){animation-delay:.24s;}
+@keyframes starPop{to{transform:scale(1); opacity:1;}}
+.card .actions{display:flex; gap:9px; margin-top:16px;}
+.card .actions .btn{padding:12px 0; font-size:14px;}
+
+/* ---------- confetti ---------- */
+.confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:45;}
+.confetti i{position:absolute; top:44%; left:96%; width:7px; height:11px; border-radius:2px;
+  animation:burst .95s cubic-bezier(.2,.6,.4,1) forwards;}
+@keyframes burst{
+  0%{transform:translate(0,0) rotate(0); opacity:1;}
+  100%{transform:translate(var(--bx,-60px), var(--by,-140px)) rotate(var(--rot,320deg)); opacity:0;}
+}
+
+/* wide screens: the page breathes out instead of stretching */
+@media (min-width:720px){
+  .wrap{max-width:1000px; padding-top:22px;}
+  .top,.tiers,.strip,.lvline{max-width:720px; width:100%; margin:0 auto;}
+  .strip{justify-content:center; flex-wrap:wrap; overflow:visible;}
+  .pad{max-width:720px; width:100%; margin:0 auto;}
+  .boardcol{width:min(100%, calc(100dvh - 320px), 560px);}
+  .brand h1{font-size:26px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="plate" aria-hidden="true">P</div>
+      <div>
+        <h1>러시아워</h1>
+        <p>빨간 차를 출구까지</p>
+      </div>
+    </div>
+    <div class="score">
+      <div class="moves"><b id="hud-moves">0</b><span>/ <i id="hud-par">0</i>수</span></div>
+      <div class="stars" id="hud-stars" aria-label="별점"></div>
+    </div>
+  </header>
+
+  <nav class="tiers" id="tiers" aria-label="난이도"></nav>
+
+  <div class="strip" id="strip" role="tablist" aria-label="레벨"></div>
+
+  <main class="stage">
+    <div class="boardcol">
+      <div class="lvline">
+        <span class="no" id="lv-no">01</span>
+        <span class="nm" id="lv-name">첫 번째 골목</span>
+        <span class="pr" id="lv-par">최단 4수</span>
+      </div>
+      <div class="progress" id="progress">
+        <div class="bar"><i id="bar-fill"></i></div>
+        <div class="pinfo"><span id="p-stars">별 0 / 108</span><span id="p-done">0 / 36 레벨</span></div>
+      </div>
+      <div class="boardwrap">
+      <div class="board" id="board">
+        <div class="lot" id="lot">
+          <div class="markings"></div>
+          <div class="exitlane"><span class="exitword">출구</span></div>
+          <div class="cars" id="cars"></div>
+        </div>
+        <div class="rail">
+          <div class="gate" id="gate" aria-hidden="true"><span class="chevs">›››</span></div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pad">
+    <button class="btn" id="btn-undo" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 9h11a4 4 0 0 1 0 8H9"/><path d="M8 5 4 9l4 4"/></svg>
+      <span>되돌리기</span>
+    </button>
+    <button class="btn" id="btn-hint" type="button">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V18h5.4v-2.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg>
+      <span>힌트</span>
+    </button>
+    <button class="btn" id="btn-reset" type="button">
+      <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      <span>다시</span>
+    </button>
+    <button class="btn" id="btn-sound" type="button" aria-pressed="true" aria-label="효과음 켜기/끄기">
+      <svg viewBox="0 0 24 24" id="snd-icon"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>
+      <span>효과음</span>
+    </button>
+    <button class="btn" id="btn-bgm" type="button" aria-pressed="true" aria-label="배경음악 켜기/끄기">
+      <svg viewBox="0 0 24 24" id="bgm-icon"><path d="M9 17.5V6.2l10-2v10.6"/><ellipse cx="6.4" cy="18" rx="2.9" ry="2.5"/><ellipse cx="16.4" cy="16.3" rx="2.9" ry="2.5"/></svg>
+      <span>음악</span>
+    </button>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="bigstars" id="sheet-stars"></div>
+    <h2 id="sheet-title">탈출 성공!</h2>
+    <p id="sheet-sub">이동 12수 · 최단 12수</p>
+    <div class="actions">
+      <button class="btn primary" id="btn-next" type="button"><span>다음 레벨</span></button>
+      <button class="btn" id="btn-again" type="button"><span>다시 하기</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* The level ladder, inlined by build.py from data/puzzles.json. */
+const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = minimum slides, hero reaching the gate; the exit drive is the finish animation","source":"layouts from the CC0 rush-hour-corpus (its6ueq), every par re-verified by tools/solver.py","tiers":[{"key":"beginner","name":"입문","count":10},{"key":"intermediate","name":"중급","count":10},{"key":"advanced","name":"고급","count":8},{"key":"expert","name":"전문가","count":8}],"levels":[{"id":1,"tier":"beginner","tierName":"입문","name":"첫 번째 골목","par":4,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":5,"len":2,"dir":"V","color":"amber"},{"id":"B","row":3,"col":4,"len":2,"dir":"V","color":"sky"},{"id":"C","row":1,"col":3,"len":3,"dir":"V","color":"mint"},{"id":"D","row":5,"col":4,"len":2,"dir":"H","color":"violet"},{"id":"E","row":4,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":1,"col":0,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":5,"len":2,"dir":"V","color":"pink"},{"id":"H","row":4,"col":1,"len":3,"dir":"H","color":"lime"}]},{"id":2,"tier":"beginner","tierName":"입문","name":"아침 주차장","par":4,"vehicles":[{"id":"X","row":2,"col":2,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":5,"len":3,"dir":"V","color":"amber"},{"id":"B","row":5,"col":1,"len":2,"dir":"H","color":"sky"},{"id":"C","row":1,"col":5,"len":2,"dir":"V","color":"mint"},{"id":"D","row":2,"col":4,"len":2,"dir":"V","color":"violet"},{"id":"E","row":2,"col":1,"len":3,"dir":"V","color":"orange"},{"id":"F","row":1,"col":2,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":2,"dir":"H","color":"pink"},{"id":"H","row":3,"col":0,"len":2,"dir":"V","color":"lime"}]},{"id":3,"tier":"beginner","tierName":"입문","name":"빨간 차의 산책","par":5,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":1,"len":2,"dir":"V","color":"amber"},{"id":"B","row":0,"col":3,"len":3,"dir":"H","color":"sky"},{"id":"C","row":1,"col":0,"len":3,"dir":"H","color":"mint"},{"id":"D","row":2,"col":5,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":1,"len":3,"dir":"H","color":"orange"},{"id":"F","row":0,"col":1,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":1,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":1,"col":4,"len":2,"dir":"V","color":"lime"}]},{"id":4,"tier":"beginner","tierName":"입문","name":"좁은 틈","par":5,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":1,"len":2,"dir":"V","color":"amber"},{"id":"B","row":0,"col":3,"len":3,"dir":"H","color":"sky"},{"id":"C","row":1,"col":5,"len":3,"dir":"V","color":"mint"},{"id":"D","row":4,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":2,"len":3,"dir":"H","color":"orange"},{"id":"F","row":0,"col":1,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":1,"col":4,"len":2,"dir":"V","color":"lime"}]},{"id":5,"tier":"beginner","tierName":"입문","name":"신호등 고장","par":6,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":3,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":3,"col":2,"len":2,"dir":"V","color":"mint"},{"id":"D","row":0,"col":0,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":3,"len":3,"dir":"H","color":"orange"},{"id":"F","row":5,"col":2,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":5,"len":2,"dir":"V","color":"pink"},{"id":"H","row":0,"col":3,"len":2,"dir":"V","color":"lime"}]},{"id":6,"tier":"beginner","tierName":"입문","name":"골목길 대소동","par":6,"vehicles":[{"id":"X","row":2,"col":0,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":1,"len":2,"dir":"V","color":"amber"},{"id":"B","row":0,"col":2,"len":3,"dir":"H","color":"sky"},{"id":"C","row":1,"col":5,"len":3,"dir":"V","color":"mint"},{"id":"D","row":1,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":0,"len":3,"dir":"H","color":"orange"},{"id":"F","row":0,"col":0,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":1,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":1,"col":4,"len":2,"dir":"V","color":"lime"}]},{"id":7,"tier":"beginner","tierName":"입문","name":"주차장 탈출","par":7,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":1,"col":5,"len":2,"dir":"V","color":"amber"},{"id":"B","row":2,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":3,"col":1,"len":2,"dir":"H","color":"mint"},{"id":"D","row":4,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":0,"col":2,"len":2,"dir":"H","color":"orange"},{"id":"F","row":5,"col":4,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":1,"col":3,"len":3,"dir":"V","color":"pink"},{"id":"H","row":1,"col":0,"len":2,"dir":"V","color":"lime"}]},{"id":8,"tier":"beginner","tierName":"입문","name":"한 칸만 비켜줘","par":7,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":3,"len":2,"dir":"H","color":"amber"},{"id":"B","row":3,"col":1,"len":2,"dir":"H","color":"sky"},{"id":"C","row":5,"col":3,"len":3,"dir":"H","color":"mint"},{"id":"D","row":1,"col":4,"len":2,"dir":"V","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":0,"col":5,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":0,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":4,"col":4,"len":2,"dir":"H","color":"lime"}]},{"id":9,"tier":"beginner","tierName":"입문","name":"막힌 사거리","par":8,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":1,"col":5,"len":3,"dir":"V","color":"amber"},{"id":"B","row":1,"col":1,"len":2,"dir":"H","color":"sky"},{"id":"C","row":4,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":0,"col":0,"len":3,"dir":"H","color":"violet"},{"id":"E","row":0,"col":3,"len":2,"dir":"V","color":"orange"},{"id":"F","row":3,"col":2,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":1,"col":4,"len":2,"dir":"V","color":"pink"},{"id":"H","row":2,"col":3,"len":2,"dir":"V","color":"lime"}]},{"id":10,"tier":"beginner","tierName":"입문","name":"문 앞의 트럭","par":8,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":1,"col":4,"len":2,"dir":"V","color":"amber"},{"id":"B","row":3,"col":1,"len":3,"dir":"V","color":"sky"},{"id":"C","row":5,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":1,"col":1,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":3,"len":3,"dir":"H","color":"orange"},{"id":"F","row":0,"col":0,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":0,"col":5,"len":3,"dir":"V","color":"pink"},{"id":"H","row":5,"col":2,"len":2,"dir":"H","color":"lime"}]},{"id":11,"tier":"intermediate","tierName":"중급","name":"출구는 저쪽","par":9,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":4,"len":2,"dir":"H","color":"sky"},{"id":"C","row":2,"col":3,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":0,"len":2,"dir":"H","color":"violet"},{"id":"E","row":1,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":0,"col":4,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":0,"col":1,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":1,"len":3,"dir":"H","color":"lime"}]},{"id":12,"tier":"intermediate","tierName":"중급","name":"뒤엉킨 아침","par":9,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":2,"col":0,"len":2,"dir":"V","color":"amber"},{"id":"B","row":0,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":4,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":4,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":1,"len":2,"dir":"H","color":"orange"},{"id":"F","row":5,"col":0,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":2,"col":3,"len":3,"dir":"V","color":"pink"},{"id":"H","row":0,"col":1,"len":2,"dir":"V","color":"lime"}]},{"id":13,"tier":"intermediate","tierName":"중급","name":"트럭 세 대","par":10,"vehicles":[{"id":"X","row":2,"col":0,"len":2,"dir":"H","color":"red"},{"id":"A","row":5,"col":3,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":2,"len":2,"dir":"H","color":"sky"},{"id":"C","row":1,"col":3,"len":2,"dir":"V","color":"mint"},{"id":"D","row":4,"col":2,"len":3,"dir":"H","color":"violet"},{"id":"E","row":1,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":3,"col":3,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":3,"col":1,"len":3,"dir":"V","color":"pink"},{"id":"H","row":0,"col":4,"len":3,"dir":"V","color":"lime"}]},{"id":14,"tier":"intermediate","tierName":"중급","name":"골목의 비밀","par":10,"vehicles":[{"id":"X","row":2,"col":2,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":3,"len":3,"dir":"H","color":"amber"},{"id":"B","row":4,"col":3,"len":2,"dir":"V","color":"sky"},{"id":"C","row":1,"col":1,"len":2,"dir":"V","color":"mint"},{"id":"D","row":4,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":0,"col":4,"len":3,"dir":"V","color":"orange"},{"id":"F","row":1,"col":2,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":5,"len":3,"dir":"V","color":"pink"},{"id":"H","row":5,"col":4,"len":2,"dir":"H","color":"lime"}]},{"id":15,"tier":"intermediate","tierName":"중급","name":"두 칸 뒤","par":11,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":2,"len":3,"dir":"H","color":"amber"},{"id":"B","row":1,"col":3,"len":2,"dir":"V","color":"sky"},{"id":"C","row":3,"col":1,"len":2,"dir":"V","color":"mint"},{"id":"D","row":4,"col":2,"len":2,"dir":"V","color":"violet"},{"id":"E","row":0,"col":4,"len":3,"dir":"V","color":"orange"},{"id":"F","row":1,"col":1,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":2,"col":0,"len":3,"dir":"V","color":"pink"},{"id":"H","row":5,"col":3,"len":2,"dir":"H","color":"lime"}]},{"id":16,"tier":"intermediate","tierName":"중급","name":"회전 교차로","par":12,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":3,"len":3,"dir":"H","color":"amber"},{"id":"B","row":1,"col":3,"len":3,"dir":"V","color":"sky"},{"id":"C","row":4,"col":3,"len":2,"dir":"H","color":"mint"},{"id":"D","row":3,"col":1,"len":2,"dir":"V","color":"violet"},{"id":"E","row":5,"col":1,"len":2,"dir":"H","color":"orange"},{"id":"F","row":2,"col":5,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":1,"col":4,"len":2,"dir":"V","color":"pink"},{"id":"H","row":0,"col":2,"len":2,"dir":"V","color":"lime"}]},{"id":17,"tier":"intermediate","tierName":"중급","name":"옆자리 손님","par":13,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":1,"len":3,"dir":"H","color":"sky"},{"id":"C","row":0,"col":3,"len":2,"dir":"H","color":"mint"},{"id":"D","row":4,"col":4,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":0,"len":3,"dir":"H","color":"orange"},{"id":"F","row":1,"col":4,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":1,"col":3,"len":3,"dir":"V","color":"pink"},{"id":"H","row":4,"col":0,"len":2,"dir":"V","color":"lime"}]},{"id":18,"tier":"intermediate","tierName":"중급","name":"막다른 길","par":14,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":4,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":1,"col":5,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":3,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":1,"col":0,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":0,"len":3,"dir":"H","color":"lime"}]},{"id":19,"tier":"intermediate","tierName":"중급","name":"세 번 접기","par":15,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":3,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":0,"col":5,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":4,"len":2,"dir":"H","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":0,"col":3,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":3,"col":1,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":3,"len":3,"dir":"H","color":"lime"}]},{"id":20,"tier":"intermediate","tierName":"중급","name":"마지막 신호","par":15,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":4,"len":2,"dir":"H","color":"sky"},{"id":"C","row":2,"col":3,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":1,"len":2,"dir":"H","color":"violet"},{"id":"E","row":4,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":0,"col":4,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":4,"col":1,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":3,"len":3,"dir":"H","color":"lime"}]},{"id":21,"tier":"advanced","tierName":"고급","name":"주차 전쟁","par":16,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":1,"len":3,"dir":"H","color":"sky"},{"id":"C","row":0,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":4,"col":4,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":1,"len":3,"dir":"H","color":"orange"},{"id":"F","row":1,"col":4,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":0,"col":3,"len":3,"dir":"V","color":"pink"},{"id":"H","row":2,"col":0,"len":2,"dir":"V","color":"lime"}]},{"id":22,"tier":"advanced","tierName":"고급","name":"겹겹의 문","par":17,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":4,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":4,"len":3,"dir":"V","color":"sky"},{"id":"C","row":0,"col":5,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":4,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":1,"col":0,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":3,"col":1,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":2,"len":3,"dir":"H","color":"lime"}]},{"id":23,"tier":"advanced","tierName":"고급","name":"톱니바퀴","par":18,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":2,"col":0,"len":3,"dir":"V","color":"sky"},{"id":"C","row":0,"col":4,"len":3,"dir":"V","color":"mint"},{"id":"D","row":5,"col":3,"len":2,"dir":"H","color":"violet"},{"id":"E","row":3,"col":1,"len":2,"dir":"H","color":"orange"},{"id":"F","row":0,"col":1,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":3,"dir":"H","color":"pink"},{"id":"H","row":1,"col":3,"len":3,"dir":"V","color":"lime"}]},{"id":24,"tier":"advanced","tierName":"고급","name":"빗장 풀기","par":19,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":3,"len":2,"dir":"H","color":"sky"},{"id":"C","row":1,"col":3,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":0,"len":2,"dir":"H","color":"violet"},{"id":"E","row":4,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":1,"col":4,"len":3,"dir":"V","color":"indigo"},{"id":"G","row":4,"col":1,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":2,"len":3,"dir":"H","color":"lime"}]},{"id":25,"tier":"advanced","tierName":"고급","name":"사슬 반응","par":20,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":2,"len":2,"dir":"V","color":"amber"},{"id":"B","row":0,"col":0,"len":3,"dir":"V","color":"sky"},{"id":"C","row":5,"col":0,"len":3,"dir":"H","color":"mint"},{"id":"D","row":2,"col":5,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":0,"len":2,"dir":"H","color":"orange"},{"id":"F","row":0,"col":3,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":3,"dir":"H","color":"pink"},{"id":"H","row":1,"col":3,"len":3,"dir":"V","color":"lime"}]},{"id":26,"tier":"advanced","tierName":"고급","name":"미로의 심장","par":21,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":5,"len":3,"dir":"V","color":"amber"},{"id":"B","row":0,"col":3,"len":3,"dir":"H","color":"sky"},{"id":"C","row":1,"col":3,"len":2,"dir":"V","color":"mint"},{"id":"D","row":0,"col":1,"len":2,"dir":"V","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":5,"col":3,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":3,"col":1,"len":3,"dir":"H","color":"pink"},{"id":"H","row":1,"col":4,"len":3,"dir":"V","color":"lime"}]},{"id":27,"tier":"advanced","tierName":"고급","name":"줄서기","par":22,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":0,"len":3,"dir":"V","color":"amber"},{"id":"B","row":0,"col":3,"len":3,"dir":"H","color":"sky"},{"id":"C","row":3,"col":3,"len":2,"dir":"V","color":"mint"},{"id":"D","row":0,"col":1,"len":2,"dir":"V","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":5,"col":3,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":3,"col":0,"len":3,"dir":"H","color":"pink"},{"id":"H","row":2,"col":4,"len":3,"dir":"V","color":"lime"}]},{"id":28,"tier":"advanced","tierName":"고급","name":"밤의 골목","par":24,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":2,"col":0,"len":3,"dir":"V","color":"amber"},{"id":"B","row":0,"col":1,"len":2,"dir":"V","color":"sky"},{"id":"C","row":1,"col":4,"len":3,"dir":"V","color":"mint"},{"id":"D","row":0,"col":2,"len":3,"dir":"H","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":4,"col":3,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":1,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":3,"col":1,"len":2,"dir":"H","color":"lime"}]},{"id":29,"tier":"expert","tierName":"전문가","name":"크라켄","par":26,"vehicles":[{"id":"X","row":2,"col":0,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":0,"len":3,"dir":"H","color":"amber"},{"id":"B","row":1,"col":2,"len":2,"dir":"V","color":"sky"},{"id":"C","row":4,"col":5,"len":2,"dir":"V","color":"mint"},{"id":"D","row":4,"col":4,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":1,"len":3,"dir":"H","color":"orange"},{"id":"F","row":0,"col":1,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":2,"col":4,"len":2,"dir":"V","color":"pink"},{"id":"H","row":5,"col":0,"len":3,"dir":"H","color":"lime"},{"id":"I","row":0,"col":3,"len":3,"dir":"V","color":"plum"},{"id":"J","row":0,"col":0,"len":2,"dir":"V","color":"teal"}]},{"id":30,"tier":"expert","tierName":"전문가","name":"지하 주차장","par":28,"vehicles":[{"id":"X","row":2,"col":0,"len":2,"dir":"H","color":"red"},{"id":"A","row":3,"col":3,"len":2,"dir":"V","color":"amber"},{"id":"B","row":1,"col":1,"len":3,"dir":"H","color":"sky"},{"id":"C","row":0,"col":4,"len":3,"dir":"V","color":"mint"},{"id":"D","row":5,"col":2,"len":3,"dir":"H","color":"violet"},{"id":"E","row":0,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":4,"col":0,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":2,"col":2,"len":2,"dir":"V","color":"pink"},{"id":"H","row":4,"col":5,"len":2,"dir":"V","color":"lime"},{"id":"I","row":3,"col":4,"len":2,"dir":"H","color":"plum"}]},{"id":31,"tier":"expert","tierName":"전문가","name":"맞물린 톱니","par":30,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":0,"col":1,"len":2,"dir":"H","color":"amber"},{"id":"B","row":0,"col":3,"len":3,"dir":"V","color":"sky"},{"id":"C","row":3,"col":2,"len":3,"dir":"V","color":"mint"},{"id":"D","row":3,"col":3,"len":2,"dir":"H","color":"violet"},{"id":"E","row":1,"col":4,"len":2,"dir":"H","color":"orange"},{"id":"F","row":2,"col":5,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":4,"col":5,"len":2,"dir":"V","color":"pink"},{"id":"H","row":1,"col":0,"len":2,"dir":"V","color":"lime"},{"id":"I","row":4,"col":0,"len":2,"dir":"H","color":"plum"}]},{"id":32,"tier":"expert","tierName":"전문가","name":"무중력 주차","par":32,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":0,"len":2,"dir":"H","color":"amber"},{"id":"B","row":3,"col":2,"len":2,"dir":"V","color":"sky"},{"id":"C","row":0,"col":4,"len":2,"dir":"V","color":"mint"},{"id":"D","row":4,"col":3,"len":2,"dir":"H","color":"violet"},{"id":"E","row":2,"col":0,"len":2,"dir":"V","color":"orange"},{"id":"F","row":3,"col":3,"len":3,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":0,"len":2,"dir":"H","color":"pink"},{"id":"H","row":4,"col":5,"len":2,"dir":"V","color":"lime"},{"id":"I","row":5,"col":0,"len":3,"dir":"H","color":"plum"},{"id":"J","row":0,"col":3,"len":3,"dir":"V","color":"teal"}]},{"id":33,"tier":"expert","tierName":"전문가","name":"십이지 미로","par":34,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":4,"len":2,"dir":"H","color":"amber"},{"id":"B","row":3,"col":1,"len":3,"dir":"H","color":"sky"},{"id":"C","row":4,"col":3,"len":2,"dir":"V","color":"mint"},{"id":"D","row":3,"col":0,"len":2,"dir":"V","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":1,"col":3,"len":2,"dir":"V","color":"indigo"},{"id":"G","row":5,"col":4,"len":2,"dir":"H","color":"pink"},{"id":"H","row":1,"col":4,"len":3,"dir":"V","color":"lime"},{"id":"I","row":0,"col":2,"len":3,"dir":"H","color":"plum"}]},{"id":34,"tier":"expert","tierName":"전문가","name":"철의 미궁","par":36,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":1,"col":4,"len":3,"dir":"V","color":"amber"},{"id":"B","row":1,"col":1,"len":3,"dir":"H","color":"sky"},{"id":"C","row":4,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":3,"col":1,"len":2,"dir":"H","color":"violet"},{"id":"E","row":4,"col":2,"len":2,"dir":"V","color":"orange"},{"id":"F","row":5,"col":0,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":0,"len":2,"dir":"V","color":"pink"},{"id":"H","row":4,"col":3,"len":2,"dir":"V","color":"lime"},{"id":"I","row":2,"col":3,"len":2,"dir":"V","color":"plum"}]},{"id":35,"tier":"expert","tierName":"전문가","name":"끝나지 않는 밤","par":38,"vehicles":[{"id":"X","row":2,"col":1,"len":2,"dir":"H","color":"red"},{"id":"A","row":4,"col":4,"len":2,"dir":"V","color":"amber"},{"id":"B","row":4,"col":0,"len":3,"dir":"H","color":"sky"},{"id":"C","row":1,"col":3,"len":2,"dir":"H","color":"mint"},{"id":"D","row":2,"col":4,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":3,"len":3,"dir":"V","color":"orange"},{"id":"F","row":3,"col":0,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":0,"col":0,"len":2,"dir":"H","color":"pink"},{"id":"H","row":1,"col":0,"len":2,"dir":"V","color":"lime"},{"id":"I","row":0,"col":2,"len":2,"dir":"V","color":"plum"}]},{"id":36,"tier":"expert","tierName":"전문가","name":"러시아워","par":40,"vehicles":[{"id":"X","row":2,"col":0,"len":2,"dir":"H","color":"red"},{"id":"A","row":1,"col":5,"len":3,"dir":"V","color":"amber"},{"id":"B","row":1,"col":2,"len":3,"dir":"H","color":"sky"},{"id":"C","row":4,"col":4,"len":2,"dir":"H","color":"mint"},{"id":"D","row":2,"col":3,"len":2,"dir":"V","color":"violet"},{"id":"E","row":3,"col":0,"len":2,"dir":"H","color":"orange"},{"id":"F","row":5,"col":1,"len":2,"dir":"H","color":"indigo"},{"id":"G","row":4,"col":3,"len":2,"dir":"V","color":"pink"},{"id":"H","row":0,"col":0,"len":2,"dir":"V","color":"lime"},{"id":"I","row":2,"col":2,"len":2,"dir":"V","color":"plum"}]}]};
+</script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  Game
+ * ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  const SIZE = 6;
+  const EXIT_ROW = DATA.exitRow;
+  const HERO = "X";
+  const KEY_PREFIX = "rh_lvl_";
+  const COLOR_KO = {
+    red: "빨강", amber: "노랑", sky: "하늘", mint: "민트", violet: "보라", orange: "주황",
+    lime: "연두", pink: "분홍", teal: "청록", indigo: "남색", olive: "카키", plum: "자주", slate: "회색"
+  };
+  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Korean particle: "트럭을" but "차를", "위로" but "오른쪽으로" */
+  function withJosa(word, withBatchim, withoutBatchim) {
+    const code = word.charCodeAt(word.length - 1) - 0xac00;
+    const hangul = code >= 0 && code <= 11171;
+    const batchim = hangul && code % 28 !== 0;
+    return word + (batchim ? withBatchim : withoutBatchim);
+  }
+
+  const el = {
+    tiers: document.getElementById("tiers"),
+    strip: document.getElementById("strip"),
+    lot: document.getElementById("lot"),
+    cars: document.getElementById("cars"),
+    gate: document.getElementById("gate"),
+    hudMoves: document.getElementById("hud-moves"),
+    hudPar: document.getElementById("hud-par"),
+    hudStars: document.getElementById("hud-stars"),
+    lvNo: document.getElementById("lv-no"),
+    lvName: document.getElementById("lv-name"),
+    lvPar: document.getElementById("lv-par"),
+    toast: document.getElementById("toast"),
+    sheet: document.getElementById("sheet"),
+    sheetStars: document.getElementById("sheet-stars"),
+    sheetTitle: document.getElementById("sheet-title"),
+    sheetSub: document.getElementById("sheet-sub"),
+    btnUndo: document.getElementById("btn-undo"),
+    btnHint: document.getElementById("btn-hint"),
+    btnReset: document.getElementById("btn-reset"),
+    btnSound: document.getElementById("btn-sound"),
+    btnBgm: document.getElementById("btn-bgm"),
+    btnNext: document.getElementById("btn-next"),
+    btnAgain: document.getElementById("btn-again"),
+    pStars: document.getElementById("p-stars"),
+    pDone: document.getElementById("p-done"),
+    barFill: document.getElementById("bar-fill"),
+  };
+
+  const S = {
+    index: 0,
+    level: DATA.levels[0],
+    cars: [],
+    moves: 0,
+    history: [],
+    stars: {},
+    sound: true,
+    bgm: true,
+    won: false,
+    drag: null,
+    hintTimer: 0,
+    hinted: null,
+    busy: false,
+  };
+
+  /* ---------------- storage ---------------- */
+  function loadPrefs() {
+    DATA.levels.forEach(function (lv) {
+      try {
+        const raw = localStorage.getItem(KEY_PREFIX + lv.id);
+        if (raw) {
+          const o = JSON.parse(raw);
+          if (o && typeof o.best === "number" && o.best > 0) S.stars[lv.id] = o;
+        }
+      } catch (e) { /* a broken entry must not break the game */ }
+    });
+    try {
+      if (localStorage.getItem("rh_sound") === "0") S.sound = false;
+      if (localStorage.getItem("rh_bgm") === "0") S.bgm = false;
+      const last = parseInt(localStorage.getItem("rh_last"), 10);
+      const i = DATA.levels.findIndex(function (lv) { return lv.id === last; });
+      if (i >= 0) S.index = i;
+    } catch (e) { /* private mode: keep defaults */ }
+  }
+
+  function savePref(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
+  function recordWin() {
+    const prev = S.stars[S.level.id];
+    const stars = starsFor(S.moves, S.level.par);
+    if (!prev || S.moves < prev.best) {
+      const rec = { best: S.moves, stars: Math.max(stars, (prev && prev.stars) || 0) };
+      S.stars[S.level.id] = rec;
+      savePref(KEY_PREFIX + S.level.id, JSON.stringify(rec));
+    }
+    savePref("rh_last", String(S.level.id));
+    return stars;
+  }
+
+  /* ---------------- stars ---------------- */
+  function starsFor(moves, par) {
+    if (moves <= par) return 3;
+    if (moves <= par + Math.max(3, Math.ceil(par * 0.5))) return 2;
+    return 1;
+  }
+  const STAR_PATH = "M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z";
+  function starSvg(on) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="' + (on ? "star-on" : "star-off") + '" d="' + STAR_PATH + '"/></svg>';
+  }
+  function paintStars(node, n, total) {
+    let html = "";
+    for (let i = 0; i < (total || 3); i++) html += starSvg(i < n);
+    node.innerHTML = html;
+  }
+
+  /* ---------------- sound ---------------- */
+  const AUD = {};
+  const bgm = { el: null, unlocked: false, base: 0.30 };
+  function initAudio() {
+    const player = new Audio("sounds/bgm.mp3");
+    player.loop = true;
+    player.preload = "auto";
+    player.volume = bgm.base;
+    bgm.el = player;
+    ["slide", "tap", "undo", "clear"].forEach(function (name) {
+      const a = new Audio("sounds/" + name + ".mp3");
+      a.preload = "auto";
+      a.setAttribute("playsinline", "");
+      AUD[name] = { pool: [a, a.cloneNode(true)], i: 0, vol: name === "slide" ? 0.32 : name === "tap" ? 0.28 : name === "undo" ? 0.3 : 0.5 };
+    });
+  }
+  function sfx(name) {
+    if (!S.sound) return;
+    const entry = AUD[name];
+    if (!entry) return;
+    const a = entry.pool[entry.i++ % entry.pool.length];
+    try {
+      a.volume = entry.vol;
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* audio is a bonus, never a blocker */ }
+  }
+
+  function startBgm() {
+    if (!S.bgm || !bgm.el) return;
+    const p = bgm.el.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function stopBgm() {
+    if (bgm.el) { try { bgm.el.pause(); } catch (e) {} }
+  }
+  function unlockAudio() {
+    if (bgm.unlocked) return;
+    bgm.unlocked = true;
+    startBgm();
+  }
+  function duckBgm() {
+    if (!bgm.el || !S.bgm) return;
+    bgm.el.volume = 0.09;
+    setTimeout(function () { if (bgm.el && S.bgm) bgm.el.volume = bgm.base; }, 2600);
+  }
+
+  /* ---------------- board model ---------------- */
+  function cellIndex(row, col) { return row * SIZE + col; }
+
+  function occupancy(cars, skip) {
+    const grid = new Array(SIZE * SIZE).fill(0);
+    for (let i = 0; i < cars.length; i++) {
+      if (i === skip) continue;
+      const c = cars[i];
+      for (let k = 0; k < c.len; k++) {
+        const r = c.row + (c.dir === "V" ? k : 0);
+        const q = c.col + (c.dir === "H" ? k : 0);
+        grid[cellIndex(r, q)] = i + 1;
+      }
+    }
+    return grid;
+  }
+
+  function freeRange(car) {
+    const grid = occupancy(S.cars, S.cars.indexOf(car));
+    let min = 0, max = 0;
+    if (car.dir === "H") {
+      while (car.col + min - 1 >= 0 && !grid[cellIndex(car.row, car.col + min - 1)]) min--;
+      while (car.col + car.len + max < SIZE && !grid[cellIndex(car.row, car.col + car.len + max)]) max++;
+    } else {
+      while (car.row + min - 1 >= 0 && !grid[cellIndex(car.row + min - 1, car.col)]) min--;
+      while (car.row + car.len + max < SIZE && !grid[cellIndex(car.row + car.len + max, car.col)]) max++;
+    }
+    return { min: min, max: max };
+  }
+
+  function heroAtGate() {
+    const hero = S.cars[0];
+    return hero.row === EXIT_ROW && hero.col === SIZE - hero.len;
+  }
+
+  function laneIsClear() {
+    const hero = S.cars[0];
+    const grid = occupancy(S.cars, 0);
+    for (let c = hero.col + hero.len; c < SIZE; c++) {
+      if (grid[cellIndex(EXIT_ROW, c)]) return false;
+    }
+    return true;
+  }
+
+  /* ---------------- BFS hint ----------------
+   * Exact shortest path from the board as it stands; returns the first slide
+   * of one optimal line as {index, cells}. Same metric as tools/solver.py:
+   * one move = one vehicle sliding any distance.
+   */
+  const hintCache = new Map();
+
+  /* bfsSolve(cars) -> every move of one shortest line, or null. */
+  function bfsSolve(cars) {
+    const n = cars.length;
+    const heroLen = cars[0].len;
+    const gate = SIZE - heroLen;
+    const start = cars.map(function (c) { return c.row * SIZE + c.col; });
+    const startKey = start.join(",");
+    if (hintCache.has(startKey)) return hintCache.get(startKey);
+
+    const parent = new Map();
+    parent.set(startKey, null);
+    let frontier = [start];
+    while (frontier.length) {
+      const next = [];
+      for (let f = 0; f < frontier.length; f++) {
+        const st = frontier[f];
+        const stKey = st.join(",");
+        const grid = new Uint8Array(SIZE * SIZE);
+        for (let i = 0; i < n; i++) {
+          const c = cars[i], row = (st[i] / SIZE) | 0, col = st[i] % SIZE;
+          for (let k = 0; k < c.len; k++) {
+            grid[(row + (c.dir === "V" ? k : 0)) * SIZE + (col + (c.dir === "H" ? k : 0))] = 1;
+          }
+        }
+        for (let i = 0; i < n; i++) {
+          const c = cars[i], row = (st[i] / SIZE) | 0, col = st[i] % SIZE;
+          const horiz = c.dir === "H";
+          const pos = horiz ? col : row;
+          const longest = SIZE - c.len;
+          for (let s = 0; s < 2; s++) {
+            const sign = s === 0 ? 1 : -1;
+            const room = sign > 0 ? longest - pos : pos;
+            for (let d = 1; d <= room; d++) {
+              // the one cell that the vehicle newly covers
+              const er = horiz ? row : (sign > 0 ? row + c.len - 1 + d : row - d);
+              const ec = horiz ? (sign > 0 ? col + c.len - 1 + d : col - d) : col;
+              if (grid[er * SIZE + ec]) break;
+              const ns = st.slice();
+              ns[i] = st[i] + sign * d * (horiz ? 1 : SIZE);
+              const nk = ns.join(",");
+              if (parent.has(nk)) continue;
+              parent.set(nk, [stKey, i, sign * d]);
+              if (i === 0 && ns[0] % SIZE === gate) {
+                return unwind(parent, nk);
+              }
+              next.push(ns);
+            }
+          }
+        }
+        if (parent.size > 500000) return null;
+      }
+      frontier = next;
+    }
+    return null;
+  }
+
+  function unwind(parent, key) {
+    const path = [];
+    let cur = key;
+    while (cur) {
+      const step = parent.get(cur);
+      if (!step) break;
+      path.push({ index: step[1], cells: step[2] });
+      cur = step[0];
+    }
+    path.reverse();
+    return path;
+  }
+
+  function hintMove(cars) {
+    const key = cars.map(function (c) { return c.row * SIZE + c.col; }).join(",");
+    if (hintCache.has(key)) return hintCache.get(key);
+    const path = bfsSolve(cars);
+    const first = path && path.length ? path[0] : null;
+    hintCache.set(key, first);
+    return first;
+  }
+
+  /* ---------------- rendering ---------------- */
+  function carMarkup(car) {
+    let html = '<div class="shell">';
+    if (car.id === HERO) html += '<div class="stripe"></div>';
+    html += '<div class="glass"></div>';
+    html += '<i class="lamp f1"></i><i class="lamp f2"></i><i class="lamp r r1"></i><i class="lamp r r2"></i>';
+    if (car.len === 3) html += '<div class="box"></div><div class="ribs"></div>';
+    html += "</div>";
+    html += '<i class="tire t1"></i><i class="tire t2"></i>';
+    return html;
+  }
+
+  function buildCars() {
+    el.cars.innerHTML = "";
+    S.cars.forEach(function (car) {
+      const node = document.createElement("div");
+      node.className = "car";
+      node.dataset.dir = car.dir;
+      node.dataset.color = car.color;
+      node.dataset.id = car.id;
+      node.dataset.len = String(car.len);
+      node.style.setProperty("--n", String(car.len));
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-label", (car.id === HERO ? "빨간 승용차" : (COLOR_KO[car.color] || "") + (car.len === 3 ? " 트럭" : " 승용차")));
+      node.innerHTML = carMarkup(car);
+      node.addEventListener("pointerdown", onPointerDown);
+      node.addEventListener("pointermove", onPointerMove);
+      node.addEventListener("pointerup", onPointerUp);
+      node.addEventListener("pointercancel", onPointerCancel);
+      node.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      car.node = node;
+      el.cars.appendChild(node);
+      paintCar(car);
+    });
+  }
+
+  function paintCar(car) {
+    car.node.style.setProperty("--c", String(car.dir === "H" ? car.col : car.col));
+    car.node.style.setProperty("--r", String(car.row));
+  }
+
+  function measure() {
+    const w = el.lot.clientWidth;
+    if (w > 0) el.lot.style.setProperty("--cell", (w / SIZE).toFixed(2) + "px");
+  }
+
+  /* ---------------- level flow ---------------- */
+  function setLevel(index, opts) {
+    const options = opts || {};
+    S.index = Math.max(0, Math.min(DATA.levels.length - 1, index));
+    S.level = DATA.levels[S.index];
+    S.moves = 0;
+    S.history = [];
+    S.won = false;
+    S.hintTimer && clearTimeout(S.hintTimer);
+    S.hinted = null;
+    S.busy = false;
+    S.drag = null;
+    hintCache.clear();
+    S.cars = S.level.vehicles.map(function (v) {
+      return { id: v.id, row: v.row, col: v.col, len: v.len, dir: v.dir, color: v.color, node: null };
+    });
+    closeSheet();
+    buildCars();
+    measure();
+    paintHud();
+    paintTier();
+    paintStrip();
+    paintLevelLine();
+    paintGate();
+    if (options.scroll !== false) scrollChipIntoView();
+    savePref("rh_last", String(S.level.id));
+  }
+
+  function paintLevelLine() {
+    el.lvNo.textContent = String(S.index + 1).padStart(2, "0");
+    el.lvName.textContent = S.level.name;
+    el.lvPar.textContent = "최단 " + S.level.par + "수";
+  }
+
+  function paintHud() {
+    el.hudMoves.textContent = String(S.moves);
+    el.hudPar.textContent = String(S.level.par);
+    paintStars(el.hudStars, starsFor(S.moves, S.level.par));
+    el.btnUndo.disabled = !S.history.length;
+    paintProgress();
+  }
+
+  function paintProgress() {
+    let stars = 0, done = 0;
+    DATA.levels.forEach(function (lv) {
+      const rec = S.stars[lv.id];
+      if (rec) { done += 1; stars += rec.stars || 0; }
+    });
+    const total = DATA.levels.length * 3;
+    el.pStars.innerHTML = "별 <b>" + stars + "</b> / " + total;
+    el.pDone.innerHTML = "<b>" + done + "</b> / " + DATA.levels.length + " 레벨";
+    el.barFill.style.width = (done / DATA.levels.length * 100).toFixed(1) + "%";
+  }
+
+  function paintGate() {
+    el.gate.classList.toggle("lit", laneIsClear() && !S.won);
+  }
+
+  function paintTier() {
+    const tiers = DATA.tiers;
+    el.tiers.innerHTML = "";
+    tiers.forEach(function (t) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tier";
+      b.textContent = t.name;
+      b.setAttribute("aria-pressed", String(t.key === S.level.tier));
+      b.addEventListener("click", function () {
+        if (t.key === S.level.tier) return;
+        const inTier = DATA.levels.filter(function (lv) { return lv.tier === t.key; });
+        const firstUnsolved = inTier.find(function (lv) { return !S.stars[lv.id]; }) || inTier[0];
+        setLevel(DATA.levels.indexOf(firstUnsolved));
+        sfx("tap");
+      });
+      el.tiers.appendChild(b);
+    });
+  }
+
+  function paintStrip() {
+    el.strip.innerHTML = "";
+    DATA.levels.forEach(function (lv, i) {
+      if (lv.tier !== S.level.tier) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-current", String(i === S.index));
+      const rec = S.stars[lv.id];
+      const n = DATA.levels.filter(function (l) { return l.tier === lv.tier && DATA.levels.indexOf(l) <= i; }).length;
+      let dots = "";
+      for (let s = 0; s < 3; s++) dots += '<i class="' + (rec && s < rec.stars ? "on" : "") + '"></i>';
+      b.innerHTML = '<span class="n">' + n + '</span><span class="dots">' + dots + "</span>";
+      b.setAttribute("aria-label", "레벨 " + n + " " + lv.name + " 최단 " + lv.par + "수");
+      b.addEventListener("click", function () {
+        if (i === S.index) return;
+        setLevel(i);
+        sfx("tap");
+      });
+      el.strip.appendChild(b);
+      if (i === S.index) b.dataset.current = "1";
+    });
+  }
+
+  function scrollChipIntoView() {
+    const chip = el.strip.querySelector('[aria-current="true"]');
+    if (!chip) return;
+    const target = chip.offsetLeft - el.strip.clientWidth / 2 + chip.clientWidth / 2;
+    try { el.strip.scrollTo({ left: Math.max(0, target), behavior: reduceMotion ? "auto" : "smooth" }); }
+    catch (e) { el.strip.scrollLeft = target; }
+  }
+
+  /* ---------------- input ---------------- */
+  function onPointerDown(e) {
+    if (S.won || S.busy || e.button > 0) return;
+    const node = e.currentTarget;
+    const car = S.cars.find(function (c) { return c.node === node; });
+    if (!car) return;
+    clearHint();
+    const cell = el.lot.clientWidth / SIZE;
+    S.drag = {
+      car: car,
+      node: node,
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      cell: cell,
+      range: freeRange(car),
+      cells: 0,
+      moved: false,
+      axis: car.dir,
+    };
+    try { node.setPointerCapture(e.pointerId); } catch (err) {}
+    node.classList.add("dragging");
+  }
+
+  function onPointerMove(e) {
+    const d = S.drag;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    const raw = d.axis === "H" ? dx : dy;
+    // any real travel counts as a drag, even across the car's axis, so a
+    // sideways swipe never falls through as a tap
+    if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+    if (!d.moved && !reduceMotion) { /* keep the car glued until it really moves */ }
+    let cells = raw / d.cell;
+    cells = Math.max(d.range.min, Math.min(d.range.max, cells));
+    d.cells = cells;
+    if (d.axis === "H") {
+      d.node.style.setProperty("--dx", (cells * d.cell).toFixed(1) + "px");
+      d.node.style.setProperty("--dy", "0px");
+    } else {
+      d.node.style.setProperty("--dy", (cells * d.cell).toFixed(1) + "px");
+      d.node.style.setProperty("--dx", "0px");
+    }
+    e.preventDefault();
+  }
+
+  function endDrag(e, cancelled) {
+    const d = S.drag;
+    if (!d || e.pointerId !== d.id) return;
+    S.drag = null;
+    d.node.classList.remove("dragging");
+    try { d.node.releasePointerCapture(d.id); } catch (err) {}
+    const settle = function () {
+      d.node.style.setProperty("--dx", "0px");
+      d.node.style.setProperty("--dy", "0px");
+    };
+    if (cancelled) { settle(); return; }
+    const cells = Math.round(d.cells || 0);
+    if (cells !== 0) {
+      d.node.style.setProperty("--dx", "0px");
+      d.node.style.setProperty("--dy", "0px");
+      move(d.car, cells, true);
+    } else if (!d.moved) {
+      settle();
+      nudge(d.car);
+    } else {
+      settle();
+      d.node.classList.add("returning");
+      setTimeout(function () { d.node.classList.remove("returning"); }, 240);
+    }
+  }
+
+  function onPointerUp(e) { endDrag(e, false); }
+  function onPointerCancel(e) { endDrag(e, true); }
+
+  function nudge(car) {
+    const range = freeRange(car);
+    // Horizontal cars always try to move towards the exit first; vertical cars
+    // prefer the side with more room, down on a tie.
+    let dir = 0;
+    if (range.max > 0) dir = 1;
+    else if (range.min < 0) dir = -1;
+    if (!dir) return;
+    move(car, dir, true);
+  }
+
+  function move(car, cells, count) {
+    if (!cells) return;
+    const from = car.dir === "H" ? car.col : car.row;
+    car[car.dir === "H" ? "col" : "row"] = from + cells;
+    S.history.push({ id: car.id, from: from, to: from + cells, dir: car.dir });
+    if (count !== false) {
+      S.moves += 1;
+      paintHud();
+    }
+    paintCar(car);
+    paintGate();
+    sfx("slide");
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    if (car.id === HERO && heroAtGate()) celebrate();
+  }
+
+  function undoSilent() {
+    const last = S.history.pop();
+    if (!last) return false;
+    const car = S.cars.find(function (c) { return c.id === last.id; });
+    car[last.dir === "H" ? "col" : "row"] = last.from;
+    paintCar(car);
+    return true;
+  }
+
+  function undo() {
+    if (S.won || !S.history.length) return;
+    undoSilent();
+    S.moves = Math.max(0, S.moves - 1);
+    clearHint();
+    paintHud();
+    paintGate();
+    sfx("undo");
+  }
+
+  function resetBoard() {
+    sfx("tap");
+    setLevel(S.index, { scroll: false });
+  }
+
+  /* ---------------- hint ---------------- */
+  function clearHint() {
+    if (S.hintTimer) { clearTimeout(S.hintTimer); S.hintTimer = 0; }
+    if (S.hinted) {
+      const car = S.cars.find(function (c) { return c.id === S.hinted.id; });
+      if (car && car.node) {
+        car.node.classList.remove("hinted");
+        const badge = car.node.querySelector(".hintbadge");
+        if (badge) badge.remove();
+      }
+      S.hinted = null;
+    }
+  }
+
+  function hint() {
+    if (S.won || S.busy) return;
+    clearHint();
+    S.busy = true;
+    toast("길을 찾는 중…");
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        let res = null;
+        try {
+          res = hintMove(S.cars);
+        } catch (err) {
+          res = null;
+        }
+        S.busy = false;
+        if (!res) {
+          toast("이 상태에서는 길을 못 찾았어요");
+          return;
+        }
+        const car = S.cars[res.index];
+        const cells = Math.abs(res.cells);
+        const dirKo = car.dir === "H"
+          ? (res.cells > 0 ? "오른쪽" : "왼쪽")
+          : (res.cells > 0 ? "아래" : "위");
+        const what = car.id === HERO ? "빨간 차" : withJosa((COLOR_KO[car.color] || "") + (car.len === 3 ? " 트럭" : " 차"), "을", "를");
+        const where = dirKo === "위" ? "위로" : dirKo === "아래" ? "아래로" : dirKo + "으로";
+        toast(what + " " + where + " " + cells + "칸");
+        car.node.classList.add("hinted");
+        const badge = document.createElement("div");
+        badge.className = "hintbadge";
+        badge.textContent = car.dir === "H" ? (res.cells > 0 ? "→" : "←") : (res.cells > 0 ? "↓" : "↑");
+        car.node.appendChild(badge);
+        S.hinted = { id: car.id };
+        sfx("tap");
+        S.hintTimer = setTimeout(clearHint, 6000);
+      }, 16);
+    });
+  }
+
+  /* ---------------- win ---------------- */
+  function celebrate() {
+    S.won = true;
+    clearHint();
+    el.gate.classList.remove("lit");
+    const hero = S.cars[0];
+    const wrapWidth = el.lot.clientWidth;
+    hero.node.classList.add("escaping");
+    requestAnimationFrame(function () {
+      hero.node.style.setProperty("--dx", Math.round(wrapWidth * 1.15) + "px");
+      hero.node.style.opacity = "0";
+    });
+    burstConfetti();
+    sfx("clear");
+    duckBgm();
+    if (navigator.vibrate) { try { navigator.vibrate([12, 40, 18]); } catch (e) {} }
+    const stars = recordWin();
+    paintStrip();
+    paintHud();
+    savePref("rh_last", String(S.level.id));
+    setTimeout(function () { openSheet(stars); }, reduceMotion ? 60 : 720);
+  }
+
+  function burstConfetti() {
+    if (reduceMotion) return;
+    const layer = document.createElement("div");
+    layer.className = "confetti";
+    const colors = ["#ffcf3a", "#ff5a4e", "#4ec3ff", "#4be0a0", "#c08bff", "#ff9d3d", "#ffffff"];
+    for (let i = 0; i < 38; i++) {
+      const bit = document.createElement("i");
+      bit.style.background = colors[i % colors.length];
+      bit.style.setProperty("--bx", (-24 - Math.random() * 240).toFixed(0) + "px");
+      bit.style.setProperty("--by", (-70 - Math.random() * 190).toFixed(0) + "px");
+      bit.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      bit.style.animationDelay = (Math.random() * 0.16).toFixed(2) + "s";
+      bit.style.width = (5 + Math.random() * 7).toFixed(0) + "px";
+      bit.style.height = (8 + Math.random() * 10).toFixed(0) + "px";
+      layer.appendChild(bit);
+    }
+    el.lot.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 1400);
+  }
+
+  function openSheet(stars) {
+    const best = S.stars[S.level.id];
+    paintStars(el.sheetStars, stars);
+    const last = S.index === DATA.levels.length - 1;
+    el.sheetTitle.textContent = last ? "모든 레벨 클리어!" : (stars === 3 ? "탈출 성공!" : "탈출 성공!");
+    const extra = best && best.best < S.moves ? " · 최고 기록 " + best.best + "수" : "";
+    el.sheetSub.textContent = "이동 " + S.moves + "수 · 최단 " + S.level.par + "수" + extra;
+    el.btnNext.querySelector("span").textContent = last ? "처음으로" : "다음 레벨";
+    el.sheet.classList.add("show");
+    el.sheet.setAttribute("aria-hidden", "false");
+  }
+
+  function closeSheet() {
+    el.sheet.classList.remove("show");
+    el.sheet.setAttribute("aria-hidden", "true");
+  }
+
+  function nextLevel() {
+    closeSheet();
+    if (S.index === DATA.levels.length - 1) { setLevel(0); return; }
+    setLevel(S.index + 1);
+  }
+
+  /* ---------------- toast ---------------- */
+  let toastTimer = 0;
+  function toast(text) {
+    el.toast.textContent = text;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------------- wiring ---------------- */
+  el.btnUndo.addEventListener("click", undo);
+  el.btnHint.addEventListener("click", hint);
+  el.btnReset.addEventListener("click", resetBoard);
+  el.btnSound.addEventListener("click", function () {
+    S.sound = !S.sound;
+    savePref("rh_sound", S.sound ? "1" : "0");
+    el.btnSound.setAttribute("aria-pressed", String(S.sound));
+    paintSoundIcon();
+    if (S.sound) sfx("tap");
+  });
+  el.btnBgm.addEventListener("click", function () {
+    S.bgm = !S.bgm;
+    savePref("rh_bgm", S.bgm ? "1" : "0");
+    paintBgmIcon();
+    if (S.bgm) startBgm(); else stopBgm();
+    sfx("tap");
+  });
+  el.btnNext.addEventListener("click", nextLevel);
+  el.btnAgain.addEventListener("click", function () { closeSheet(); setLevel(S.index); });
+  el.sheet.addEventListener("click", function (e) { if (e.target === el.sheet) { closeSheet(); setLevel(S.index); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "z" || e.key === "Z") undo();
+    else if (e.key === "r" || e.key === "R") resetBoard();
+    else if (e.key === "h" || e.key === "H") hint();
+    else if (e.key === "Escape") closeSheet();
+  });
+
+  function paintBgmIcon() {
+    const icon = document.getElementById("bgm-icon");
+    if (S.bgm) {
+      icon.innerHTML = '<path d="M9 17.5V6.2l10-2v10.6"/><ellipse cx="6.4" cy="18" rx="2.9" ry="2.5"/><ellipse cx="16.4" cy="16.3" rx="2.9" ry="2.5"/>';
+    } else {
+      icon.innerHTML = '<path d="M9 17.5V6.2l10-2v10.6"/><ellipse cx="6.4" cy="18" rx="2.9" ry="2.5"/><ellipse cx="16.4" cy="16.3" rx="2.9" ry="2.5"/><path d="M3.5 3.5l17 17"/>';
+    }
+    el.btnBgm.setAttribute("aria-pressed", String(S.bgm));
+  }
+
+  function paintSoundIcon() {
+    const icon = document.getElementById("snd-icon");
+    icon.innerHTML = S.sound
+      ? '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8 8 0 0 1 0 12"/>'
+      : '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9.5l4 5"/><path d="M21 9.5l-4 5"/>';
+    el.btnSound.setAttribute("aria-pressed", String(S.sound));
+  }
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { measure(); }).observe(el.lot);
+  } else {
+    window.addEventListener("resize", measure);
+  }
+  window.addEventListener("resize", measure);
+  window.addEventListener("orientationchange", function () { setTimeout(measure, 260); });
+
+  loadPrefs();
+  initAudio();
+  paintSoundIcon();
+  paintBgmIcon();
+  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  document.addEventListener("keydown", unlockAudio, { once: true });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopBgm();
+    else if (S.bgm && bgm.unlocked) startBgm();
+  });
+  measure();
+  setLevel(S.index, { scroll: false });
+  requestAnimationFrame(function () { measure(); scrollChipIntoView(); });
+
+  /* expose a couple of helpers for automated checks (harmless in the app) */
+  window.__rushhour = {
+    data: DATA,
+    state: S,
+    setLevel: setLevel,
+    hint: hint,
+    starsFor: starsFor,
+    bfs: function () { return hintMove(S.cars); },
+    solvePath: function () { return bfsSolve(S.cars); },
+    solveAll: function () {
+      return DATA.levels.map(function (lv) {
+        const cars = lv.vehicles.map(function (v) { return { id: v.id, row: v.row, col: v.col, len: v.len, dir: v.dir }; });
+        const path = bfsSolve(cars);
+        return { id: lv.id, par: lv.par, moves: path ? path.length : -1 };
+      });
+    },
+  };
+})();
+</script>
+</body>
+</html>

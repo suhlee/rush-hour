@@ -1,0 +1,20 @@
+# build output of src/rush-hour.template.html + data/puzzles.json
+# (index.html is committed on purpose: it is the page the mini-app ships)
+
+# local preview / QA scratch space
+.preview/
+tmp/
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# editors & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

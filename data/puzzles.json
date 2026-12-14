@@ -1,0 +1,3027 @@
+{
+  "game": "러시아워",
+  "boardSize": 6,
+  "exitRow": 2,
+  "parNote": "par = minimum slides, hero reaching the gate; the exit drive is the finish animation",
+  "source": "layouts from the CC0 rush-hour-corpus (its6ueq), every par re-verified by tools/solver.py",
+  "tiers": [
+    {
+      "key": "beginner",
+      "name": "입문",
+      "count": 10
+    },
+    {
+      "key": "intermediate",
+      "name": "중급",
+      "count": 10
+    },
+    {
+      "key": "advanced",
+      "name": "고급",
+      "count": 8
+    },
+    {
+      "key": "expert",
+      "name": "전문가",
+      "count": 8
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "첫 번째 골목",
+      "par": 4,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 3,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 5,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "아침 주차장",
+      "par": 4,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 5,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 2,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 2,
+          "col": 1,
+          "len": 3,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "빨간 차의 산책",
+      "par": 5,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 2,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "좁은 틈",
+      "par": 5,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "신호등 고장",
+      "par": 6,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 0,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "골목길 대소동",
+      "par": 6,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 1,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "주차장 탈출",
+      "par": 7,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 1,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 2,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "한 칸만 비켜줘",
+      "par": 7,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 5,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "막힌 사거리",
+      "par": 8,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 1,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 0,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 0,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 2,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "tier": "beginner",
+      "tierName": "입문",
+      "name": "문 앞의 트럭",
+      "par": 8,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 5,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 1,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "출구는 저쪽",
+      "par": 9,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 2,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 1,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "뒤엉킨 아침",
+      "par": 9,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 2,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "트럭 세 대",
+      "par": 10,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 5,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 1,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "골목의 비밀",
+      "par": 10,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 2,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "두 칸 뒤",
+      "par": 11,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 2,
+          "col": 0,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "회전 교차로",
+      "par": 12,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 5,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 2,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "옆자리 손님",
+      "par": 13,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "막다른 길",
+      "par": 14,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "세 번 접기",
+      "par": 15,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "tier": "intermediate",
+      "tierName": "중급",
+      "name": "마지막 신호",
+      "par": 15,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 2,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "주차 전쟁",
+      "par": 16,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "겹겹의 문",
+      "par": 17,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "톱니바퀴",
+      "par": 18,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 2,
+          "col": 0,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 5,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "빗장 풀기",
+      "par": 19,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "사슬 반응",
+      "par": 20,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 0,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 5,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 2,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "미로의 심장",
+      "par": 21,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "줄서기",
+      "par": 22,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 0,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 3,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 2,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "tier": "advanced",
+      "tierName": "고급",
+      "name": "밤의 골목",
+      "par": 24,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 2,
+          "col": 0,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 0,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "lime"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "크라켄",
+      "par": 26,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 2,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 5,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "plum"
+        },
+        {
+          "id": "J",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "teal"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "지하 주차장",
+      "par": 28,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 5,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 4,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 2,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 3,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "plum"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "맞물린 톱니",
+      "par": 30,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 0,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 3,
+          "col": 2,
+          "len": 3,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 1,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 2,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "plum"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "무중력 주차",
+      "par": 32,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 3,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 0,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 3,
+          "col": 3,
+          "len": 3,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 5,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 5,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "plum"
+        },
+        {
+          "id": "J",
+          "row": 0,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "teal"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "십이지 미로",
+      "par": 34,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 3,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 5,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 0,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "plum"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "철의 미궁",
+      "par": 36,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 1,
+          "col": 4,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 1,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 3,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 4,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 2,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "plum"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "끝나지 않는 밤",
+      "par": 38,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 4,
+          "col": 0,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 1,
+          "col": 3,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 2,
+          "col": 4,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 3,
+          "len": 3,
+          "dir": "V",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 1,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 0,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "plum"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "tier": "expert",
+      "tierName": "전문가",
+      "name": "러시아워",
+      "par": 40,
+      "vehicles": [
+        {
+          "id": "X",
+          "row": 2,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "red"
+        },
+        {
+          "id": "A",
+          "row": 1,
+          "col": 5,
+          "len": 3,
+          "dir": "V",
+          "color": "amber"
+        },
+        {
+          "id": "B",
+          "row": 1,
+          "col": 2,
+          "len": 3,
+          "dir": "H",
+          "color": "sky"
+        },
+        {
+          "id": "C",
+          "row": 4,
+          "col": 4,
+          "len": 2,
+          "dir": "H",
+          "color": "mint"
+        },
+        {
+          "id": "D",
+          "row": 2,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "violet"
+        },
+        {
+          "id": "E",
+          "row": 3,
+          "col": 0,
+          "len": 2,
+          "dir": "H",
+          "color": "orange"
+        },
+        {
+          "id": "F",
+          "row": 5,
+          "col": 1,
+          "len": 2,
+          "dir": "H",
+          "color": "indigo"
+        },
+        {
+          "id": "G",
+          "row": 4,
+          "col": 3,
+          "len": 2,
+          "dir": "V",
+          "color": "pink"
+        },
+        {
+          "id": "H",
+          "row": 0,
+          "col": 0,
+          "len": 2,
+          "dir": "V",
+          "color": "lime"
+        },
+        {
+          "id": "I",
+          "row": 2,
+          "col": 2,
+          "len": 2,
+          "dir": "V",
+          "color": "plum"
+        }
+      ]
+    }
+  ]
+}
