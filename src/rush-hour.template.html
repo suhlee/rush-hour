@@ -902,7 +902,7 @@ const DATA = /*__PUZZLES__*/;
     /* what this device's WebGL context can actually do, decided at boot */
     glTier: 0, envOK: true, shadows: true, tone: true
   };
-  const view = { az: 0.30, el: 0.94, azT: 0.30, elT: 0.94, home: { az: 0.30, el: 0.94 } };
+  const view = { az: 0.0, el: 0.80, azT: 0.0, elT: 0.80, home: { az: 0.0, el: 0.80 } };
   const TARGET = { x: 3.15, y: 0.05, z: 3.0 };
 
   const nowMs = function () { return performance.now(); };
@@ -1201,8 +1201,9 @@ const DATA = /*__PUZZLES__*/;
       return m;
     }
     bar(0.62, 7.5, -0.31, 3.0);
-    bar(7.5, 0.62, 3.0, -0.31);
-    bar(7.5, 0.62, 3.0, 6.31);
+    /* the cross bars butt into the side bars instead of poking past them */
+    bar(6.26, 0.62, 3.0, -0.31);
+    bar(6.26, 0.62, 3.0, 6.31);
     bar(0.62, 2.75, 6.31, EXIT_ROW - 1.375);
     bar(0.62, 3.75, 6.31, EXIT_ROW + 1 + 1.875);
 
@@ -1609,10 +1610,10 @@ const DATA = /*__PUZZLES__*/;
   function fitCorners() {
     if (!fitCornersCache) {
       fitCornersCache = [
-        new THREE.Vector3(-0.68, -0.6, -0.68), new THREE.Vector3(7.9, -0.6, -0.68),
-        new THREE.Vector3(-0.68, 0.72, -0.68), new THREE.Vector3(7.9, 0.72, -0.68),
-        new THREE.Vector3(-0.68, -0.6, 6.68), new THREE.Vector3(7.9, -0.6, 6.68),
-        new THREE.Vector3(-0.68, 0.72, 6.68), new THREE.Vector3(7.9, 0.72, 6.68)
+        new THREE.Vector3(-0.80, -0.62, -0.62), new THREE.Vector3(7.70, -0.62, -0.62),
+        new THREE.Vector3(-0.80, 0.52, -0.62), new THREE.Vector3(7.70, 0.52, -0.62),
+        new THREE.Vector3(-0.80, -0.62, 6.72), new THREE.Vector3(7.70, -0.62, 6.72),
+        new THREE.Vector3(-0.80, 0.52, 6.72), new THREE.Vector3(7.70, 0.52, 6.72)
       ];
     }
     return fitCornersCache;
@@ -1755,56 +1756,94 @@ const DATA = /*__PUZZLES__*/;
    *  board styles are drawn here too, from the same colour tables.
    * ====================================================================== */
 
+  /* ======================================================================
+   *  The 2.5D board — the same game, painted with Canvas2D.
+   *
+   *  A WebView that will not hand the page a WebGL context still has a 2D
+   *  canvas, so the game never stops at an error screen.  The tray and the
+   *  pieces are projected through the same camera as the 3D scene and
+   *  painted back to front, so the flat board answers exactly the questions
+   *  the 3D board answers — where a piece is on screen, which piece is under
+   *  a finger, where a drag lands — and every rule above (drag, tap, honk,
+   *  hint, escape, win, undo, styles, sound) runs unchanged.  All three
+   *  board styles are drawn here too, from the same colour tables.
+   *
+   *  The pieces are moulded, not boxes: each one is a stack of rounded
+   *  cross-sections lofted into a body, a raked cabin with glass on its
+   *  sides, a roof panel, wheels standing proud of the sides and lamps that
+   *  glow into the tray.  Every face is lit by the same light direction as
+   *  the 3D scene and carries a specular term, which is what makes the paint
+   *  read as glossy plastic (style A), enamel over die-cast (B) or a chunky
+   *  toy (C) without a single texture.
+   * ====================================================================== */
+
   const FLAT_STYLE = {
     plastic: {
-      stage: ["#2b3a55", "#121b2b", "#05080e"],
-      glow: "rgba(255,176,55,.20)",
-      plate: 0x9aa5b3, tray: 0xcbd2dd, floor: 0xb9c3d0,
-      groove: "rgba(26,36,50,.16)",
-      mark: "rgba(255,176,45,.55)", mark2: "rgba(255,200,80,.92)",
-      mouth: 0x1b212b, light: "#ffc247", brass: 0xe8cf8e,
-      boom: [0xffd24a, 0x241d09], post: 0x3a4049,
-      cone: 0xff7a2e, sign: 0xfdfefe, signArrow: 0x2b7a37, kerb: 0x4f8f45,
-      shadow: 0.26, gloss: 0.20, edge: "rgba(18,28,42,.22)",
-      stripe: 0xffffff, glass: 0x3c6b93, shine: "rgba(255,255,255,.30)",
-      lane: "chevron"
+      stage: ["#3a4a66", "#1b2537", "#070b12"],
+      glow: "rgba(170,205,255,.18)",
+      shadow: "rgba(3,7,14,.50)",
+      base: 0x6f7a88, baseLip: 0x545e6c,
+      rim: 0x9ca7b5, rimTop: 0xb7c1cf, rimHi: "rgba(255,255,255,.62)", rimLo: "rgba(28,38,54,.42)",
+      floor: [0xa4afbd, 0xc2ccda], pocket: [0x939fae, 0xa6b1c0],
+      pocketLine: "rgba(255,255,255,.75)", pocketShade: "rgba(24,34,48,.34)",
+      mark: "rgba(255,255,255,.42)", mark2: "rgba(255,183,45,.95)",
+      lane: "chevron",
+      exit: "slot", mouth: 0x171c24, mouthGlow: "#ffc34d",
+      brass: 0xe7cf92, brassDark: 0x8b6a24,
+      boom: [0xffd34a, 0x231f1a], post: 0x33383f,
+      cone: 0xff7a2e, sign: 0xf7f9fb, signInk: 0x2b7a37, kerb: 0x4f8f45,
+      body: { gloss: 0.85, glass: 0x27425e, glassTop: 0x3d5f80, tyre: 0x14181e, hub: 0x5a6472, wheel: 0.72 },
+      lamp: 0xfff4d2, tail: 0xd8241c, stripe: 0xfdfdfd,
+      text: { label: "RUSH HOUR", ink: "rgba(255,255,255,.72)", shadow: "rgba(24,34,50,.45)", size: 0.22, z: 6.49, y: 0.08 }
     },
     wood: {
-      stage: ["#4c3120", "#251509", "#0a0603"],
-      glow: "rgba(255,183,92,.22)",
-      plate: 0x5a3718, tray: 0x6b4222, floor: 0xdcb87f,
-      groove: "rgba(96,58,16,.20)",
-      mark: "rgba(126,82,30,.18)", mark2: "rgba(255,246,222,.55)",
-      mouth: 0x3a2410, light: "#f4dda0", brass: 0xf2d489,
+      stage: ["#5a3a24", "#2b1a0d", "#0a0603"],
+      glow: "rgba(255,190,110,.20)",
+      shadow: "rgba(8,4,1,.55)",
+      base: 0x4d3016, baseLip: 0x3a2210,
+      rim: 0x6d4523, rimTop: 0x8a5a30, rimHi: "rgba(255,224,178,.45)", rimLo: "rgba(30,14,4,.55)",
+      floor: [0xd8b172, 0xe7c894], pocket: [0xd2a967, 0xc79c5c],
+      pocketLine: "rgba(255,240,205,.42)", pocketShade: "rgba(96,58,16,.26)",
+      mark: "rgba(120,78,28,.20)", mark2: "rgba(255,246,222,.65)",
+      lane: "grain",
+      exit: "brass", mouth: 0x2c1a09, mouthGlow: "#ffd88a",
+      brass: 0xf2d489, brassDark: 0x8a6418,
       boom: [0xe8d9a8, 0x2a1c0a], post: 0x4a3018,
-      cone: 0xd9662e, sign: 0xfdf6e6, signArrow: 0x2b7a37, kerb: 0x7d4d22,
-      shadow: 0.30, gloss: 0.12, edge: "rgba(58,32,10,.30)",
-      stripe: 0xfff7d6, glass: 0x40525f, shine: "rgba(255,240,210,.26)",
-      lane: "grain"
+      cone: 0xd9662e, sign: 0xfdf6e6, signInk: 0x2b7a37, kerb: 0x7d4d22,
+      body: { gloss: 0.55, glass: 0x22303d, glassTop: 0x33475a, tyre: 0x121316, hub: 0xa9a49a, wheel: 0.80 },
+      lamp: 0xfff0c6, tail: 0xa81a12, stripe: 0xf6efdc,
+      text: { label: "RUSH HOUR", ink: "rgba(255,226,178,.42)", shadow: "rgba(24,10,0,.55)", size: 0.18, z: 6.49, y: 0.08 }
     },
     city: {
-      stage: ["#d4edf9", "#a3d2e8", "#79b3cd"],
-      glow: "rgba(255,255,255,.30)",
-      plate: 0x8b929b, tray: 0x63b95c, floor: 0x747d88,
-      groove: "rgba(238,244,250,.20)",
-      mark: "rgba(255,255,255,.55)", mark2: "rgba(255,255,255,.92)",
-      mouth: 0x2b3a3f, light: "#ffffff", brass: 0xf2d489,
+      stage: ["#d9f0fb", "#a7d4e9", "#7cb4ce"],
+      glow: "rgba(255,255,255,.34)",
+      shadow: "rgba(30,54,70,.34)",
+      base: 0x7d848d, baseLip: 0x626a74,
+      rim: 0x63b95c, rimTop: 0x7fd070, rimHi: "rgba(228,255,214,.75)", rimLo: "rgba(28,72,24,.42)",
+      floor: [0x6f7883, 0x848e9a], pocket: [0x6c7580, 0x79838f],
+      pocketLine: "rgba(255,255,255,.30)", pocketShade: "rgba(22,32,44,.30)",
+      mark: "rgba(255,255,255,.50)", mark2: "rgba(255,255,255,.92)",
+      lane: "road",
+      exit: "arrow", mouth: 0x2b3a3f, mouthGlow: "#ffffff",
+      brass: 0xf2d489, brassDark: 0x8b6a24,
       boom: [0xffcc2f, 0x2a2a2a], post: 0x4f8f45,
-      cone: 0xff7a2e, sign: 0xfdfefe, signArrow: 0x2b7a37, kerb: 0x63b95c,
-      shadow: 0.28, gloss: 0.0, edge: "rgba(40,52,66,.20)",
-      stripe: 0xffffff, glass: 0x5b8098, shine: "rgba(255,255,255,.22)",
-      lane: "road"
+      cone: 0xff7a2e, sign: 0xfdfefe, signInk: 0x2b7a37, kerb: 0x63b95c,
+      body: { gloss: 0.30, glass: 0x37536a, glassTop: 0x496b85, tyre: 0x1a1d22, hub: 0xd8dde4, wheel: 0.92 },
+      lamp: 0xffffff, tail: 0xe33b2c, stripe: 0xffffff,
+      text: { label: "RUSH HOUR", ink: "rgba(255,255,255,.95)", shadow: "rgba(24,72,24,.55)", size: 0.20, z: 6.49, y: 0.08 }
     }
   };
 
   const FLAT = {
     on: false, canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
     eye: [0, 0, 0], bx: [1, 0, 0], by: [0, 1, 0], bz: [0, 0, 1],
-    fov: 31, aspect: 1, until: 0, raf: 0,
+    fov: 34, aspect: 1, until: 0, raf: 0,
     hint: null, ring: null, gate: 0, gateLit: false, glowUntil: 0
   };
 
-  const LIGHT_DIR = norm3([-0.40, 0.88, 0.26]);
+  /* one light for the whole picture, the same direction the 3D key light
+   * sits in, so a style switch keeps the shapes reading the same way */
+  const LIGHT_DIR = norm3([-0.40, 0.86, 0.30]);
 
   function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -1817,17 +1856,56 @@ const DATA = /*__PUZZLES__*/;
     if (typeof value === "string") return value;
     return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
   }
-
-  /* one shade per face normal, so the board reads as a lit object */
-  function shadeColor(value, n) {
+  function cssOf(c) { return "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; }
+  function lightenOf(value, k) {
     const c = rgbOf(value);
     if (typeof c === "string") return c;
+    return cssOf([c[0] + (255 - c[0]) * k, c[1] + (255 - c[1]) * k, c[2] + (255 - c[2]) * k]);
+  }
+  /* brighten by scaling the paint itself, so a lit top stays saturated
+   * instead of washing out to pastel */
+  function brightenOf(value, k) {
+    const c = rgbOf(value);
+    if (typeof c === "string") return c;
+    return cssOf([
+      Math.min(255, c[0] * (1 + k) + k * 12),
+      Math.min(255, c[1] * (1 + k) + k * 12),
+      Math.min(255, c[2] * (1 + k) + k * 12)
+    ]);
+  }
+  function darkenOf(value, k) {
+    const c = rgbOf(value);
+    if (typeof c === "string") return c;
+    return cssOf([c[0] * (1 - k), c[1] * (1 - k), c[2] * (1 - k)]);
+  }
+  function rgbaOf(value, a) {
+    const c = rgbOf(value);
+    if (typeof c === "string") return c;
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+  }
+
+  /* diffuse + ambient + a Blinn-Phong highlight: a glossy toy is mostly the
+   * highlight, and a matte one is not, so one number per style does it */
+  function shaded(base, n, mid, gloss) {
+    const c = rgbOf(base);
+    if (typeof c === "string") return c;
     const lam = Math.max(0, n[0] * LIGHT_DIR[0] + n[1] * LIGHT_DIR[1] + n[2] * LIGHT_DIR[2]);
-    const k = 0.54 + 0.62 * lam;
-    return "rgb(" +
-      Math.min(255, Math.round(c[0] * k)) + "," +
-      Math.min(255, Math.round(c[1] * k)) + "," +
-      Math.min(255, Math.round(c[2] * k)) + ")";
+    const amb = 0.34 + 0.12 * Math.max(0, n[1]);
+    const k = amb + 0.60 * lam;
+    let spec = 0;
+    if (gloss) {
+      const vx = FLAT.eye[0] - mid[0], vy = FLAT.eye[1] - mid[1], vz = FLAT.eye[2] - mid[2];
+      const vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+      const hx = LIGHT_DIR[0] + vx / vl, hy = LIGHT_DIR[1] + vy / vl, hz = LIGHT_DIR[2] + vz / vl;
+      const hl = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1;
+      const sp = (n[0] * hx + n[1] * hy + n[2] * hz) / hl;
+      if (sp > 0) spec = Math.pow(sp, 26) * gloss * 240;
+    }
+    return cssOf([
+      Math.min(255, c[0] * k + spec),
+      Math.min(255, c[1] * k + spec),
+      Math.min(255, c[2] * k + spec)
+    ]);
   }
 
   /* ---------- projection: the same camera the 3D tray is seen through ---------- */
@@ -1851,8 +1929,8 @@ const DATA = /*__PUZZLES__*/;
   /* the camera leans with the finger exactly like the 3D one, and is fitted
    * to the same eight corners of the tray */
   const FLAT_CORNERS = [
-    [-0.68, -0.6, -0.68], [7.9, -0.6, -0.68], [-0.68, 0.72, -0.68], [7.9, 0.72, -0.68],
-    [-0.68, -0.6, 6.68], [7.9, -0.6, 6.68], [-0.68, 0.72, 6.68], [7.9, 0.72, 6.68]
+    [-0.42, -0.52, -0.42], [7.42, -0.52, -0.42], [-0.42, 0.46, -0.42], [7.42, 0.46, -0.42],
+    [-0.42, -0.52, 6.42], [7.42, -0.52, 6.42], [-0.42, 0.46, 6.42], [7.42, 0.46, 6.42]
   ];
 
   function flatPlaceCamera() {
@@ -1909,33 +1987,144 @@ const DATA = /*__PUZZLES__*/;
     return { x: FLAT.eye[0] + d[0] * t, z: FLAT.eye[2] + d[2] * t };
   }
 
-  /* ---------- faces: a box, a quad, and the painter ---------- */
-  function flatPushFace(list, pts3, color, opts) {
+  /* ---------- the face list: everything solid is queued, then painted ---------- */
+  function pushFace(list, pts3, fill, opts) {
+    if (typeof fill === "number") fill = cssOf(rgbOf(fill));
     const pts = [];
-    let depth = 0;
+    let d = 0;
     for (let i = 0; i < pts3.length; i++) {
       const p = flatProject(pts3[i][0], pts3[i][1], pts3[i][2]);
       if (!p) return;
-      pts.push([p[0], p[1]]);
-      depth += p[2];
+      pts.push(p[0], p[1]);
+      d += p[2];
     }
-    depth /= pts3.length;
     list.push({
-      d: depth + ((opts && opts.bias) || 0),
+      d: d / pts3.length + ((opts && opts.bias) || 0),
       pts: pts,
-      color: color,
+      fill: fill,
       alpha: opts && opts.alpha != null ? opts.alpha : 1,
-      stroke: opts && opts.stroke
+      stroke: opts && opts.stroke,
+      lw: opts && opts.lw,
+      hole: null
     });
   }
 
-  /* a moulded box standing on y = bottom, with only its lit sides drawn */
-  function flatBox(list, cx, bottom, cz, w, h, d, color, opts) {
+  function faceNormal(p0, p1, p2, p3, ref) {
+    const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+    const bx = p3[0] - p0[0], by = p3[1] - p0[1], bz = p3[2] - p0[2];
+    let n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+    const l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+    if (l < 1e-9) return null;
+    n = [n[0] / l, n[1] / l, n[2] / l];
+    const mx = (p0[0] + p1[0] + p2[0] + p3[0]) / 4;
+    const my = (p0[1] + p1[1] + p2[1] + p3[1]) / 4;
+    const mz = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
+    if (n[0] * (mx - ref[0]) + n[1] * (my - ref[1]) + n[2] * (mz - ref[2]) < 0) n = [-n[0], -n[1], -n[2]];
+    /* back faces never reach the screen */
+    if (n[0] * (FLAT.eye[0] - mx) + n[1] * (FLAT.eye[1] - my) + n[2] * (FLAT.eye[2] - mz) <= 0) return null;
+    return { n: n, mid: [mx, my, mz] };
+  }
+
+  /* a quad of a lofted surface: lit, culled, and queued */
+  function pushLitQuad(list, p0, p1, p2, p3, ref, base, gloss, opts) {
+    const f = faceNormal(p0, p1, p2, p3, ref);
+    if (!f) return;
+    let fill = base;
+    if (typeof base !== "object" || base.g == null) fill = shaded(base, f.n, f.mid, gloss);
+    pushFace(list, [p0, p1, p2, p3], fill, opts);
+  }
+
+  /* ---------- shapes ---------- */
+  /* a rounded rectangle outline in a local (u, v) plane, walked once round */
+  function rrOutline(hl, hw, r, seg) {
+    r = Math.max(0.002, Math.min(r, Math.min(hl, hw) * 0.98));
+    const out = [];
+    const cxs = [hl - r, -hl + r, -hl + r, hl - r];
+    const cvs = [hw - r, hw - r, -hw + r, -hw + r];
+    const a0 = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+    for (let c = 0; c < 4; c++) {
+      for (let i = 0; i < seg; i++) {
+        const a = a0[c] + (i / seg) * Math.PI / 2;
+        out.push([cxs[c] + Math.cos(a) * r, cvs[c] + Math.sin(a) * r]);
+      }
+    }
+    return out;
+  }
+
+  /* loft between cross-sections: the rounded shoulders and the taper of a
+   * moulded body all come from this one routine */
+  function loft(list, secs, at, center, opt) {
+    const seg = opt.seg || 4;
+    const gloss = opt.gloss || 0;
+    for (let s = 0; s < secs.length - 1; s++) {
+      const a = secs[s], b = secs[s + 1];
+      const A = rrOutline(a.hl, a.hw, a.r, seg);
+      const B = rrOutline(b.hl, b.hw, b.r, seg);
+      const bandColor = opt.band ? opt.band(s) : opt.color;
+      const bandGloss = opt.bandGloss ? opt.bandGloss(s) : gloss;
+      const ref = center((a.y + b.y) / 2);
+      const n = A.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        if (Math.abs(A[i][0] - A[j][0]) < 1e-6 && Math.abs(A[i][1] - A[j][1]) < 1e-6) continue;
+        if (bandColor == null) continue;
+        pushLitQuad(list,
+          at(A[i][0], A[i][1], a.y), at(A[j][0], A[j][1], a.y),
+          at(B[j][0], B[j][1], b.y), at(B[i][0], B[i][1], b.y),
+          ref, bandColor, bandGloss, opt.faceOpts);
+      }
+    }
+  }
+
+  /* the flat top of a lofted piece, as a lit gradient */
+  function cap(list, sec, at, paint, opt) {
+    const pts3 = [];
+    const outline = rrOutline(sec.hl, sec.hw, sec.r, opt && opt.seg || 4);
+    for (let i = 0; i < outline.length; i++) pts3.push(at(outline[i][0], outline[i][1], sec.y));
+    const screen = [];
+    let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+    for (let i = 0; i < pts3.length; i++) {
+      const p = flatProject(pts3[i][0], pts3[i][1], pts3[i][2]);
+      if (!p) return;
+      screen.push([p[0], p[1]]);
+      if (p[0] < minx) minx = p[0];
+      if (p[0] > maxx) maxx = p[0];
+      if (p[1] < miny) miny = p[1];
+      if (p[1] > maxy) maxy = p[1];
+    }
+    const top = brightenOf(paint, opt && opt.hi != null ? opt.hi : 0.26);
+    const bot = darkenOf(paint, opt && opt.lo != null ? opt.lo : 0.10);
+    const fill = { g: [minx, miny, maxx, maxy], s: [[0, top], [0.55, brightenOf(paint, 0.05)], [1, bot]] };
+    pushFace(list, pts3, fill, { bias: opt && opt.bias, stroke: opt && opt.stroke, lw: 1.2 });
+  }
+
+  /* a round highlight lying on a horizontal surface, as a radial glow */
+  function hotSpot(list, at, u0, v0, y, r, alpha) {
+    const c = at(u0, v0, y);
+    const e = at(u0 + r, v0, y);
+    const p = flatProject(c[0], c[1], c[2]);
+    const q = flatProject(e[0], e[1], e[2]);
+    if (!p || !q) return;
+    const rad = Math.abs(q[0] - p[0]);
+    if (rad < 0.6) return;
+    const ring = [];
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      ring.push(at(u0 + Math.cos(a) * r, v0 + Math.sin(a) * r, y));
+    }
+    pushFace(list, ring, {
+      rad: [p[0], p[1], rad],
+      s: [[0, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [0.55, "rgba(255,255,255," + (alpha * 0.35).toFixed(2) + ")"], [1, "rgba(255,255,255,0)"]]
+    }, { bias: -0.19 });
+  }
+
+  /* an axis-aligned moulded box, for the furniture: cones, posts, tyres */
+  function flatBox(list, cx, y0, cz, w, h, d, color, opts) {
     const x0 = cx - w / 2, x1 = cx + w / 2;
-    const y0 = bottom, y1 = bottom + h;
+    const y1 = y0 + h;
     const z0 = cz - d / 2, z1 = cz + d / 2;
-    const ctr = [cx, (y0 + y1) / 2, cz];
-    const toEye = [FLAT.eye[0] - ctr[0], FLAT.eye[1] - ctr[1], FLAT.eye[2] - ctr[2]];
+    const ref = [cx, y0 + h / 2, cz];
+    const gloss = opts && opts.gloss || 0;
     const sides = [
       { n: [0, 1, 0], p: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]] },
       { n: [1, 0, 0], p: [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]] },
@@ -1944,10 +2133,11 @@ const DATA = /*__PUZZLES__*/;
       { n: [0, 0, -1], p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]] }
     ];
     for (let i = 0; i < sides.length; i++) {
-      if (dot3(sides[i].n, toEye) <= 0.0001) continue;
-      const o = { bias: opts && opts.bias, alpha: opts && opts.alpha };
-      if (opts && opts.stroke && sides[i].n[1] === 1) o.stroke = opts.stroke;
-      flatPushFace(list, sides[i].p, shadeColor(color, sides[i].n), o);
+      const ctr = [(sides[i].p[0][0] + sides[i].p[2][0]) / 2, (sides[i].p[0][1] + sides[i].p[2][1]) / 2, (sides[i].p[0][2] + sides[i].p[2][2]) / 2];
+      if (dot3(sides[i].n, [FLAT.eye[0] - ctr[0], FLAT.eye[1] - ctr[1], FLAT.eye[2] - ctr[2]]) <= 0.0001) continue;
+      pushFace(list, sides[i].p, shaded(color, sides[i].n, ctr, gloss), {
+        bias: opts && opts.bias, alpha: opts && opts.alpha, stroke: opts && opts.sideStroke
+      });
     }
   }
 
@@ -1955,17 +2145,28 @@ const DATA = /*__PUZZLES__*/;
     if (sorted) list.sort(function (a, b) { return b.d - a.d; });
     for (let i = 0; i < list.length; i++) {
       const f = list[i];
-      if (!f.pts.length) continue;
+      const p = f.pts;
+      if (!p || p.length < 6) continue;
       g.beginPath();
-      g.moveTo(f.pts[0][0], f.pts[0][1]);
-      for (let k = 1; k < f.pts.length; k++) g.lineTo(f.pts[k][0], f.pts[k][1]);
+      g.moveTo(p[0], p[1]);
+      for (let k = 2; k < p.length; k += 2) g.lineTo(p[k], p[k + 1]);
       g.closePath();
       if (f.alpha !== 1) g.globalAlpha = f.alpha;
-      g.fillStyle = f.color;
+      let style = f.fill;
+      if (style && style.rad) {
+        const rg = g.createRadialGradient(style.rad[0], style.rad[1], 0, style.rad[0], style.rad[1], style.rad[2]);
+        for (let s = 0; s < style.s.length; s++) rg.addColorStop(style.s[s][0], style.s[s][1]);
+        style = rg;
+      } else if (style && style.g) {
+        const gr = g.createLinearGradient(style.g[0], style.g[1], style.g[2], style.g[3]);
+        for (let s = 0; s < style.s.length; s++) gr.addColorStop(style.s[s][0], style.s[s][1]);
+        style = gr;
+      }
+      g.fillStyle = style;
       g.fill();
       /* a hairline in the same colour closes the seams between faces */
-      g.strokeStyle = f.stroke || f.color;
-      g.lineWidth = f.stroke ? 1 : 0.7;
+      g.strokeStyle = f.stroke || style;
+      g.lineWidth = f.stroke ? (f.lw || 1) : 0.8;
       g.lineJoin = "round";
       g.stroke();
       g.globalAlpha = 1;
@@ -1982,23 +2183,149 @@ const DATA = /*__PUZZLES__*/;
     g.stroke();
   }
 
-  /* ---------- the tray, its markings and its exit, per style ---------- */
-  function paintTrayFloor(g, stl) {
-    /* the grooves between the 36 pockets */
-    g.strokeStyle = stl.groove;
-    g.lineWidth = Math.max(1, FLAT.w / 380);
-    for (let k = 1; k < SIZE; k++) {
-      flatLine(g, [k, 0.004, 0], [k, 0.004, SIZE]);
-      flatLine(g, [0, 0.004, k], [SIZE, 0.004, k]);
-    }
+  /* ---------- the stage, the tray's own shadow, and the floor ---------- */
+  const TRAY = { inner: 6, thick: 0.48, top: 0.28, foot: -0.18, base: -0.46 };
 
-    /* the tray's mould has a soft fall-off towards its edges */
+  /* the rim's inner edge, walked from one side of the exit slot all the way
+   * round to the other, so the slot is a real cut in the moulding */
+  function trayEdge(seg) {
+    const r = 0.34;
+    const pts = [];
+    function arc(cx, cz, a0, a1) {
+      for (let i = 0; i < seg; i++) {
+        const a = a0 + (a1 - a0) * i / seg;
+        pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+      }
+    }
+    pts.push([6, EXIT_ROW]);
+    arc(6 - r, r, 0, -Math.PI / 2);
+    pts.push([r, 0]);
+    arc(r, r, -Math.PI / 2, -Math.PI);
+    pts.push([0, 6 - r]);
+    arc(r, 6 - r, Math.PI, Math.PI / 2);
+    pts.push([6 - r, 6]);
+    arc(6 - r, 6 - r, Math.PI / 2, 0);
+    pts.push([6, 6 - r]);
+    pts.push([6, EXIT_ROW + 1]);
+    return pts;
+  }
+
+  function trayNormals(pts) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let tx = b[0] - a[0], tz = b[1] - a[1];
+      const l = Math.sqrt(tx * tx + tz * tz) || 1;
+      tx /= l; tz /= l;
+      out.push([-tz, tx]);
+    }
+    return out;
+  }
+
+  function paintStage(g, stl) {
+    const bg = g.createLinearGradient(0, 0, 0, FLAT.h);
+    bg.addColorStop(0, stl.stage[0]);
+    bg.addColorStop(0.55, stl.stage[1]);
+    bg.addColorStop(1, stl.stage[2]);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, FLAT.w, FLAT.h);
+    const mid = flatProject(3.0, 0, 3.0);
+    if (mid) {
+      const rg = g.createRadialGradient(mid[0], mid[1], 4, mid[0], mid[1], Math.max(FLAT.w, FLAT.h) * 0.52);
+      rg.addColorStop(0, stl.glow);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rg;
+      g.fillRect(0, 0, FLAT.w, FLAT.h);
+    }
+  }
+
+  /* the soft pool of shadow the tray throws on the desk */
+  function paintTrayShadow(g, stl) {
+    const c = flatProject(3.1, -0.6, 3.3);
+    const e = flatProject(6.9, -0.6, 6.9);
+    const w = flatProject(-0.6, -0.6, 3.0);
+    if (!c || !e || !w) return;
+    const rx = Math.abs(e[0] - w[0]) * 0.58;
+    const ry = rx * 0.66;
+    g.save();
+    g.translate(c[0] + rx * 0.10, c[1] + ry * 0.18);
+    g.scale(1, ry / rx);
+    const rg = g.createRadialGradient(0, 0, rx * 0.55, 0, 0, rx * 1.22);
+    rg.addColorStop(0, stl.shadow);
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rg;
+    g.beginPath();
+    g.arc(0, 0, rx * 1.22, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  /* the 36 pockets: each a rounded recess with a lit lower lip and a shaded
+   * upper one, which is what tells the eye the tray is moulded and not drawn */
+  function paintPockets(g, stl) {
+    const li = flatProject(0.4, 0.01, 0.4), ri = flatProject(5.6, 0.01, 5.6);
+    if (!li || !ri) return;
+    const bevel = g.createLinearGradient(li[0], li[1], ri[0], ri[1]);
+    bevel.addColorStop(0, stl.pocketShade);
+    bevel.addColorStop(0.5, "rgba(0,0,0,0)");
+    bevel.addColorStop(1, stl.pocketLine);
+    const shade = g.createLinearGradient(li[0], li[1], ri[0], ri[1]);
+    shade.addColorStop(0, rgbaOf(stl.pocket[0], 0.96));
+    shade.addColorStop(1, rgbaOf(stl.pocket[1], 0.96));
+    g.lineJoin = "round";
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const pts = rrOutline(0.5 - 0.088, 0.5 - 0.088, 0.155, 5);
+        const path = [];
+        let ok = true;
+        for (let i = 0; i < pts.length; i++) {
+          const p = flatProject(c + 0.5 + pts[i][0], 0.008, r + 0.5 + pts[i][1]);
+          if (!p) { ok = false; break; }
+          path.push(p);
+        }
+        if (!ok) continue;
+        g.beginPath();
+        g.moveTo(path[0][0], path[0][1]);
+        for (let i = 1; i < path.length; i++) g.lineTo(path[i][0], path[i][1]);
+        g.closePath();
+        g.fillStyle = shade;
+        g.fill();
+        g.strokeStyle = bevel;
+        g.lineWidth = Math.max(1.3, FLAT.w / 250);
+        g.stroke();
+      }
+    }
+  }
+
+  function paintTrayFloor(g, stl) {
+    const a = flatProject(0, 0, 0), b = flatProject(0, 0, SIZE), c = flatProject(SIZE, 0, SIZE);
+    if (!a || !b || !c) return;
+    const grad = g.createLinearGradient(a[0], a[1], c[0], c[1]);
+    grad.addColorStop(0, cssOf(rgbOf(stl.floor[1])));
+    grad.addColorStop(0.55, cssOf(rgbOf(stl.floor[0])));
+    grad.addColorStop(1, darkenOf(stl.floor[0], 0.10));
+    const pts = rrOutline(3.01, 3.01, 0.36, 6);
+    g.beginPath();
+    let started = false;
+    for (let i = 0; i < pts.length; i++) {
+      const p = flatProject(3 + pts[i][0], 0, 3 + pts[i][1]);
+      if (!p) continue;
+      if (!started) { g.moveTo(p[0], p[1]); started = true; }
+      else g.lineTo(p[0], p[1]);
+    }
+    g.closePath();
+    g.fillStyle = grad;
+    g.fill();
+
+    paintPockets(g, stl);
+
+    /* the mould falls off towards the tray's edges */
     const mid = flatProject(3, 0, 3), corner = flatProject(0, 0, 0);
     if (mid && corner) {
-      const rad = Math.sqrt(Math.pow(corner[0] - mid[0], 2) + Math.pow(corner[1] - mid[1], 2)) * 1.5;
-      const vg = g.createRadialGradient(mid[0], mid[1], rad * 0.30, mid[0], mid[1], rad);
-      vg.addColorStop(0, "rgba(255,255,255,.06)");
-      vg.addColorStop(1, "rgba(0,0,0,.14)");
+      const rad = Math.sqrt(Math.pow(corner[0] - mid[0], 2) + Math.pow(corner[1] - mid[1], 2)) * 1.45;
+      const vg = g.createRadialGradient(mid[0], mid[1], rad * 0.32, mid[0], mid[1], rad);
+      vg.addColorStop(0, "rgba(255,255,255,.05)");
+      vg.addColorStop(1, "rgba(0,0,0,.10)");
       g.fillStyle = vg;
       g.fillRect(0, 0, FLAT.w, FLAT.h);
     }
@@ -2011,14 +2338,14 @@ const DATA = /*__PUZZLES__*/;
       g.lineCap = "round";
       for (let i = 0; i < 5; i++) {
         const x = 3.62 + i * 0.52;
-        const a = flatProject(x, 0.006, EXIT_ROW + 0.22);
-        const b = flatProject(x + 0.24, 0.006, EXIT_ROW + 0.5);
-        const c = flatProject(x, 0.006, EXIT_ROW + 0.78);
-        if (!a || !b || !c) continue;
+        const a1 = flatProject(x, 0.006, EXIT_ROW + 0.22);
+        const b1 = flatProject(x + 0.24, 0.006, EXIT_ROW + 0.5);
+        const c1 = flatProject(x, 0.006, EXIT_ROW + 0.78);
+        if (!a1 || !b1 || !c1) continue;
         g.beginPath();
-        g.moveTo(a[0], a[1]);
-        g.lineTo(b[0], b[1]);
-        g.lineTo(c[0], c[1]);
+        g.moveTo(a1[0], a1[1]);
+        g.lineTo(b1[0], b1[1]);
+        g.lineTo(c1[0], c1[1]);
         g.stroke();
       }
     } else if (stl.lane === "road") {
@@ -2031,14 +2358,13 @@ const DATA = /*__PUZZLES__*/;
       g.setLineDash([]);
       const marks = [];
       for (let i = 0; i < 5; i++) {
-        flatPushFace(marks, [
+        pushFace(marks, [
           [2.16 + i * 0.15, 0.007, 4.14], [2.23 + i * 0.15, 0.007, 4.14],
           [2.23 + i * 0.15, 0.007, 4.86], [2.16 + i * 0.15, 0.007, 4.86]
         ], stl.mark2);
       }
-      /* the painted arrow that points at the exit slot */
       const az = EXIT_ROW + 0.5;
-      flatPushFace(marks, [
+      pushFace(marks, [
         [4.60, 0.007, az - 0.34], [5.22, 0.007, az - 0.34], [5.22, 0.007, az - 0.14],
         [5.70, 0.007, az], [5.22, 0.007, az + 0.14], [5.22, 0.007, az + 0.34],
         [4.60, 0.007, az + 0.34], [4.60, 0.007, az + 0.14], [5.12, 0.007, az + 0.14],
@@ -2049,80 +2375,139 @@ const DATA = /*__PUZZLES__*/;
       /* walnut: long grain running the length of the tray */
       const rnd = makeRand(37);
       g.strokeStyle = stl.mark;
-      g.lineWidth = Math.max(1, FLAT.w / 500);
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 22; i++) {
         const z = rnd() * SIZE;
-        const a = flatProject(0, 0.005, z);
-        const b = flatProject(SIZE * 0.5, 0.005, z + (rnd() - 0.5) * 0.5);
-        const c = flatProject(SIZE, 0.005, z + (rnd() - 0.5) * 0.5);
-        if (!a || !b || !c) continue;
+        const w = Math.max(1, FLAT.w / (i % 3 ? 640 : 380));
+        g.lineWidth = w;
+        const a1 = flatProject(0, 0.005, z);
+        const b1 = flatProject(SIZE * 0.5, 0.005, z + (rnd() - 0.5) * 0.5);
+        const c1 = flatProject(SIZE, 0.005, z + (rnd() - 0.5) * 0.5);
+        if (!a1 || !b1 || !c1) continue;
         g.beginPath();
-        g.moveTo(a[0], a[1]);
-        g.quadraticCurveTo(b[0], b[1], c[0], c[1]);
+        g.moveTo(a1[0], a1[1]);
+        g.quadraticCurveTo(b1[0], b1[1], c1[0], c1[1]);
         g.stroke();
       }
     }
   }
 
-  function paintTrayFaces(faces, stl, t) {
-    const RIM_H = 0.5;
-    function bar(w, d, x, z) {
-      flatBox(faces, x, -0.2, z, w, RIM_H, d, stl.tray, { stroke: null });
-    }
-    bar(0.62, 7.5, -0.31, 3.0);
-    bar(7.5, 0.62, 3.0, -0.31);
-    bar(7.5, 0.62, 3.0, 6.31);
-    bar(0.62, 2.75, 6.31, EXIT_ROW - 1.375);
-    bar(0.62, 3.75, 6.31, EXIT_ROW + 1 + 1.875);
+  /* ---------- the tray's moulded rim, ramp and exit furniture ---------- */
+  function paintTraySolids(list, stl, t) {
+    const edge = trayEdge(11);
+    const nrm = trayNormals(edge);
+    const thick = TRAY.thick;
+    const n = edge.length;
 
-    /* the ramp through the slot and the shelf outside it */
-    flatBox(faces, 6.28, -0.1, EXIT_ROW + 0.5, 0.78, 0.2, 1.0, stl.floor);
-    flatBox(faces, 7.15, -0.17, EXIT_ROW + 0.5, 1.06, 0.34, 1.32, stl.plate);
+    /* outer face of the rim: up the side, round the lip, back to the well */
+    const outerSecs = [
+      { y: TRAY.base, off: -0.12 },
+      { y: TRAY.foot, off: -0.03 },
+      { y: 0.04, off: 0.0 },
+      { y: 0.19, off: 0.0 },
+      { y: 0.262, off: -0.018 },
+      { y: TRAY.top, off: -0.075 }
+    ];
+    for (let s = 0; s < outerSecs.length - 1; s++) {
+      const A = outerSecs[s], B = outerSecs[s + 1];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        if (i === n - 1) continue;
+        const nx = nrm[i][0], nz = nrm[i][1];
+        const nx2 = nrm[j][0], nz2 = nrm[j][1];
+        const p0 = [edge[i][0] + nx * (thick + A.off), A.y, edge[i][1] + nz * (thick + A.off)];
+        const p1 = [edge[j][0] + nx2 * (thick + A.off), A.y, edge[j][1] + nz2 * (thick + A.off)];
+        const p2 = [edge[j][0] + nx2 * (thick + B.off), B.y, edge[j][1] + nz2 * (thick + B.off)];
+        const p3 = [edge[i][0] + nx * (thick + B.off), B.y, edge[i][1] + nz * (thick + B.off)];
+        const ref = [edge[i][0] + nx * (thick * 0.5), (A.y + B.y) / 2, edge[i][1] + nz * (thick * 0.5)];
+        pushLitQuad(list, p0, p1, p2, p3, ref, A.y > 0.2 && s === outerSecs.length - 2 ? stl.rimTop : stl.rim, 0.10, null);
+      }
+    }
+
+    /* the ring of the rim's top: bright, because it faces the light */
+    for (let i = 0; i < n - 1; i++) {
+      const j = i + 1;
+      if (i === n - 1) continue;
+      const nx = nrm[i][0], nz = nrm[i][1];
+      const nx2 = nrm[j][0], nz2 = nrm[j][1];
+      const o0 = [edge[i][0] + nx * (thick - 0.075), TRAY.top, edge[i][1] + nz * (thick - 0.075)];
+      const o1 = [edge[j][0] + nx2 * (thick - 0.075), TRAY.top, edge[j][1] + nz2 * (thick - 0.075)];
+      const i0 = [edge[i][0], TRAY.top, edge[i][1]];
+      const i1 = [edge[j][0], TRAY.top, edge[j][1]];
+      const ref = [edge[i][0] + nx * 0.2, TRAY.top - 0.2, edge[i][1] + nz * 0.2];
+      pushLitQuad(list, i0, i1, o1, o0, ref, stl.rimTop, 0.22, null);
+    }
+
+    /* the inside wall of the well, seen on the far side */
+    const innerSecs = [{ y: 0.0, off: 0.0 }, { y: 0.20, off: 0.0 }];
+    for (let s = 0; s < innerSecs.length - 1; s++) {
+      const A = innerSecs[s], B = innerSecs[s + 1];
+      for (let i = 0; i < n - 1; i++) {
+        const j = i + 1;
+        const nx = nrm[i][0], nz = nrm[i][1];
+        const nx2 = nrm[j][0], nz2 = nrm[j][1];
+        const p0 = [edge[i][0] - nx * A.off, A.y, edge[i][1] - nz * A.off];
+        const p1 = [edge[j][0] - nx2 * A.off, A.y, edge[j][1] - nz2 * A.off];
+        const p2 = [edge[j][0] - nx2 * B.off, B.y, edge[j][1] - nz2 * B.off];
+        const p3 = [edge[i][0] - nx * B.off, B.y, edge[i][1] - nz * B.off];
+        const ref = [edge[i][0] + nx * 0.3, (A.y + B.y) / 2, edge[i][1] + nz * 0.3];
+        pushLitQuad(list, p0, p1, p2, p3, ref, darkenOf(stl.rim, 0.30), 0.04, null);
+      }
+    }
+
+    /* two cut ends of the slot */
+    [[0, 1], [n - 1, -1]].forEach(function (pair) {
+      const i = pair[0];
+      const nx = nrm[i][0], nz = nrm[i][1];
+      const p0 = [edge[i][0], -0.2, edge[i][1]];
+      const p1 = [edge[i][0] + nx * thick, -0.2, edge[i][1] + nz * thick];
+      const p2 = [edge[i][0] + nx * thick, TRAY.top, edge[i][1] + nz * thick];
+      const p3 = [edge[i][0], TRAY.top, edge[i][1]];
+      pushFace(list, [p0, p1, p2, p3], darkenOf(stl.rim, 0.28), { bias: 0.02 });
+    });
+
+    /* the apron through the slot and out of the tray */
+    flatBox(list, 6.84, -0.14, EXIT_ROW + 0.5, 0.76, 0.16, 1.02, stl.floor[0], { gloss: 0.04 });
+    [EXIT_ROW - 0.035, EXIT_ROW + 1.035].forEach(function (z) {
+      flatBox(list, 6.84, 0.0, z, 0.76, 0.075, 0.09, stl.rim, { gloss: 0.12 });
+    });
 
     if (t.exit === "brass") {
-      flatBox(faces, 7.2, 0.0, EXIT_ROW + 0.5, 0.95, 0.09, 1.05, stl.brass, { stroke: "rgba(90,60,12,.55)" });
+      flatBox(list, 6.90, 0.0, EXIT_ROW + 0.5, 0.60, 0.055, 0.88, stl.brass, { gloss: 0.55 });
+      /* a small tab that says where the way out is */
+      flatBox(list, 7.10, 0.0, EXIT_ROW + 0.5, 0.11, 0.19, 0.74, stl.brass, { gloss: 0.55 });
     } else if (t.exit === "arrow") {
-      flatBox(faces, 7.66, 0.0, EXIT_ROW + 0.5, 0.22, 0.22, 1.3, stl.kerb);
-      /* two little cones */
-      [EXIT_ROW + 0.14, EXIT_ROW + 0.86].forEach(function (z) {
-        flatPushFace(faces, [
-          [7.42 - 0.1, 0.02, z], [7.42 + 0.1, 0.02, z], [7.42, 0.33, z]
-        ], stl.cone);
-        flatPushFace(faces, [
-          [7.42 - 0.07, 0.14, z], [7.42 + 0.07, 0.14, z],
-          [7.42 + 0.05, 0.2, z], [7.42 - 0.05, 0.2, z]
-        ], "rgba(253,246,236,.9)");
+      [EXIT_ROW + 0.11, EXIT_ROW + 0.89].forEach(function (z) {
+        flatBox(list, 6.98, 0.02, z, 0.17, 0.26, 0.17, stl.cone, { gloss: 0.18 });
+        flatBox(list, 6.98, 0.13, z, 0.175, 0.05, 0.175, 0xfdf6ec);
       });
-      /* the sign on its posts, and a green arrow on it */
-      flatBox(faces, 7.5, 0.0, EXIT_ROW + 0.34, 0.05, 0.36, 0.05, stl.sign);
-      flatBox(faces, 7.5, 0.0, EXIT_ROW + 0.66, 0.05, 0.36, 0.05, stl.sign);
-      flatBox(faces, 7.5, 0.34, EXIT_ROW + 0.5, 0.09, 0.42, 0.62, stl.sign);
-      flatPushFace(faces, [
-        [7.44, 0.45, EXIT_ROW + 0.5], [7.44, 0.45, EXIT_ROW + 0.66],
-        [7.38, 0.55, EXIT_ROW + 0.66], [7.44, 0.55, EXIT_ROW + 0.66],
-        [7.44, 0.55, EXIT_ROW + 0.74], [7.44, 0.65, EXIT_ROW + 0.5],
-        [7.44, 0.65, EXIT_ROW + 0.34], [7.44, 0.55, EXIT_ROW + 0.34]
-      ], stl.signArrow);
+      /* the sign on its post */
+      flatBox(list, 7.10, 0.0, EXIT_ROW + 0.5, 0.045, 0.30, 0.045, 0x6d7681);
+      flatBox(list, 7.10, 0.30, EXIT_ROW + 0.5, 0.07, 0.34, 0.52, stl.sign, { gloss: 0.18 });
+      pushFace(list, [
+        [7.064, 0.40, EXIT_ROW + 0.32], [7.064, 0.40, EXIT_ROW + 0.50],
+        [7.064, 0.50, EXIT_ROW + 0.50], [7.064, 0.50, EXIT_ROW + 0.62],
+        [7.064, 0.60, EXIT_ROW + 0.37], [7.064, 0.50, EXIT_ROW + 0.37]
+      ], stl.signInk, { bias: -0.3 });
     } else {
-      /* the moulded slot's mouth, lit from inside */
-      flatBox(faces, 7.6, -0.16, EXIT_ROW + 0.5, 0.12, 0.42, 1.1, stl.mouth);
-      flatBox(faces, 7.53, -0.01, EXIT_ROW + 0.5, 0.02, 0.26, 0.9, stl.light);
+      /* the moulded slot: its mouth is dark, a lamp strip lights the way out */
+      flatBox(list, 6.46, -0.08, EXIT_ROW + 0.5, 0.055, 0.34, 1.0, stl.mouth);
+      flatBox(list, 6.505, 0.0, EXIT_ROW + 0.5, 0.012, 0.20, 0.86, stl.mouthGlow, { gloss: 0.5 });
     }
 
     /* the barrier: five striped segments on a post, lifting when the lane
      * is clear */
-    const px = 6.44, py = 0.34, pz = EXIT_ROW + 0.88;
-    flatBox(faces, px, 0.0, pz, 0.09, 0.4, 0.09, stl.post);
+    const px = 6.40, py = 0.32, pz = EXIT_ROW + 0.87;
+    flatBox(list, px, 0.0, pz, 0.075, 0.34, 0.075, stl.post, { gloss: 0.2 });
     const th = -FLAT.gate * 1.35;
     const cs = Math.cos(th), sn = Math.sin(th);
     for (let i = 0; i < 5; i++) {
       const z0 = -0.02 - i * 0.15, z1 = z0 - 0.13;
       const y0 = -z0 * sn, zz0 = pz + z0 * cs;
       const y1 = -z1 * sn, zz1 = pz + z1 * cs;
-      flatPushFace(faces, [
+      pushFace(list, [
         [px - 0.028, py + y0, zz0], [px + 0.028, py + y0, zz0],
         [px + 0.028, py + y1, zz1], [px - 0.028, py + y1, zz1]
-      ], i % 2 ? stl.boom[1] : stl.boom[0]);
+      ], i % 2 ? stl.boom[1] : stl.boom[0], { bias: -0.02 });
     }
   }
 
@@ -2132,146 +2517,268 @@ const DATA = /*__PUZZLES__*/;
     return p ? p[2] : 0;
   }
 
-  function paintFlatCar(faces, car, t, stl) {
+  function paintFlatCar(list, car, t, stl) {
     if (car.hidden) return;
-    const L = car.len === 3 ? 2.86 : 1.86;
-    const W = 0.8;
     const truck = car.len === 3;
+    const L = truck ? 2.84 : 1.88;
+    const W = 0.86;
     const horiz = car.dir === "H";
-    const ax = horiz ? L : W;            /* footprint along x */
-    const az = horiz ? W : L;            /* footprint along z */
     const paint = t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate;
-    const rock = car.shakeK ? Math.sin(car.shakeK * Math.PI * 7) * (1 - car.shakeK) * 0.1 : 0;
+    const body = stl.body;
+    const rock = car.shakeK ? Math.sin(car.shakeK * Math.PI * 7) * (1 - car.shakeK) * 0.10 : 0;
     const cx = car.fx + (horiz ? 0 : rock);
     const cz = car.fz + (horiz ? rock : 0);
-    const edge = stl.edge;
+    const SEG = 4;
+    const TOP = 0.352;          /* the belt line: where the paint ends */
+    const ROOF = 0.525;         /* the roof */
 
-    function across(s, inset) { return s * (W / 2 - (inset == null ? 0.03 : inset)); }
+    function at(u, v, y) {
+      return horiz ? [cx + u, y, cz + v] : [cx + v, y, cz + u];
+    }
+    function ctr(y) { return [cx, y, cz]; }
+    function sub(u0, v0) {
+      return function (u, v, y) { return at(u0 + u, v0 + v, y); };
+    }
 
-    /* wheels, standing a hair proud of the body's sides */
-    const axles = truck ? [L * 0.30, -L * 0.20, -L * 0.36] : [L * 0.29, -L * 0.29];
+    /* the shadowed gap under the body, so the paint sits on something */
+    loft(list, [
+      { y: 0.008, hl: L / 2 - 0.17, hw: W / 2 - 0.15, r: 0.08 },
+      { y: 0.075, hl: L / 2 - 0.05, hw: W / 2 - 0.05, r: 0.13 }
+    ], at, ctr, { seg: SEG, color: 0x1a1f27, gloss: 0 });
+
+    /* the moulded body: sides, rounded shoulders, then the flat top */
+    const bodySecs = [
+      { y: 0.038, hl: L / 2 - 0.095, hw: W / 2 - 0.065, r: 0.085 },
+      { y: 0.085, hl: L / 2 - 0.055, hw: W / 2 - 0.035, r: 0.12 },
+      { y: 0.145, hl: L / 2 - 0.018, hw: W / 2 - 0.006, r: 0.15 },
+      { y: 0.235, hl: L / 2, hw: W / 2, r: 0.16 },
+      { y: 0.300, hl: L / 2 - 0.008, hw: W / 2 - 0.008, r: 0.15 },
+      { y: TOP, hl: L / 2 - 0.048, hw: W / 2 - 0.048, r: 0.115 }
+    ];
+    const bodyShade = [0.46, 0.28, 0.13, 0.02, -0.05];
+    loft(list, bodySecs, at, ctr, {
+      seg: SEG, gloss: body.gloss * 0.5,
+      band: function (s) { return bodyShade[s] > 0 ? darkenOf(paint, bodyShade[s]) : lightenOf(paint, -bodyShade[s]); },
+      bandGloss: function (s) { return s < 2 ? 0.03 : body.gloss * 0.5; }
+    });
+    cap(list, bodySecs[bodySecs.length - 1], at, paint, {
+      seg: SEG, hi: 0.30, lo: 0.14, stroke: "rgba(255,255,255,.28)"
+    });
+
+    /* wheels, tucked under the body with just a sliver showing */
+    const axles = truck ? [L * 0.33, -L * 0.19, -L * 0.35] : [L * 0.305, -L * 0.315];
+    const wheelLen = 0.28, wheelHalf = 0.085;
     axles.forEach(function (off) {
       [-1, 1].forEach(function (s) {
-        const wx = cx + (horiz ? off : across(s));
-        const wz = cz + (horiz ? across(s) : off);
-        flatBox(faces, wx, 0.015, wz, horiz ? 0.26 : 0.1, 0.2, horiz ? 0.1 : 0.26, 0x15191f);
+        const v0 = s * (W / 2 - 0.062);
+        loft(list, [
+          { y: 0.022, hl: wheelLen / 2 - 0.015, hw: wheelHalf * 0.84, r: 0.035 },
+          { y: 0.105, hl: wheelLen / 2, hw: wheelHalf, r: 0.04 },
+          { y: 0.185, hl: wheelLen / 2 - 0.02, hw: wheelHalf * 0.86, r: 0.035 }
+        ], sub(off, v0), function (y) { return at(off, v0 - s * 0.13, y); }, { seg: 3, color: body.tyre, gloss: 0.14 });
       });
     });
-    /* tyres and the shadowed underbody */
-    flatBox(faces, cx, 0.03, cz, ax * 0.95, 0.12, az * 0.9, 0x14181f);
-    /* the moulded body */
-    flatBox(faces, cx, 0.13, cz, ax, 0.3, az, paint, { stroke: edge });
 
-    /* cabin, then the body-coloured roof that overhangs it */
-    const cabLen = truck ? L * 0.3 : L * 0.46;
-    const cabOff = truck ? L / 2 - cabLen / 2 - 0.06 : L * 0.03;
-    const cabCx = cx + (horiz ? cabOff : 0);
-    const cabCz = cz + (horiz ? 0 : cabOff);
-    flatBox(faces, cabCx, 0.43, cabCz, horiz ? cabLen : W - 0.24, 0.22, horiz ? W - 0.24 : cabLen, stl.glass);
-    flatBox(faces, cabCx + (horiz ? -0.05 : 0), 0.65, cabCz + (horiz ? 0 : -0.05),
-      horiz ? cabLen - 0.16 : W - 0.2, 0.055, horiz ? W - 0.2 : cabLen - 0.16, paint);
+    /* the wheel arches: a dark scallop where the body meets the tyre */
+    axles.forEach(function (off) {
+      [-1, 1].forEach(function (s) {
+        const vv = s * (W / 2 + 0.003);
+        const u0 = off - wheelLen * 0.60, u1 = off + wheelLen * 0.60;
+        pushFace(list, [
+          at(u0, vv, 0.055), at(u1, vv, 0.055),
+          at(u1, vv, 0.185), at(u0, vv, 0.185)
+        ], darkenOf(paint, 0.44), { bias: -0.07, alpha: 0.9 });
+        pushFace(list, [
+          at(u0, vv, 0.17), at(u1, vv, 0.17),
+          at(u1, vv, 0.192), at(u0, vv, 0.192)
+        ], lightenOf(paint, 0.18), { bias: -0.075, alpha: 0.5 });
+      });
+    });
 
-    /* a truck's cargo bed: a moulded box behind the cab */
+    /* the cabin: a raked greenhouse, glass on its sides, a painted roof */
+    const cabLen = truck ? L * 0.30 : L * 0.45;
+    const cabOff = truck ? L / 2 - cabLen / 2 - 0.14 : -L * 0.03;
+    const cabAt = sub(cabOff, 0);
+    const cabSecs = [
+      { y: TOP - 0.018, hl: cabLen / 2 + 0.025, hw: W / 2 - 0.058, r: 0.10 },
+      { y: TOP + 0.010, hl: cabLen / 2, hw: W / 2 - 0.072, r: 0.09 },
+      { y: ROOF - 0.030, hl: cabLen / 2 - 0.060, hw: W / 2 - 0.105, r: 0.075 },
+      { y: ROOF, hl: cabLen / 2 - 0.10, hw: W / 2 - 0.13, r: 0.065 }
+    ];
+    loft(list, cabSecs, cabAt, ctr, {
+      seg: SEG, gloss: body.gloss * 0.45,
+      band: function (s) { return s === 1 ? body.glass : paint; },
+      bandGloss: function (s) { return s === 1 ? 1.0 : body.gloss * 0.45; }
+    });
+    /* the roof is the paint; the glass lies on it, at the nose and the tail */
+    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: 0.30, lo: 0.10 });
+    const seat = cabLen / 2 - 0.135;
+    pushFace(list, [
+      at(cabOff + seat, -W / 2 + 0.155, ROOF + 0.003), at(cabOff + seat, W / 2 - 0.155, ROOF + 0.003),
+      at(cabOff + seat - 0.115, W / 2 - 0.135, ROOF + 0.003), at(cabOff + seat - 0.115, -W / 2 + 0.135, ROOF + 0.003)
+    ], body.glassTop, { bias: -0.05 });
+    pushFace(list, [
+      at(cabOff - seat + 0.105, -W / 2 + 0.14, ROOF + 0.003), at(cabOff - seat + 0.105, W / 2 - 0.14, ROOF + 0.003),
+      at(cabOff - seat, W / 2 - 0.155, ROOF + 0.003), at(cabOff - seat, -W / 2 + 0.155, ROOF + 0.003)
+    ], darkenOf(body.glassTop, 0.18), { bias: -0.05 });
+    /* one streak of light down the windscreen */
+    pushFace(list, [
+      at(cabOff + seat - 0.015, -W / 2 + 0.17, ROOF + 0.004), at(cabOff + seat - 0.085, -W / 2 + 0.17, ROOF + 0.004),
+      at(cabOff + seat - 0.10, W / 2 - 0.20, ROOF + 0.004), at(cabOff + seat - 0.03, W / 2 - 0.20, ROOF + 0.004)
+    ], "rgba(255,255,255,.26)", { bias: -0.07 });
+
+    /* the paint's highlight, and the shade where the cabin rises out of it */
+    if (body.gloss > 0.3) {
+      hotSpot(list, at, -L * 0.02, -W * 0.16, TOP + 0.005, W * 0.60, Math.min(0.30, body.gloss * 0.34));
+      hotSpot(list, at, cabOff, -W * 0.10, ROOF + 0.005, cabLen * 0.38, Math.min(0.26, body.gloss * 0.30));
+    }
+    const footRing = rrOutline(cabLen / 2 + 0.055, W / 2 - 0.035, 0.12, 4);
+    const footPts = [];
+    for (let i = 0; i < footRing.length; i++) footPts.push(at(cabOff + footRing[i][0], footRing[i][1], TOP + 0.002));
+    pushFace(list, footPts, "rgba(10,14,22,.22)", { bias: -0.24 });
+
     if (truck) {
-      const bedOff = -L * 0.16;
-      flatBox(faces, cx + (horiz ? bedOff : 0), 0.43, cz + (horiz ? 0 : bedOff),
-        horiz ? L * 0.62 : W - 0.04, 0.19, horiz ? W - 0.04 : L * 0.62, paint, { stroke: edge });
-    }
-
-    /* the windscreen catches the light, which is what makes glass look like
-     * glass in a picture this small */
-    const shineY0 = 0.465, shineY1 = 0.615, shineW = 0.19;
-    if (horiz) {
-      flatPushFace(faces, [
-        [cabCx + cabLen / 2 + 0.004, shineY0, cabCz - shineW * 0.8],
-        [cabCx + cabLen / 2 + 0.004, shineY0, cabCz + shineW * 0.8],
-        [cabCx + cabLen / 2 + 0.004, shineY1, cabCz + shineW * 0.8],
-        [cabCx + cabLen / 2 + 0.004, shineY1, cabCz - shineW * 0.8]
-      ], stl.shine, { bias: -0.24 });
-    } else {
-      flatPushFace(faces, [
-        [cabCx - shineW * 0.8, shineY0, cabCz + cabLen / 2 + 0.004],
-        [cabCx + shineW * 0.8, shineY0, cabCz + cabLen / 2 + 0.004],
-        [cabCx + shineW * 0.8, shineY1, cabCz + cabLen / 2 + 0.004],
-        [cabCx - shineW * 0.8, shineY1, cabCz + cabLen / 2 + 0.004]
-      ], stl.shine, { bias: -0.24 });
-    }
-
-    /* lamps: the two ends point the way the car can go */
-    const fy = 0.28;
-    [-1, 1].forEach(function (s) {
-      const side = across(s, 0.19);
-      if (horiz) {
-        const xf = cx + ax / 2 + 0.004, xb = cx - ax / 2 - 0.004;
-        flatPushFace(faces, [
-          [xf, fy - 0.045, cz + side - 0.075], [xf, fy - 0.045, cz + side + 0.075],
-          [xf, fy + 0.045, cz + side + 0.075], [xf, fy + 0.045, cz + side - 0.075]
-        ], 0xfff0c4, { bias: -0.22 });
-        flatPushFace(faces, [
-          [xb, fy - 0.045, cz + side - 0.075], [xb, fy - 0.045, cz + side + 0.075],
-          [xb, fy + 0.045, cz + side + 0.075], [xb, fy + 0.045, cz + side - 0.075]
-        ], 0xe23422, { bias: -0.22 });
-      } else {
-        const zf = cz + az / 2 + 0.004, zb = cz - az / 2 - 0.004;
-        flatPushFace(faces, [
-          [cx + side - 0.075, fy - 0.045, zf], [cx + side + 0.075, fy - 0.045, zf],
-          [cx + side + 0.075, fy + 0.045, zf], [cx + side - 0.075, fy + 0.045, zf]
-        ], 0xfff0c4, { bias: -0.22 });
-        flatPushFace(faces, [
-          [cx + side - 0.075, fy - 0.045, zb], [cx + side + 0.075, fy - 0.045, zb],
-          [cx + side + 0.075, fy + 0.045, zb], [cx + side - 0.075, fy + 0.045, zb]
-        ], 0xe23422, { bias: -0.22 });
+      /* the cargo box behind the cab: squarer, taller, with ribs */
+      const boxFront = cabOff - cabLen / 2 - 0.09;
+      const boxRear = -L / 2 + 0.07;
+      const bl = (boxFront - boxRear) / 2;
+      const bc = boxRear + bl;
+      const boxAt = sub(bc, 0);
+      const boxSecs = [
+        { y: TOP - 0.02, hl: bl, hw: W / 2 - 0.025, r: 0.06 },
+        { y: 0.575, hl: bl, hw: W / 2 - 0.025, r: 0.06 },
+        { y: 0.612, hl: bl - 0.045, hw: W / 2 - 0.07, r: 0.045 }
+      ];
+      loft(list, boxSecs, boxAt, ctr, { seg: 3, gloss: body.gloss * 0.45, band: function () { return paint; } });
+      cap(list, boxSecs[boxSecs.length - 1], boxAt, paint, { seg: 3, hi: 0.32, lo: 0.12, stroke: "rgba(255,255,255,.26)" });
+      for (let i = 0; i < 6; i++) {
+        const u = -bl + 0.16 + i * (bl * 2 - 0.32) / 5;
+        pushFace(list, [
+          at(bc + u - 0.010, -W / 2 + 0.09, 0.616), at(bc + u + 0.010, -W / 2 + 0.09, 0.616),
+          at(bc + u + 0.010, W / 2 - 0.09, 0.616), at(bc + u - 0.010, W / 2 - 0.09, 0.616)
+        ], darkenOf(paint, 0.20), { bias: -0.09, alpha: 0.8 });
       }
-    });
-
-    /* the red hero wears its stripes on the roof */
-    if (car.id === HERO) {
-      [-0.09, 0.09].forEach(function (off) {
-        if (horiz) {
-          flatPushFace(faces, [
-            [cx - L * 0.31, 0.712, cz + off - 0.037], [cx + L * 0.31, 0.712, cz + off - 0.037],
-            [cx + L * 0.31, 0.712, cz + off + 0.037], [cx - L * 0.31, 0.712, cz + off + 0.037]
-          ], stl.stripe, { bias: -0.18 });
-        } else {
-          flatPushFace(faces, [
-            [cx + off - 0.037, 0.712, cz - L * 0.31], [cx + off + 0.037, 0.712, cz - L * 0.31],
-            [cx + off + 0.037, 0.712, cz + L * 0.31], [cx + off - 0.037, 0.712, cz + L * 0.31]
-          ], stl.stripe, { bias: -0.18 });
-        }
+    } else {
+      /* a bonnet crease and the boot lid, the lines that say "pressed steel" */
+      const hood = L / 2 - 0.12;
+      const c0 = cabOff + cabLen / 2 + 0.025;
+      [-1, 1].forEach(function (s) {
+        pushFace(list, [
+          at(c0, s * 0.245, TOP + 0.004), at(hood, s * 0.215, TOP + 0.004),
+          at(hood, s * 0.19, TOP + 0.004), at(c0, s * 0.22, TOP + 0.004)
+        ], lightenOf(paint, 0.20), { bias: -0.11, alpha: 0.5 });
+        pushFace(list, [
+          at(-L / 2 + 0.10, s * 0.215, TOP + 0.004), at(cabOff - cabLen / 2 - 0.04, s * 0.245, TOP + 0.004),
+          at(cabOff - cabLen / 2 - 0.04, s * 0.22, TOP + 0.004), at(-L / 2 + 0.10, s * 0.19, TOP + 0.004)
+        ], lightenOf(paint, 0.14), { bias: -0.11, alpha: 0.4 });
       });
     }
 
-    /* the sheen along the bonnet that tells a glossy toy from a matte one */
-    if (stl.gloss > 0) {
-      const a = "rgba(255,255,255," + stl.gloss.toFixed(2) + ")";
-      if (horiz) {
-        flatPushFace(faces, [
-          [cx - ax * 0.14, 0.434, cz - az * 0.34], [cx + ax * 0.16, 0.434, cz - az * 0.34],
-          [cx + ax * 0.16, 0.434, cz + az * 0.06], [cx - ax * 0.14, 0.434, cz + az * 0.06]
-        ], a, { bias: -0.16 });
-      } else {
-        flatPushFace(faces, [
-          [cx - ax * 0.34, 0.434, cz - az * 0.14], [cx + ax * 0.06, 0.434, cz - az * 0.14],
-          [cx + ax * 0.06, 0.434, cz + az * 0.16], [cx - ax * 0.34, 0.434, cz + az * 0.16]
-        ], a, { bias: -0.16 });
-      }
+    /* lamp glass at both ends, and the glow the nose throws on the tray */
+    const lampY = 0.235, lampH = 0.072, lampW = 0.135;
+    [-1, 1].forEach(function (s) {
+      const v = s * (W / 2 - 0.145);
+      pushFace(list, [
+        at(L / 2 + 0.006, v - lampW / 2, lampY - lampH / 2), at(L / 2 + 0.006, v + lampW / 2, lampY - lampH / 2),
+        at(L / 2 + 0.006, v + lampW / 2, lampY + lampH / 2), at(L / 2 + 0.006, v - lampW / 2, lampY + lampH / 2)
+      ], stl.lamp, { bias: -0.06 });
+      pushFace(list, [
+        at(-L / 2 - 0.006, v - lampW / 2, lampY - lampH / 2), at(-L / 2 - 0.006, v + lampW / 2, lampY - lampH / 2),
+        at(-L / 2 - 0.006, v + lampW / 2, lampY + lampH / 2), at(-L / 2 - 0.006, v - lampW / 2, lampY + lampH / 2)
+      ], stl.tail, { bias: -0.06 });
+    });
+    const nose = at(L / 2 + 0.02, 0, lampY);
+    const np = flatProject(nose[0], nose[1], nose[2]);
+    if (np) {
+      const edge = flatProject(nose[0] + 0.55, nose[1], nose[2]) || np;
+      const rad = Math.abs(edge[0] - np[0]);
+      pushFace(list, [
+        at(L / 2 + 0.007, -W / 2, lampY - 0.22), at(L / 2 + 0.007, W / 2, lampY - 0.22),
+        at(L / 2 + 0.007, W / 2, lampY + 0.22), at(L / 2 + 0.007, -W / 2, lampY + 0.22)
+      ], { rad: [np[0], np[1], rad * 1.6], s: [[0, rgbaOf(stl.lamp, 0.26)], [1, "rgba(0,0,0,0)"]] }, { bias: -0.22 });
+    }
+    /* chrome back and front: one bright line along each bumper */
+    [-1, 1].forEach(function (end) {
+      const u = end * (L / 2 + 0.008);
+      pushFace(list, [
+        at(u, -0.30, 0.052), at(u, 0.30, 0.052),
+        at(u, 0.30, 0.086), at(u, -0.30, 0.086)
+      ], body.gloss > 0.4 ? "rgba(236,242,250,.55)" : "rgba(220,226,236,.35)", { bias: -0.07 });
+    });
+
+    /* the grille: three dark bars under the nose */
+    for (let i = 0; i < 3; i++) {
+      const y = 0.085 + i * 0.036;
+      pushFace(list, [
+        at(L / 2 + 0.007, -0.225, y - 0.010), at(L / 2 + 0.007, 0.225, y - 0.010),
+        at(L / 2 + 0.007, 0.225, y + 0.010), at(L / 2 + 0.007, -0.225, y + 0.010)
+      ], "rgba(12,16,22,.40)", { bias: -0.07 });
+    }
+
+    /* the hero wears its stripes over roof and bonnet */
+    if (car.id === HERO) {
+      [-0.105, 0.105].forEach(function (v) {
+        pushFace(list, [
+          at(-L / 2 + 0.12, v - 0.034, TOP + 0.006), at(L / 2 - 0.10, v - 0.034, TOP + 0.006),
+          at(L / 2 - 0.10, v + 0.034, TOP + 0.006), at(-L / 2 + 0.12, v + 0.034, TOP + 0.006)
+        ], stl.stripe, { bias: -0.13, alpha: 0.92 });
+        pushFace(list, [
+          at(cabOff - cabLen / 2 + 0.07, v - 0.034, ROOF + 0.006), at(cabOff + cabLen / 2 - 0.07, v - 0.034, ROOF + 0.006),
+          at(cabOff + cabLen / 2 - 0.07, v + 0.034, ROOF + 0.006), at(cabOff - cabLen / 2 + 0.07, v + 0.034, ROOF + 0.006)
+        ], stl.stripe, { bias: -0.13, alpha: 0.92 });
+      });
+    }
+
+    /* the sheen along the bonnet that tells glossy paint from matte */
+    if (body.gloss > 0.2) {
+      const a = Math.min(0.18, body.gloss * 0.18);
+      pushFace(list, [
+        at(-L * 0.06, -W * 0.30, TOP + 0.006), at(L * 0.30, -W * 0.24, TOP + 0.006),
+        at(L * 0.30, 0.02, TOP + 0.006), at(-L * 0.06, -0.02, TOP + 0.006)
+      ], "rgba(255,255,255," + a.toFixed(2) + ")", { bias: -0.14 });
     }
   }
 
+  /* the contact shadow under each piece, soft at the edges */
   function paintCarShadows(g, stl) {
-    const list = [];
+    const base = rgbaOf(stl.shadow, 1);
     S.cars.forEach(function (car) {
       if (car.hidden) return;
       const L = car.len === 3 ? 2.86 : 1.86;
       const horiz = car.dir === "H";
-      const hx = (horiz ? L : 0.8) / 2 + 0.06, hz = (horiz ? 0.8 : L) / 2 + 0.06;
-      const ox = 0.07, oz = 0.07;
-      flatPushFace(list, [
-        [car.fx - hx + ox, 0.002, car.fz - hz + oz], [car.fx + hx + ox, 0.002, car.fz - hz + oz],
-        [car.fx + hx + ox, 0.002, car.fz + hz + oz], [car.fx - hx + ox, 0.002, car.fz + hz + oz]
-      ], "rgba(6,10,18," + stl.shadow.toFixed(2) + ")");
+      const hx = ((horiz ? L : 0.84) / 2) + 0.075;
+      const hz = ((horiz ? 0.84 : L) / 2) + 0.075;
+      const ox = 0.11, oz = 0.17;
+      const pts = [];
+      let cx = 0, cy = 0, ok = true;
+      const ring = rrOutline(hx, hz, 0.30, 4);
+      for (let i = 0; i < ring.length; i++) {
+        const p = flatProject(car.fx + ring[i][0] + ox, 0.004, car.fz + ring[i][1] + oz);
+        if (!p) { ok = false; break; }
+        pts.push(p);
+        cx += p[0];
+        cy += p[1];
+      }
+      if (!ok || !pts.length) return;
+      cx /= pts.length;
+      cy /= pts.length;
+      let rad = 0;
+      for (let i = 0; i < pts.length; i++) {
+        rad = Math.max(rad, Math.sqrt(Math.pow(pts[i][0] - cx, 2) + Math.pow(pts[i][1] - cy, 2)));
+      }
+      g.save();
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath();
+      const rg = g.createRadialGradient(cx, cy, rad * 0.45, cx, cy, rad * 1.04);
+      rg.addColorStop(0, rgbaOf(stl.shadow, 0.85));
+      rg.addColorStop(0.74, rgbaOf(stl.shadow, 0.42));
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rg;
+      g.fill();
+      g.restore();
     });
-    paintFaces(g, list, false);
   }
 
   /* ---------- one frame ---------- */
@@ -2284,43 +2791,31 @@ const DATA = /*__PUZZLES__*/;
     g.setTransform(FLAT.dpr, 0, 0, FLAT.dpr, 0, 0);
     g.clearRect(0, 0, FLAT.w, FLAT.h);
 
-    const bg = g.createLinearGradient(0, 0, 0, FLAT.h);
-    bg.addColorStop(0, stl.stage[0]);
-    bg.addColorStop(0.55, stl.stage[1]);
-    bg.addColorStop(1, stl.stage[2]);
-    g.fillStyle = bg;
-    g.fillRect(0, 0, FLAT.w, FLAT.h);
-    const mid = flatProject(3.0, 0, 3.0);
-    if (mid) {
-      const rg = g.createRadialGradient(mid[0], mid[1], 4, mid[0], mid[1], Math.max(FLAT.w, FLAT.h) * 0.5);
-      rg.addColorStop(0, stl.glow);
-      rg.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = rg;
-      g.fillRect(0, 0, FLAT.w, FLAT.h);
-    }
-
-    /* the plate and the floor: everything else stands on them */
-    const base = [];
-    flatBox(base, 3, -0.62, 3, 7.5, 0.42, 7.5, stl.plate);
-    flatBox(base, 3, -0.2, 3, 6, 0.2, 6, stl.floor);
-    paintFaces(g, base, false);
-
+    paintStage(g, stl);
+    paintTrayShadow(g, stl);
     paintTrayFloor(g, stl);
     paintCarShadows(g, stl);
 
     /* the pool of light that says the exit is open */
     if (FLAT.gateLit && FLAT.gate > 0.02) {
       const pulse = 0.5 + 0.5 * Math.sin(nowMs() / 520);
-      flatPushFace(base, [
-        [5.3, 0.003, EXIT_ROW - 0.05], [7.9, 0.003, EXIT_ROW - 0.05],
-        [7.9, 0.003, EXIT_ROW + 1.05], [5.3, 0.003, EXIT_ROW + 1.05]
-      ], "rgba(255,196,71," + (0.16 + pulse * 0.22).toFixed(3) + ")");
-      paintFaces(g, base.slice(-1), false);
+      const pts = [
+        flatProject(5.2, 0.005, EXIT_ROW - 0.05), flatProject(7.9, 0.005, EXIT_ROW - 0.05),
+        flatProject(7.9, 0.005, EXIT_ROW + 1.05), flatProject(5.2, 0.005, EXIT_ROW + 1.05)
+      ];
+      if (pts[0] && pts[1] && pts[2] && pts[3]) {
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < 4; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.closePath();
+        g.fillStyle = "rgba(255,196,71," + (0.14 + pulse * 0.20).toFixed(3) + ")";
+        g.fill();
+      }
     }
 
-    const faces = [];
-    paintTrayFaces(faces, stl, t);
-    S.cars.forEach(function (car) { paintFlatCar(faces, car, t, stl); });
+    const solids = [];
+    paintTraySolids(solids, stl, t);
+    S.cars.forEach(function (car) { paintFlatCar(solids, car, t, stl); });
 
     /* the hint ring rides above the piece the solver chose */
     FLAT.ring = null;
@@ -2339,14 +2834,15 @@ const DATA = /*__PUZZLES__*/;
       const yaw = FLAT.hint.yaw;
       const dx = Math.cos(yaw), dz = -Math.sin(yaw);
       const tx = car.fx + dx * 1.0, tz = car.fz + dz * 1.0;
-      flatPushFace(faces, [
+      pushFace(solids, [
         [tx + dx * 0.18, y, tz + dz * 0.18],
         [tx - dz * 0.16 - dx * 0.1, y, tz + dx * 0.16 - dz * 0.1],
         [tx + dz * 0.16 - dx * 0.1, y, tz - dx * 0.16 - dz * 0.1]
       ], "#ffcf3a", { bias: -1.2 });
     }
 
-    paintFaces(g, faces, true);
+    paintFaces(g, solids, true);
+    paintTrayText(g, stl);
 
     if (FLAT.ring) {
       g.beginPath();
@@ -2357,6 +2853,37 @@ const DATA = /*__PUZZLES__*/;
       g.lineJoin = "round";
       g.stroke();
     }
+  }
+
+  /* the moulded lettering on the tray's front lip */
+  function paintTrayText(g, stl) {
+    const tx = stl.text;
+    if (!tx) return;
+    const a = flatProject(3, tx.y, tx.z);
+    const l = flatProject(3 - 1, tx.y, tx.z);
+    const r = flatProject(3 + 1, tx.y, tx.z);
+    if (!a || !l || !r) return;
+    const s = (r[0] - l[0]) / 2;
+    if (s <= 0.4) return;
+    const size = tx.size * s;
+    g.save();
+    g.font = "700 " + size.toFixed(1) + "px Pretendard, system-ui, -apple-system, sans-serif";
+    g.textBaseline = "middle";
+    g.textAlign = "left";
+    const track = size * 0.14;
+    let w = 0;
+    for (let i = 0; i < tx.label.length; i++) w += g.measureText(tx.label[i]).width + track;
+    w -= track;
+    let px = a[0] - w / 2;
+    for (let i = 0; i < tx.label.length; i++) {
+      const ch = tx.label[i];
+      g.fillStyle = tx.shadow;
+      g.fillText(ch, px + size * 0.05, a[1] + size * 0.09);
+      g.fillStyle = tx.ink;
+      g.fillText(ch, px, a[1]);
+      px += g.measureText(ch).width + track;
+    }
+    g.restore();
   }
 
   /* ---------- hitting a piece with a finger ---------- */
@@ -2391,11 +2918,11 @@ const DATA = /*__PUZZLES__*/;
     if (car.hidden) return null;
     const L = car.len === 3 ? 2.86 : 1.86;
     const horiz = car.dir === "H";
-    const ax = horiz ? L : 0.8, az = horiz ? 0.8 : L;
+    const ax = horiz ? L : 0.84, az = horiz ? 0.84 : L;
     const out = [];
     const xs = [car.fx - ax / 2, car.fx + ax / 2];
     const zs = [car.fz - az / 2, car.fz + az / 2];
-    const ys = [0, 0.7];
+    const ys = [0, 0.72];
     for (let a = 0; a < 2; a++) {
       for (let b = 0; b < 2; b++) {
         for (let c = 0; c < 2; c++) {
@@ -2653,7 +3180,7 @@ const DATA = /*__PUZZLES__*/;
     if (contextTimer) clearTimeout(contextTimer);
     contextTimer = setTimeout(function () {
       contextTimer = 0;
-      if (D.ready) activateFlat("3D 화면을 잃어 2.5D로 이어 갑니다");
+      if (D.ready) activateFlat();
     }, 1400);
   }
 
@@ -2693,7 +3220,7 @@ const DATA = /*__PUZZLES__*/;
       D.shadows = !!tier.shadows;
       D.tone = !!tier.tone;
       D.scene = new THREE.Scene();
-      D.camera = new THREE.PerspectiveCamera(31, 1, 0.4, 90);
+      D.camera = new THREE.PerspectiveCamera(34, 1, 0.4, 90);
       D.raycaster = new THREE.Raycaster();
       D.pointer = new THREE.Vector2();
       board.insertBefore(canvas, board.firstChild);
@@ -2731,7 +3258,7 @@ const DATA = /*__PUZZLES__*/;
     for (let i = 0; i < GL_TIERS.length; i++) {
       if (tryGL(GL_TIERS[i], i)) return;
     }
-    activateFlat("이 기기에서는 2.5D 보드로 열었어요");
+    activateFlat();
   }
 
   function resize3D() {
