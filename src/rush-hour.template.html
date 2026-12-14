@@ -13,8 +13,9 @@
  * ------------------------------------------------------------------ */
 :root{
   --bg:#080d1a; --bg2:#101a33; --glow:#ffb037;
-  --bezel:#141c2d; --bezel-hi:#2b3752; --asphalt:#26324d;
-  --line:rgba(255,255,255,.115); --groove:rgba(255,255,255,.07);
+  --bezel:#18213a; --bezel-hi:#33415f; --bezel-lo:#0b1120; --asphalt:#27334e;
+  --line:rgba(255,255,255,.14); --line-lip:rgba(0,0,0,.30);
+  --groove:rgba(0,0,0,.42); --groove-lip:rgba(255,255,255,.10);
   --ink:#eef3ff; --muted:#94a3c4; --faint:rgba(255,255,255,.07);
   --card:rgba(255,255,255,.05); --edge:rgba(255,255,255,.10);
   --accent:#ffcf3a; --accent-ink:#2a1c00; --danger:#ff5a4e;
@@ -26,8 +27,9 @@
 @media (prefers-color-scheme: light){
   :root{
     --bg:#e9eef7; --bg2:#ffffff; --glow:#ffb937;
-    --bezel:#c2cee2; --bezel-hi:#f2f6fd; --asphalt:#b9c0ca;
-    --line:rgba(26,38,60,.13); --groove:rgba(26,38,60,.06);
+    --bezel:#c8d3e6; --bezel-hi:#f4f8ff; --bezel-lo:#93a1b9; --asphalt:#bcc3cd;
+    --line:rgba(26,38,60,.20); --line-lip:rgba(255,255,255,.45);
+    --groove:rgba(26,38,60,.26); --groove-lip:rgba(255,255,255,.50);
     --ink:#132036; --muted:#5a6a86; --faint:rgba(19,32,54,.08);
     --card:rgba(255,255,255,.72); --edge:rgba(19,32,54,.12);
     --accent:#ffc21f; --accent-ink:#2a1c00;
@@ -128,37 +130,56 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 .progress .pinfo{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); letter-spacing:.2px;}
 .progress .pinfo b{color:var(--ink); font-weight:700;}
 .board{
-  display:grid; grid-template-columns:minmax(0,1fr) 34px; padding:9px; border-radius:var(--r-lg); overflow:hidden;
-  background:linear-gradient(180deg, var(--bezel-hi), var(--bezel) 40%, #0f1626 100%);
-  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 6px rgba(0,0,0,.6);
+  display:grid; grid-template-columns:minmax(0,1fr) 34px; padding:10px; border-radius:var(--r-lg); overflow:hidden;
+  background:linear-gradient(156deg, var(--bezel-hi) 0%, var(--bezel) 46%, var(--bezel-lo) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.34),
+    inset 0 -3px 3px rgba(0,0,0,.55),
+    inset 2px 0 2px rgba(255,255,255,.10),
+    inset -2px 0 3px rgba(0,0,0,.38),
+    0 6px 0 var(--bezel-lo),
+    0 8px 0 rgba(0,0,0,.30),
+    0 20px 30px rgba(0,0,0,.45);
   position:relative; isolation:isolate;
 }
 @media (prefers-color-scheme: light){
-  .board{background:linear-gradient(180deg,#eef3fb,#d7e0ee 45%,#b9c6da 100%); box-shadow:var(--shadow), inset 0 1px 0 #fff, inset 0 -2px 6px rgba(40,60,95,.18);}
+  .board{background:linear-gradient(156deg,#f6f9ff 0%,#dde5f2 46%,#a9b6cb 100%);
+    box-shadow:
+      inset 0 2px 1px #fff, inset 0 -3px 3px rgba(60,80,115,.35),
+      inset 2px 0 2px rgba(255,255,255,.7), inset -2px 0 3px rgba(60,80,115,.22),
+      0 6px 0 #93a1b9, 0 8px 0 rgba(60,80,115,.25), 0 20px 26px rgba(40,60,95,.28);}
 }
 .lot{
-  position:relative; aspect-ratio:1/1; border-radius:var(--r-md); overflow:hidden;
+  position:relative; aspect-ratio:1/1; border-radius:var(--r-md); overflow:hidden; isolation:isolate;
   background:
     radial-gradient(75% 55% at 18% 8%, rgba(255,255,255,.10), transparent 70%),
     radial-gradient(60% 50% at 88% 96%, rgba(0,0,0,.35), transparent 70%),
     var(--asphalt);
-  box-shadow:inset 0 3px 14px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 0 2px rgba(0,0,0,.45);
+  box-shadow:
+    inset 0 9px 18px rgba(0,0,0,.55),
+    inset 0 -7px 14px rgba(0,0,0,.35),
+    inset 4px 0 10px rgba(0,0,0,.35),
+    inset -4px 0 10px rgba(0,0,0,.30),
+    inset 0 0 46px rgba(0,0,0,.42),
+    inset 0 0 0 1px rgba(0,0,0,.55),
+    0 1px 0 rgba(255,255,255,.10);
   touch-action:none;
   --cell:0px;
 }
+.lot::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:9;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.07);}
 @media (prefers-color-scheme: light){
   .lot{background:radial-gradient(70% 55% at 20% 5%, #ffffff55, transparent 70%), radial-gradient(60% 50% at 90% 95%, #7c8ea655, transparent 70%), var(--asphalt);
        box-shadow:inset 0 2px 8px rgba(30,50,80,.35), inset 0 0 0 1px rgba(30,50,80,.18);}
 }
 /* painted bay lines + lane grooves at every cell centre */
 .markings{position:absolute; inset:0; pointer-events:none;
-  /* painted bay lines, plus a faint groove down the middle of every lane the
-     cars slide along */
+  /* painted bay lines, plus a recessed groove down the middle of every lane */
   background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--groove) 0 1.5px, transparent 1.5px),
-    linear-gradient(to right, var(--groove) 0 1.5px, transparent 1.5px);
+    linear-gradient(to right, var(--line) 1px, var(--line-lip) 1px 2px, transparent 2px),
+    linear-gradient(to bottom, var(--line) 1px, var(--line-lip) 1px 2px, transparent 2px),
+    linear-gradient(to bottom, var(--groove) 0 1px, var(--groove-lip) 1px 2px, transparent 2px),
+    linear-gradient(to right, var(--groove) 0 1px, var(--groove-lip) 1px 2px, transparent 2px);
   background-size:
     calc(100%/6) calc(100%/6),
     calc(100%/6) calc(100%/6),
@@ -190,121 +211,46 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 
 .cars{position:absolute; inset:0;}
 
-/* ---------- a car ---------- */
-/* candy plastic bodies */
-.car[data-color="red"]{--c1:#ff9a8e;--c2:#ff3f31;--c3:#c41208;}
-.car[data-color="amber"]{--c1:#ffe084;--c2:#ffbf2b;--c3:#cf8700;}
-.car[data-color="sky"]{--c1:#96deff;--c2:#34aef6;--c3:#1a6dbb;}
-.car[data-color="mint"]{--c1:#a6f4d7;--c2:#38d9a2;--c3:#0f9469;}
-.car[data-color="violet"]{--c1:#d2bdff;--c2:#9a6bff;--c3:#5b2fc4;}
-.car[data-color="orange"]{--c1:#ffc592;--c2:#ff8534;--c3:#c44e08;}
-.car[data-color="lime"]{--c1:#e0f79a;--c2:#b3d92c;--c3:#79960a;}
-.car[data-color="pink"]{--c1:#ffbdd4;--c2:#ff6ea8;--c3:#c42760;}
-.car[data-color="teal"]{--c1:#adf2f4;--c2:#2fc9d1;--c3:#0a8a92;}
-.car[data-color="indigo"]{--c1:#bcc4ff;--c2:#6373ff;--c3:#2e3cb0;}
-.car[data-color="olive"]{--c1:#e8dda3;--c2:#bfa94b;--c3:#86731e;}
-.car[data-color="plum"]{--c1:#f4bcf6;--c2:#cf62d8;--c3:#8a2794;}
-.car[data-color="slate"]{--c1:#d7dfee;--c2:#96a3ba;--c3:#59667f;}
 
+/* ---------- a car: an extruded toy body drawn as inline SVG ---------- */
 .car{
-  position:absolute; left:0; top:0;
-  padding:3px;
+  position:absolute; left:0; top:0; z-index:2;
   transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)), 0);
   transition:transform .19s cubic-bezier(.22,.9,.3,1.06), opacity .3s;
   will-change:transform; touch-action:none; cursor:grab;
-  filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));
 }
 .car[data-dir="H"]{width:calc(var(--n) * var(--cell)); height:var(--cell);}
 .car[data-dir="V"]{width:var(--cell); height:calc(var(--n) * var(--cell));}
-.car.dragging{transition:none; cursor:grabbing; z-index:40; filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));}
+.car.dragging{z-index:40; cursor:grabbing;}
 .car.escaping{transition:transform .78s cubic-bezier(.35,.05,.8,.3), opacity .38s ease-in .42s; z-index:50;}
-.car.dragging .shell{filter:brightness(1.08) saturate(1.05);}
-.car.returning{transition:transform .22s cubic-bezier(.3,1.4,.5,1);}
-.shell{
-  position:absolute; inset:0; border-radius:11px;
-  background:linear-gradient(168deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 100%);
-  box-shadow:
-    inset 0 2px 2px rgba(255,255,255,.55),
-    inset 0 -4px 9px rgba(0,0,0,.30),
-    inset 0 0 0 1px rgba(0,0,0,.20),
-    0 1px 0 rgba(0,0,0,.35);
-}
-.shell::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.06) 26%, transparent 55%);
-  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);
-          mask-image:linear-gradient(180deg,#000,transparent 70%);
-  opacity:.7;
-}
-.glass{
-  position:absolute; border-radius:5px 8px 8px 5px;
-  background:linear-gradient(175deg,#d8ecff 0%,#8fb6d8 32%,#3f6384 70%,#233a52 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25);
-}
-.glass::after{content:""; position:absolute; inset:8% 14% auto 14%; height:24%; border-radius:4px;
-  background:linear-gradient(180deg, rgba(255,255,255,.85), transparent); opacity:.6;}
-.lamp{position:absolute; border-radius:44%;
-  background:radial-gradient(circle at 45% 40%, #fffce8, #ffe27a 55%, #f0ad2a 100%);
-  box-shadow:0 0 7px rgba(255,226,120,.75), inset 0 0 2px rgba(255,255,255,.9);}
-.lamp.r{background:radial-gradient(circle at 45% 40%, #ffd0c8, #ff6b58 55%, #b81f10 100%);
-  box-shadow:0 0 6px rgba(255,90,70,.55), inset 0 0 2px rgba(255,220,210,.7);}
-.tire{position:absolute; border-radius:3px; background:linear-gradient(180deg,#232833,#0b0e14);}
 
-/* horizontal car trim */
-.car[data-dir="H"] .glass{right:27%; width:32%; top:18%; bottom:18%; border-radius:7px;}
-.car[data-dir="H"] .lamp{width:7.5%; height:20%;}
-.car[data-dir="H"] .lamp.f1{right:2.5%; top:13%;}
-.car[data-dir="H"] .lamp.f2{right:2.5%; bottom:13%;}
-.car[data-dir="H"] .lamp.r1{left:2.5%; top:13%;}
-.car[data-dir="H"] .lamp.r2{left:2.5%; bottom:13%;}
-.car[data-dir="H"] .tire{width:16%; height:4px; bottom:1.5px; opacity:.55;}
-.car[data-dir="H"] .tire.t1{left:13%;}
-.car[data-dir="H"] .tire.t2{left:70%;}
-/* vertical car trim */
-.car[data-dir="V"] .glass{left:18%; right:18%; bottom:27%; height:32%; border-radius:7px;}
-.car[data-dir="V"] .lamp{height:7.5%; width:20%;}
-.car[data-dir="V"] .lamp.f1{left:13%; bottom:2.5%;}
-.car[data-dir="V"] .lamp.f2{right:13%; bottom:2.5%;}
-.car[data-dir="V"] .lamp.r1{left:13%; top:2.5%;}
-.car[data-dir="V"] .lamp.r2{right:13%; top:2.5%;}
-.car[data-dir="V"] .tire{height:16%; width:4px; right:1.5px; opacity:.55;}
-.car[data-dir="V"] .tire.t1{top:13%;}
-.car[data-dir="V"] .tire.t2{top:70%;}
+/* the artwork is drawn horizontally and turned for vertical cars */
+.art{position:absolute; left:50%; top:50%;
+  width:calc(var(--n) * var(--cell) * .94); height:calc(var(--cell) * .94);
+  transform:translate(-50%,-50%);}
+.car[data-dir="V"] .art{transform:translate(-50%,-50%) rotate(90deg);}
+.car svg{display:block; width:100%; height:100%; overflow:visible;}
 
-/* trucks: cab in front, ribbed cargo box behind */
-.car[data-len="3"] .shell{border-radius:9px;}
-.car[data-len="3"] .box{position:absolute; border-radius:7px;
-  background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.16));
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
-.car[data-len="3"] .ribs{position:absolute; border-radius:5px; opacity:.45; background-size:auto 100%;
-  background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 2px, rgba(255,255,255,.26) 2px 4px, transparent 4px 18px);}
-.car[data-dir="H"][data-len="3"] .box{left:4%; right:38%; top:12%; bottom:12%;}
-.car[data-dir="H"][data-len="3"] .ribs{left:8%; right:42%; top:22%; bottom:22%;}
-.car[data-dir="H"][data-len="3"] .glass{right:12%; width:18%; top:20%; bottom:20%;}
-.car[data-dir="V"][data-len="3"] .box{top:4%; bottom:38%; left:12%; right:12%;}
-.car[data-dir="V"][data-len="3"] .ribs{top:8%; bottom:42%; left:22%; right:22%;
-  background-image:repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 3px, rgba(255,255,255,.30) 3px 7px);}
-.car[data-dir="V"][data-len="3"] .glass{bottom:12%; height:18%; left:20%; right:20%;}
-
-/* the hero */
-.car[data-id="X"]{filter:drop-shadow(0 3px 5px rgba(180,20,10,.5));}
-.car[data-id="X"][data-dir="H"] .shell{border-radius:12px 20px 20px 12px;}
-.car[data-id="X"][data-dir="V"] .shell{border-radius:12px 12px 20px 20px;}
-.car[data-id="X"] .shell{
-  background:linear-gradient(168deg,#ff7f72 0%,#ff4032 42%,#cf1409 100%);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.6), inset 0 -4px 9px rgba(90,0,0,.45), inset 0 0 0 1px rgba(60,0,0,.35);
+/* soft directional shadow on the asphalt */
+.drop{
+  position:absolute; left:4%; right:1%; top:23%; bottom:2%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,.22) 56%, transparent 78%);
+  transform:translate(2.5px,3.5px);
+  transition:transform .18s ease, opacity .18s ease;
 }
-.car[data-id="X"] .stripe{position:absolute; border-radius:4px; background:rgba(255,255,255,.92); box-shadow:0 0 6px rgba(255,255,255,.45);}
-.car[data-id="X"][data-dir="H"] .stripe{left:5%; right:5%; top:28%; height:44%;
-  background:repeating-linear-gradient(180deg, rgba(255,255,255,.95) 0 3px, transparent 3px 9px);}
-.car[data-id="X"][data-dir="V"] .stripe{top:5%; bottom:5%; left:28%; width:44%;
-  background:repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 3px, transparent 3px 9px);}
-.car[data-id="X"] .glass{background:linear-gradient(175deg,#eaf6ff 0%,#9dc4e4 32%,#4d7597 70%,#27405c 100%);}
+.car.dragging .drop{transform:translate(6px,10px) scale(1.05);}
+.car[data-id="X"] .drop{background:radial-gradient(closest-side, rgba(140,10,0,.38), rgba(0,0,0,.20) 58%, transparent 80%);}
 
-.car.hinted{animation:hintPulse 1s ease-in-out infinite;}
-.car.hinted .shell{box-shadow:inset 0 2px 2px rgba(255,255,255,.6), inset 0 -4px 9px rgba(0,0,0,.3), 0 0 0 2px var(--accent), 0 0 16px rgba(255,207,58,.75);}
-@keyframes hintPulse{0%,100%{transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)),0) scale(1);}
-  50%{transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)),0) scale(1.045);}}
-.hintbadge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5;
+.car.dragging .body{transform:translate(-1px,-1.5px);}
+.car .body{transition:transform .16s ease;}
+
+/* hint: a pulsing gold halo, no movement */
+.car.hinted .art{animation:hintPulse 1.05s ease-in-out infinite;}
+@keyframes hintPulse{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(255,207,58,.9)) drop-shadow(0 0 8px rgba(255,207,58,.5));}
+  50%{filter:drop-shadow(0 0 4px rgba(255,216,92,1)) drop-shadow(0 0 16px rgba(255,207,58,.9));}
+}
+.hintbadge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:8;
   font-family:var(--font-display); font-size:19px; color:#2a1c00; width:26px; height:26px; border-radius:50%;
   display:grid; place-items:center; background:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.45);
   animation:badgeIn .25s ease-out both;}
@@ -313,21 +259,39 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 /* ---------- exit rail ---------- */
 .rail{position:relative; display:grid; grid-template-rows:repeat(6,1fr); border-radius:0 var(--r-md) var(--r-md) 0;
   background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.05));}
-.gate{grid-row:3; position:relative; display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(90deg, rgba(255,207,58,.22), rgba(255,207,58,.62));
-  border-top:2px solid #ffcf3a; border-bottom:2px solid #ffcf3a;
+.gate{grid-row:3; position:relative; display:flex; align-items:center; justify-content:center; overflow:visible;
+  background:linear-gradient(180deg, #3a2a06 0%, #1d1503 38%, #120d02 62%, #4a3608 100%);
+  border-top:3px solid #ffd869; border-bottom:3px solid #a87800;
+  box-shadow:
+    inset 0 7px 9px rgba(0,0,0,.75), inset 0 -2px 0 rgba(255,255,255,.22),
+    0 1px 0 rgba(255,255,255,.18), 0 3px 6px rgba(0,0,0,.5);
 }
+.gate::before{content:""; position:absolute; left:0; top:0; bottom:0; width:8px;
+  background:linear-gradient(90deg, rgba(0,0,0,.8), transparent); pointer-events:none;}
+.gate::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(120% 70% at 100% 50%, rgba(255,214,110,.35), transparent 70%);}
+.barrier{position:absolute; left:3px; right:3px; top:50%; height:6px; margin-top:-3px; border-radius:3px;
+  background:repeating-linear-gradient(45deg,#ffd24a 0 5px,#231a06 5px 10px);
+  box-shadow:0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5);
+  transform-origin:100% 50%; transform:rotate(0deg);
+  transition:transform .5s cubic-bezier(.2,1.25,.4,1);}
+.gate.lit .barrier{transform:rotate(-80deg);}
 .gate .chevs{color:#3a2a00; text-shadow:0 1px 0 rgba(255,255,255,.35);}
 .gate svg{width:22px; height:22px;}
-.gate .chevs{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:19px; letter-spacing:-3px;}
-.gate.lit{box-shadow:0 0 22px rgba(255,207,58,.55); background:linear-gradient(90deg, rgba(255,207,58,.28), rgba(255,207,58,.65)); animation:gatePulse 1.6s ease-in-out infinite;}
+.gate .chevs{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:17px; letter-spacing:-2px; color:#ffd25a; opacity:.9;
+  text-shadow:0 1px 2px rgba(0,0,0,.8);}
+.gate.lit{box-shadow:inset 0 6px 12px rgba(0,0,0,.6), inset 0 -2px 0 rgba(255,255,255,.25),
+    0 0 22px rgba(255,207,58,.55); animation:gatePulse 1.7s ease-in-out infinite;}
 @keyframes gatePulse{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.35);}}
 
 @media (prefers-color-scheme: light){
-  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.20) 30%, rgba(255,196,40,.60) 100%);}
+  .drop{background:radial-gradient(closest-side, rgba(30,45,70,.42), rgba(30,45,70,.18) 58%, transparent 80%);}
+  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.20) 30%, rgba(255,196,40,.55) 100%);}
   .exitword{color:rgba(122,74,0,.9);}
-  .gate{background:linear-gradient(90deg, rgba(255,186,10,.55), rgba(255,176,0,.92)); border-top-color:#e0a200; border-bottom-color:#e0a200;}
-  .gate .chevs{color:#4a3200; text-shadow:none;}
+  .gate{background:linear-gradient(180deg, rgba(120,80,0,.35), rgba(60,40,0,.55) 45%, rgba(20,14,0,.65));
+    border-top-color:#f0b000; border-bottom-color:#8a6300;}
+  .gate .chevs{color:#ffe066; text-shadow:0 1px 2px rgba(0,0,0,.6);}
 }
 
 /* ---------- controls ---------- */
@@ -442,7 +406,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
           <div class="cars" id="cars"></div>
         </div>
         <div class="rail">
-          <div class="gate" id="gate" aria-hidden="true"><span class="chevs">›››</span></div>
+          <div class="gate" id="gate" aria-hidden="true"><span class="chevs">›››</span><i class="barrier"></i></div>
         </div>
       </div>
       </div>
@@ -583,6 +547,49 @@ const DATA = /*__PUZZLES__*/;
 
   function savePref(key, value) {
     try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
+  function saveBoard() {
+    if (S.won) return;
+    if (!S.moves && !S.history.length) {
+      savePref("rh_state_" + S.level.id, "");
+      return;
+    }
+    const snapshot = {
+      m: S.moves,
+      v: S.cars.map(function (c) { return [c.row, c.col]; }),
+      h: S.history.slice(-200)
+    };
+    savePref("rh_state_" + S.level.id, JSON.stringify(snapshot));
+  }
+
+  function savedBoard(level) {
+    try {
+      const raw = localStorage.getItem("rh_state_" + level.id);
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      if (!snap || !Array.isArray(snap.v) || snap.v.length !== level.vehicles.length) return null;
+      const grid = new Array(SIZE * SIZE).fill(false);
+      const cars = level.vehicles.map(function (v, i) {
+        const row = snap.v[i][0], col = snap.v[i][1];
+        return { id: v.id, row: row, col: col, len: v.len, dir: v.dir, color: v.color, node: null };
+      });
+      for (let i = 0; i < cars.length; i++) {
+        const c = cars[i];
+        if (c.row < 0 || c.col < 0) return null;
+        if (c.dir === "H" ? c.col + c.len > SIZE : c.row + c.len > SIZE) return null;
+        for (let k = 0; k < c.len; k++) {
+          const idx = (c.row + (c.dir === "V" ? k : 0)) * SIZE + (c.col + (c.dir === "H" ? k : 0));
+          if (grid[idx]) return null;   // overlapping snapshot: throw it away
+          grid[idx] = true;
+        }
+      }
+      const hero = cars[0];
+      if (hero.row !== EXIT_ROW || hero.col === SIZE - hero.len) return null; // stale/finished
+      return { cars: cars, moves: Math.max(0, snap.m | 0), history: Array.isArray(snap.h) ? snap.h : [] };
+    } catch (e) {
+      return null;
+    }
   }
 
   function recordWin() {
@@ -791,15 +798,119 @@ const DATA = /*__PUZZLES__*/;
   }
 
   /* ---------------- rendering ---------------- */
+  const CAR_COLORS = {
+    red: ["#ff9d92", "#ff4133", "#d81b0d", "#870b04"],
+    amber: ["#ffe38f", "#ffc02e", "#d98f00", "#8a5800"],
+    sky: ["#9fe2ff", "#34aef6", "#1a6dbb", "#0c3f6f"],
+    mint: ["#abf6db", "#38d9a2", "#0f9469", "#05563d"],
+    violet: ["#d6c2ff", "#9a6bff", "#5b2fc4", "#321671"],
+    orange: ["#ffc99a", "#ff8534", "#c44e08", "#6f2a02"],
+    lime: ["#e5f9a6", "#b3d92c", "#79960a", "#445500"],
+    pink: ["#ffc2d8", "#ff6ea8", "#c42760", "#70102f"],
+    teal: ["#b4f4f6", "#2fc9d1", "#0a8a92", "#034b4f"],
+    indigo: ["#c2c9ff", "#6373ff", "#2e3cb0", "#161d63"],
+    olive: ["#ece1ab", "#bfa94b", "#86731e", "#463c0c"],
+    plum: ["#f7c3f9", "#cf62d8", "#8a2794", "#480f4c"],
+    slate: ["#dde4f1", "#96a3ba", "#59667f", "#2c3341"]
+  };
+
+  /* One toy car / truck as an SVG. Drawn horizontally in a 30-unit tall box;
+   * the front (and the exit) is on the right. Layers, bottom to top:
+   * wheels, extruded chassis, lit body, cabin, glass, lamps, highlights.
+   */
+  function carSvg(car) {
+    const col = CAR_COLORS[car.color] || CAR_COLORS.slate;
+    const c1 = col[0], c2 = col[1], c3 = col[2], c4 = col[3];
+    const truck = car.len === 3;
+    const W = car.len * 30;
+    const u = "k" + car.id;
+    const hero = car.id === HERO;
+
+    // body silhouette: long sides, softly squared nose (right) and tail (left)
+    const bodyD = truck
+      ? "M5 4.5 H83 C87 4.5 89 6.5 89 10 V20 C89 23.5 87 25.5 83 25.5 H5 C1.8 25.5 1 23 1 20 V10 C1 7 1.8 4.5 5 4.5 Z"
+      : "M8.5 4.5 H43 C50 4.5 55.6 7.6 57.4 12.6 C57.9 13.9 58 14.6 58 15 C58 15.4 57.9 16.1 57.4 17.4 C55.6 22.4 50 25.5 43 25.5 H8.5 C4 25.5 1.6 22 1.6 15 C1.6 8 4 4.5 8.5 4.5 Z";
+
+    // wheels: dark discs just outside the body, with a hint of rim
+    const wheelX = truck ? [7, 31, 67] : [8, 41];
+    let wheels = "";
+    wheelX.forEach(function (x) {
+      [1.2, 22.6].forEach(function (y) {
+        wheels += '<rect x="' + x + '" y="' + y + '" width="8" height="6.2" rx="2.6" fill="#07090d"/>' +
+                  '<rect x="' + (x + 1.2) + '" y="' + (y + 0.9) + '" width="5.6" height="1.8" rx=".9" fill="#66707f" opacity=".55"/>';
+      });
+    });
+    // shadowed wheel wells inside the body
+    const wells = wheelX.map(function (x) {
+      return '<rect x="' + (x + 1) + '" y="4.6" width="6" height="3.2" rx="1.6" fill="#000" opacity=".22"/>' +
+             '<rect x="' + (x + 1) + '" y="22.2" width="6" height="3.2" rx="1.6" fill="#000" opacity=".22"/>';
+    }).join("");
+
+    const cab = truck ? { x: 64, w: 22 } : { x: 18.5, w: 27 };
+    const roof = truck ? { x: 68, w: 14 } : { x: 23.5, w: 17 };
+
+    const box = truck
+      ? '<rect x="2.6" y="6.2" width="59" height="17.6" rx="2.2" fill="#000" opacity=".13"/>' +
+        '<rect x="3.4" y="7" width="57.4" height="16" rx="1.8" fill="none" stroke="#fff" stroke-opacity=".22"/>' +
+        '<g fill="#fff" opacity=".13">' +
+        Array.from({ length: 6 }, function (_, i) { return '<rect x="' + (7.5 + i * 9.2) + '" y="9" width="1.2" height="12" rx=".6"/>'; }).join("") +
+        '</g>'
+      : '';
+
+    const lamps = (hero
+      ? '<ellipse cx="' + (W - 3.2) + '" cy="9" rx="4.2" ry="2.8" fill="#ffe89a" opacity=".38"/>' +
+        '<ellipse cx="' + (W - 3.2) + '" cy="21" rx="4.2" ry="2.8" fill="#ffe89a" opacity=".38"/>'
+      : '') +
+      '<ellipse cx="' + (W - 2.8) + '" cy="9.3" rx="1.7" ry="1.9" fill="url(#l' + u + ')"/>' +
+      '<ellipse cx="' + (W - 2.8) + '" cy="20.7" rx="1.7" ry="1.9" fill="url(#l' + u + ')"/>' +
+      '<ellipse cx="3" cy="9.5" rx="1.4" ry="1.7" fill="#ff5b48"/>' +
+      '<ellipse cx="3" cy="20.5" rx="1.4" ry="1.7" fill="#ff5b48"/>';
+
+    return '' +
+      '<svg viewBox="0 0 ' + W + ' 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="b' + u + '" x1=".15" y1="0" x2=".5" y2="1">' +
+            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".35" stop-color="' + c2 + '"/>' +
+            '<stop offset=".85" stop-color="' + c3 + '"/><stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
+          '<linearGradient id="r' + u + '" x1=".1" y1="0" x2=".4" y2="1">' +
+            '<stop offset="0" stop-color="#fff" stop-opacity=".5"/>' +
+            '<stop offset=".3" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
+          '<linearGradient id="g' + u + '" x1="0" y1="0" x2=".35" y2="1">' +
+            '<stop offset="0" stop-color="#d6ecff"/><stop offset=".3" stop-color="#7ba5c6"/>' +
+            '<stop offset="1" stop-color="#1d3549"/></linearGradient>' +
+          '<radialGradient id="l' + u + '"><stop offset="0" stop-color="#fffdf0"/>' +
+            '<stop offset=".55" stop-color="#ffe27a"/><stop offset="1" stop-color="#eea41c"/></radialGradient>' +
+          '<clipPath id="c' + u + '"><path d="' + bodyD + '"/></clipPath>' +
+        '</defs>' +
+        '<g class="body">' +
+          wheels +
+          '<path d="' + bodyD + '" transform="translate(1.6 2.9)" fill="' + c4 + '"/>' +
+          '<path d="' + bodyD + '" fill="url(#b' + u + ')" stroke="rgba(0,0,0,.45)" stroke-width=".45"/>' +
+          '<g clip-path="url(#c' + u + ')">' +
+            wells +
+            box +
+            (hero ? '<rect x="0" y="8.3" width="' + W + '" height="2.2" fill="#fff" opacity=".95"/>' +
+                    '<rect x="0" y="19.5" width="' + W + '" height="2.2" fill="#fff" opacity=".95"/>' : '') +
+            '<rect x="0" y="0" width="' + W + '" height="9" fill="#fff" opacity=".09"/>' +
+            '<rect x="0" y="21" width="' + W + '" height="9" fill="#000" opacity=".11"/>' +
+            '<rect x="' + cab.x + '" y="7.2" width="' + cab.w + '" height="15.6" rx="5.4" fill="url(#g' + u + ')" stroke="rgba(0,0,0,.4)" stroke-width=".45"/>' +
+            '<path d="M' + (cab.x + 2) + ' 8.2 L' + (cab.x + cab.w - 4) + ' 7.2 V22.8 L' + (cab.x + 2) + ' 21.8 Z" fill="#fff" opacity=".14"/>' +
+            '<rect x="' + roof.x + '" y="9.4" width="' + roof.w + '" height="11.2" rx="3.6" fill="url(#r' + u + ')" stroke="rgba(0,0,0,.22)" stroke-width=".35"/>' +
+            '<path d="M' + (roof.x + 2) + ' 11 H' + (roof.x + roof.w - 2) + '" stroke="#fff" stroke-opacity=".75" stroke-width=".85" stroke-linecap="round"/>' +
+            '<path d="M' + (roof.x + 2) + ' 19 H' + (roof.x + roof.w - 2) + '" stroke="#000" stroke-opacity=".12" stroke-width=".8" stroke-linecap="round"/>' +
+            '<ellipse cx="' + (W * 0.22) + '" cy="7.4" rx="' + (W * 0.1) + '" ry="1.4" fill="#fff" opacity=".38"/>' +
+            '<path d="M' + (cab.x + cab.w + 3.5) + ' 6.6 Q' + (cab.x + cab.w + 5.5) + ' 15 ' + (cab.x + cab.w + 3.5) + ' 23.4" stroke="#000" stroke-opacity=".14" stroke-width=".7" fill="none"/>' +
+            '<path d="M' + (cab.x - 3.5) + ' 6.6 Q' + (cab.x - 5.5) + ' 15 ' + (cab.x - 3.5) + ' 23.4" stroke="#000" stroke-opacity=".14" stroke-width=".7" fill="none"/>' +
+          '</g>' +
+          '<path d="' + bodyD + '" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/>' +
+          '<rect x="' + (W - 5) + '" y="12" width="3.2" height="6" rx="1.3" fill="#0b1119" opacity=".55"/>' +
+          lamps +
+        '</g>' +
+      '</svg>';
+  }
+
   function carMarkup(car) {
-    let html = '<div class="shell">';
-    if (car.id === HERO) html += '<div class="stripe"></div>';
-    html += '<div class="glass"></div>';
-    html += '<i class="lamp f1"></i><i class="lamp f2"></i><i class="lamp r r1"></i><i class="lamp r r2"></i>';
-    if (car.len === 3) html += '<div class="box"></div><div class="ribs"></div>';
-    html += "</div>";
-    html += '<i class="tire t1"></i><i class="tire t2"></i>';
-    return html;
+    return carSvg(car);
   }
 
   function buildCars() {
@@ -852,6 +963,12 @@ const DATA = /*__PUZZLES__*/;
     S.cars = S.level.vehicles.map(function (v) {
       return { id: v.id, row: v.row, col: v.col, len: v.len, dir: v.dir, color: v.color, node: null };
     });
+    const resume = options.fresh ? null : savedBoard(S.level);
+    if (resume) {
+      S.cars = resume.cars;
+      S.moves = resume.moves;
+      S.history = resume.history;
+    }
     closeSheet();
     buildCars();
     measure();
@@ -862,6 +979,16 @@ const DATA = /*__PUZZLES__*/;
     paintGate();
     if (options.scroll !== false) scrollChipIntoView();
     savePref("rh_last", String(S.level.id));
+    maybeShowTip();
+  }
+
+  function maybeShowTip() {
+    try {
+      if (sessionStorage.getItem("rh_tip") === "1") return;
+      if (S.index !== 0 || S.moves > 0 || S.stars[S.level.id]) return;
+      sessionStorage.setItem("rh_tip", "1");
+      setTimeout(function () { toast("차를 끌어서 밀어 보세요"); }, 900);
+    } catch (e) { /* private mode is fine */ }
   }
 
   function paintLevelLine() {
@@ -1045,6 +1172,7 @@ const DATA = /*__PUZZLES__*/;
     }
     paintCar(car);
     paintGate();
+    saveBoard();
     sfx("slide");
     if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
     if (car.id === HERO && heroAtGate()) celebrate();
@@ -1066,12 +1194,14 @@ const DATA = /*__PUZZLES__*/;
     clearHint();
     paintHud();
     paintGate();
+    saveBoard();
     sfx("undo");
   }
 
   function resetBoard() {
     sfx("tap");
-    setLevel(S.index, { scroll: false });
+    savePref("rh_state_" + S.level.id, "");
+    setLevel(S.index, { scroll: false, fresh: true });
   }
 
   /* ---------------- hint ---------------- */
@@ -1143,6 +1273,7 @@ const DATA = /*__PUZZLES__*/;
     duckBgm();
     if (navigator.vibrate) { try { navigator.vibrate([12, 40, 18]); } catch (e) {} }
     const stars = recordWin();
+    savePref("rh_state_" + S.level.id, "");
     paintStrip();
     paintHud();
     savePref("rh_last", String(S.level.id));
@@ -1220,7 +1351,11 @@ const DATA = /*__PUZZLES__*/;
     sfx("tap");
   });
   el.btnNext.addEventListener("click", nextLevel);
-  el.btnAgain.addEventListener("click", function () { closeSheet(); setLevel(S.index); });
+  el.btnAgain.addEventListener("click", function () {
+    closeSheet();
+    savePref("rh_state_" + S.level.id, "");
+    setLevel(S.index, { fresh: true });
+  });
   el.sheet.addEventListener("click", function (e) { if (e.target === el.sheet) { closeSheet(); setLevel(S.index); } });
   document.addEventListener("keydown", function (e) {
     if (e.key === "z" || e.key === "Z") undo();
