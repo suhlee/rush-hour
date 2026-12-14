@@ -1,9 +1,9 @@
 """The shipped page stays in sync with the data and the rules of a mini-app.
 
 A mini-app runs cut off from the network, cannot show alert/confirm/prompt, and
-must carry everything it needs. These checks fail the build if the page drifts
-from `data/puzzles.json`, starts reaching outside, or loses the pieces that make
-it work on an iPhone screen.
+must carry everything it needs — three.js included, since the board is a WebGL
+scene. These checks fail the build if the page drifts from `data/puzzles.json`,
+starts reaching outside, or loses the pieces that make it work on a phone.
 """
 
 from __future__ import annotations
@@ -23,6 +23,16 @@ import build  # noqa: E402
 PAGE = (ROOT / "index.html").read_text(encoding="utf-8")
 DATA = json.loads((ROOT / "data" / "puzzles.json").read_text(encoding="utf-8"))
 
+# The vendored 3D library is someone else's file inside our page: it names
+# features (fetch, AudioContext) that our own code must not use, so the checks
+# below look at the page with that block taken out.
+VENDOR_OPEN = "/* three.js r149"
+_vendor_start = PAGE.index(VENDOR_OPEN)
+_vendor_body = PAGE.index("/**", _vendor_start)
+_vendor_end = PAGE.index("</script>", _vendor_start)
+VENDOR = PAGE[_vendor_body:_vendor_end]
+APP = PAGE[:_vendor_start] + PAGE[_vendor_end:]
+
 
 class BuildTests(unittest.TestCase):
     def test_page_is_up_to_date(self):
@@ -39,18 +49,24 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(inlined["levels"], DATA["levels"])
         self.assertEqual(inlined["exitRow"], DATA["exitRow"])
 
+    def test_three_is_inlined_not_imported(self):
+        self.assertIn("Copyright 2010-2023 Three.js Authors", VENDOR)
+        self.assertIn("THREE.WebGLRenderer", APP)
+        self.assertGreater(len(VENDOR), 400_000, "the 3D library should be the real thing")
+        self.assertNotIn("import ", APP[:4000], "no module imports: everything travels in the page")
+
 
 class MiniAppRuleTests(unittest.TestCase):
     def test_no_external_requests(self):
         urls = re.findall(r'(?:src|href)\s*=\s*"([^"]+)"', PAGE)
         remote = [u for u in urls if u.startswith(("http:", "https:", "//"))]
         self.assertEqual(remote, [], "a mini-app must not load anything from the network")
-        self.assertNotIn("fetch(", PAGE)
-        self.assertNotIn("@import", PAGE)
+        self.assertNotIn("fetch(", APP, "the page itself must not reach the network")
+        self.assertNotIn("@import", APP)
 
     def test_no_blocking_dialogs(self):
         for call in ("alert(", "confirm(", "prompt("):
-            self.assertNotIn(call, PAGE, f"{call} shows nothing in a mini-app")
+            self.assertNotIn(call, APP, f"{call} shows nothing in a mini-app")
 
     def test_phone_first_but_wide_aware(self):
         self.assertIn("data-wide", PAGE.split(">")[0] + PAGE[:200])
@@ -69,7 +85,29 @@ class MiniAppRuleTests(unittest.TestCase):
         self.assertIn('"sounds/" + name + ".mp3"', PAGE)
         self.assertIn('"horn"', PAGE, "the 빵빵 horn has to be loaded with the rest")
         self.assertIn("player.loop = true", PAGE)
-        self.assertNotIn("AudioContext", PAGE, "the iPhone screen has no AudioContext; files play")
+        self.assertNotIn("AudioContext", APP, "the iPhone screen has no AudioContext; files play")
+
+    def test_the_board_is_a_webgl_scene(self):
+        for mark in ("new THREE.WebGLRenderer", "PerspectiveCamera", "shadowMap.enabled",
+                     "Raycaster", "PMREMGenerator", "ACESFilmicToneMapping"):
+            self.assertIn(mark, APP, f"the 3D board needs {mark}")
+        self.assertIn("preserveDrawingBuffer", APP, "the picture must be readable for checks")
+        self.assertIn('id="glfail"', PAGE, "a phone without WebGL gets a message, not a blank board")
+
+    def test_three_board_styles_exist_and_are_switchable(self):
+        for key in ('"plastic"', '"wood"', '"city"'):
+            self.assertIn(key, APP, f"missing the {key} board style")
+        for ko in ("사출 플라스틱", "원목", "토이 시티"):
+            self.assertIn(ko, PAGE, f"the style picker should name {ko}")
+        self.assertIn('data-style="plastic"', PAGE)
+        self.assertIn('data-style="wood"', PAGE)
+        self.assertIn('data-style="city"', PAGE)
+        self.assertIn('localStorage.getItem("rh_theme")', APP, "the chosen style has to survive a reload")
+        self.assertIn('savePref("rh_theme"', APP)
+
+    def test_a_tilt_is_possible_but_limited(self):
+        self.assertIn("S.tilt", APP)
+        self.assertIn("view.home.az - 0.34", APP, "the camera may only lean, never spin")
 
     def test_there_is_a_level_for_the_kid_and_for_the_parent(self):
         pars = [lv["par"] for lv in DATA["levels"]]
@@ -88,6 +126,11 @@ class AssetTests(unittest.TestCase):
         size = (ROOT / "sounds" / "bgm.mp3").stat().st_size
         self.assertGreater(size, 80_000, "the loop should be more than a blip")
         self.assertLess(size, 600_000, "keep the mini-app light")
+
+    def test_vendored_three_is_the_one_that_ships(self):
+        vendor = (ROOT / "src" / "vendor" / "three.min.js").read_text(encoding="utf-8")
+        self.assertEqual(vendor.strip(), VENDOR.strip())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -132,8 +132,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 .stage{flex:1; display:flex; align-items:center; justify-content:center; min-height:0;}
 .boardcol{position:relative; width:min(100%, calc(100dvh - 300px), 470px); display:flex; flex-direction:column; gap:7px;}
 .boardcol::before{content:""; position:absolute; left:-10%; right:-10%; top:2%; bottom:-6%; z-index:-1; pointer-events:none;
-  background:radial-gradient(58% 52% at 50% 52%, rgba(255,176,55,.26), transparent 74%); filter:blur(16px);}
-@media (prefers-color-scheme: light){ .boardcol::before{background:radial-gradient(60% 55% at 50% 55%, rgba(255,180,60,.22), transparent 72%);} }
+  background:radial-gradient(58% 52% at 50% 52%, var(--glow-soft), transparent 74%); filter:blur(16px);}
 .boardwrap{width:100%;}
 .progress{display:flex; flex-direction:column-reverse; gap:5px; padding:2px 3px 0;}
 .progress .bar{height:5px; border-radius:99px; background:var(--faint); overflow:hidden;}
@@ -141,187 +140,100 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   background:linear-gradient(90deg,#ffd85c,#ffb02e); transition:width .4s cubic-bezier(.2,.9,.3,1);}
 .progress .pinfo{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); letter-spacing:.2px;}
 .progress .pinfo b{color:var(--ink); font-weight:700;}
+/* ---------- the stage: a WebGL canvas holding the 3D tray ---------- */
 .board{
-  display:grid; grid-template-columns:minmax(0,1fr) 40px; padding:13px 11px 15px 13px; border-radius:var(--r-lg);
-  background:linear-gradient(198deg, var(--tray-hi) 0%, var(--tray) 32%, var(--tray-lo) 100%);
-  box-shadow:
-    inset 0 2px 0 var(--tray-rim),
-    inset 0 -5px 7px var(--tray-shade),
-    inset 2px 0 1px rgba(255,255,255,.16),
-    inset -3px 0 5px rgba(0,0,0,.34),
-    0 5px 0 var(--tray-lo),
-    0 9px 0 rgba(0,0,0,.24),
-    0 22px 34px rgba(0,0,0,.48);
-  position:relative; isolation:isolate;
+  position:relative; width:100%; aspect-ratio:1 / 1.035; border-radius:var(--r-lg);
+  isolation:isolate; overflow:hidden; touch-action:none; cursor:grab;
+  background:var(--stage-bg);
+  box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.07);
 }
-/* the raised lip of the tray, with the screw bumps molded into its corners */
-.board::before{
-  content:""; position:absolute; inset:5px; border-radius:calc(var(--r-lg) - 5px); pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 0 0 1px rgba(0,0,0,.24);
-  background-image:
-    radial-gradient(circle at 8px 8px, rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
-    radial-gradient(circle at calc(100% - 8px) 8px, rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
-    radial-gradient(circle at 8px calc(100% - 8px), rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
-    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px);
-  background-repeat:no-repeat;
+.board.dragging{cursor:grabbing;}
+.board canvas{display:block; width:100%; height:100%; outline:none; -webkit-user-select:none; user-select:none;}
+.glfail{
+  position:absolute; inset:0; display:none; place-items:center; text-align:center;
+  padding:26px; font-size:13px; line-height:1.5; color:var(--muted); background:rgba(6,10,18,.86);
 }
-.lot{
-  position:relative; aspect-ratio:1/1; border-radius:9px; overflow:hidden; isolation:isolate;
-  background:
-    radial-gradient(80% 60% at 16% 3%, rgba(255,255,255,.09), transparent 70%),
-    radial-gradient(70% 58% at 94% 100%, rgba(0,0,0,.32), transparent 72%),
-    linear-gradient(180deg, var(--well), var(--well-lo));
-  box-shadow:
-    inset 0 11px 16px rgba(0,0,0,.55),
-    inset 0 -7px 12px rgba(0,0,0,.32),
-    inset 7px 0 12px rgba(0,0,0,.34),
-    inset -7px 0 12px rgba(0,0,0,.26),
-    inset 0 0 0 1.5px rgba(0,0,0,.45),
-    0 2px 0 rgba(255,255,255,.15),
-    0 -2px 0 rgba(0,0,0,.45);
-  touch-action:none;
-  --cell:0px;
-}
-.lot::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:9;
-  box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.40), inset 0 0 0 2.5px rgba(255,255,255,.06);}
-@media (prefers-color-scheme: light){
-  .lot{background:radial-gradient(80% 60% at 18% 2%, rgba(255,255,255,.30), transparent 70%),
-       radial-gradient(70% 58% at 94% 100%, rgba(60,80,110,.25), transparent 72%),
-       linear-gradient(180deg, var(--well), var(--well-lo));
-       box-shadow:inset 0 8px 14px rgba(40,58,88,.42), inset 0 -5px 9px rgba(40,58,88,.22),
-                  inset 5px 0 10px rgba(40,58,88,.26), inset -5px 0 10px rgba(40,58,88,.18),
-                  inset 0 0 0 1.5px rgba(40,58,88,.30), 0 2px 0 rgba(255,255,255,.8);}
+.glfail.show{display:grid;}
+.glfail b{display:block; margin-bottom:6px; color:var(--ink); font-size:15px;}
+
+/* confetti + escape sparks ride on top of the canvas */
+.confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:45;}
+.confetti i{position:absolute; top:44%; left:96%; width:7px; height:11px; border-radius:2px;
+  animation:burst .95s cubic-bezier(.2,.6,.4,1) forwards;}
+@keyframes burst{
+  0%{transform:translate(0,0) rotate(0); opacity:1;}
+  100%{transform:translate(var(--bx,-60px), var(--by,-140px)) rotate(var(--rot,320deg)); opacity:0;}
 }
 
-/* ---------- the pockets molded into the tray floor ---------- */
-.pockets{position:absolute; inset:0; pointer-events:none;}
-.pockets i{position:absolute; left:calc(var(--c) * 100% / 6); top:calc(var(--r) * 100% / 6);
-  width:calc(100% / 6); height:calc(100% / 6);}
-.pockets i::before{content:""; position:absolute; inset:2.2px; border-radius:4.5px;
-  background:linear-gradient(158deg, var(--pocket-hi) 0%, var(--pocket) 46%, var(--pocket-lo) 100%);
-  box-shadow:
-    inset 0 2.5px 3.5px var(--pocket-shade),
-    inset 0 -1px 1px var(--pocket-rim),
-    0 1px 0 var(--pocket-rim);}
-.pockets i.ex::before{background:linear-gradient(158deg, rgba(255,214,110,.16), rgba(255,190,60,.05) 50%, rgba(0,0,0,.10));
-  box-shadow:inset 0 2.5px 3.5px var(--pocket-shade), inset 0 -1px 1px rgba(255,224,150,.22), 0 1px 0 rgba(255,224,150,.16);}
-/* the exit lane, painted on row 3 */
-.exitword{position:absolute; right:8px; top:50%; transform:translateY(-50%);
-  font-family:var(--font-display); font-size:11px; letter-spacing:3px; color:rgba(255,207,58,.75); opacity:.9;}
-.exitlane{position:absolute; left:0; right:0; top:calc(100%/6*2); height:calc(100%/6); pointer-events:none;
-  background:linear-gradient(90deg, rgba(255,207,58,0) 0%, rgba(255,207,58,.04) 55%, rgba(255,207,58,.13) 100%);
+/* The canvas is transparent, so the stage colour behind the tray is CSS:
+ * one small set of variables per board style, swapped the moment the style
+ * changes.  The same variables tint the glow under the tray. */
+[data-theme="plastic"]{
+  --stage-bg:radial-gradient(125% 95% at 50% -8%, #2b3a55 0%, #121b2b 54%, #05080e 100%);
+  --glow-soft:rgba(255,176,55,.22);
 }
-.exitlane::before{content:""; position:absolute; inset:0;
-  background-image:repeating-linear-gradient(115deg, rgba(255,207,58,.30) 0 9px, rgba(255,207,58,0) 9px 26px);
-  -webkit-mask-image:linear-gradient(90deg, transparent 40%, #000 100%);
-          mask-image:linear-gradient(90deg, transparent 40%, #000 100%);
-  opacity:.55;
+[data-theme="wood"]{
+  --stage-bg:radial-gradient(125% 95% at 50% -8%, #4c3120 0%, #251509 56%, #0a0603 100%);
+  --glow-soft:rgba(255,183,92,.24);
 }
-.exitlane::after{content:""; position:absolute; left:0; right:0; bottom:1px; height:2px;
-  background:linear-gradient(90deg, transparent, rgba(255,207,58,.55));
+[data-theme="city"]{
+  --stage-bg:radial-gradient(125% 95% at 50% -8%, #d4edf9 0%, #a3d2e8 48%, #79b3cd 100%);
+  --glow-soft:rgba(255,255,255,.34);
 }
 
-.cars{position:absolute; inset:0;}
-
-
-/* ---------- a car: an extruded toy body drawn as inline SVG ---------- */
-.car{
-  position:absolute; left:0; top:0; z-index:2;
-  transform:translate3d(calc(var(--c) * var(--cell) + var(--dx,0px)), calc(var(--r) * var(--cell) + var(--dy,0px)), 0);
-  transition:transform .19s cubic-bezier(.22,.9,.3,1.06), opacity .3s;
-  will-change:transform; touch-action:none; cursor:grab;
+/* ---------- settings: the board style switch ---------- */
+.gear{
+  width:36px; height:36px; flex:none; border-radius:12px; display:grid; place-items:center;
+  background:var(--card); box-shadow:inset 0 0 0 1px var(--edge); color:var(--ink);
+  transition:transform .12s, background .18s;
 }
-.car[data-dir="H"]{width:calc(var(--n) * var(--cell)); height:var(--cell);}
-.car[data-dir="V"]{width:var(--cell); height:calc(var(--n) * var(--cell));}
-.car.dragging{z-index:40; cursor:grabbing;}
-.car.escaping{transition:transform .78s cubic-bezier(.35,.05,.8,.3), opacity .38s ease-in .42s; z-index:50;}
+.gear:active{transform:scale(.93);}
+.gear svg{width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
 
-/* Each piece is drawn in its own frame, already turned for the board: the
- * artwork box only swaps its long side for a vertical car.  Nothing is rotated
- * here, so the moulded wall and the light stay where the board puts them. */
-.art{position:absolute; left:50%; top:50%;
-  width:calc(var(--n) * var(--cell) * .96); height:calc(var(--cell) * .96);
-  transform:translate(-50%,-50%);}
-.car[data-dir="V"] .art{width:calc(var(--cell) * .96); height:calc(var(--n) * var(--cell) * .96);}
-.car svg{display:block; width:100%; height:100%; overflow:visible;}
-
-/* soft cast shadow on the tray floor, kept inside the piece's own cells */
-.drop{
-  position:absolute; left:3%; right:2%; top:11%; bottom:2%; border-radius:50%;
-  background:radial-gradient(closest-side, rgba(0,0,0,.52), rgba(0,0,0,.24) 56%, transparent 80%);
-  transform:translate(1.5px,2.5px);
-  transition:transform .18s ease, opacity .18s ease;
+.card.settings{text-align:left; max-width:440px; padding:18px 16px 15px;}
+.card.settings h2{font-size:21px; margin:0 0 3px;}
+.card.settings .sub{margin:0 0 13px; font-size:12px; line-height:1.45;}
+.styles{display:flex; flex-direction:column; gap:9px;}
+.style{
+  display:flex; align-items:center; gap:11px; width:100%; padding:8px 10px 8px 8px;
+  border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--edge);
+  text-align:left; transition:transform .12s, box-shadow .2s, background .2s;
 }
-.car.dragging .drop{transform:translate(6px,10px) scale(1.05);}
-.car[data-id="X"] .drop{background:radial-gradient(closest-side, rgba(120,8,0,.34), rgba(0,0,0,.18) 56%, transparent 78%);}
-
-.car.dragging .body{transform:translate(-1px,-1.5px);}
-.car .body{transition:transform .16s ease;}
-
-/* a car with nowhere to go: pressed against the wall, then it rocks back */
-.car.bump svg{animation:bump .34s cubic-bezier(.3,.7,.4,1);}
-@keyframes bump{
-  0%{transform:translate(0,0) rotate(0);}
-  18%{transform:translate(-2.2px,1px) rotate(-1.4deg);}
-  42%{transform:translate(2.4px,-1px) rotate(1.2deg);}
-  66%{transform:translate(-1.2px,.6px) rotate(-.6deg);}
-  100%{transform:translate(0,0) rotate(0);}
+.style:active{transform:scale(.985);}
+.style[aria-pressed="true"]{background:rgba(255,207,58,.12); box-shadow:inset 0 0 0 1.6px var(--accent), 0 6px 18px rgba(0,0,0,.28);}
+.style .thumb{
+  position:relative; flex:none; width:58px; height:44px; border-radius:11px; overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), 0 2px 7px rgba(0,0,0,.34);
 }
-
-/* hint: a pulsing gold halo, no movement */
-.car.hinted .art{animation:hintPulse 1.05s ease-in-out infinite;}
-@keyframes hintPulse{
-  0%,100%{filter:drop-shadow(0 0 2px rgba(255,207,58,.9)) drop-shadow(0 0 8px rgba(255,207,58,.5));}
-  50%{filter:drop-shadow(0 0 4px rgba(255,216,92,1)) drop-shadow(0 0 16px rgba(255,207,58,.9));}
-}
-.hintbadge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:8;
-  font-family:var(--font-display); font-size:19px; color:#2a1c00; width:26px; height:26px; border-radius:50%;
-  display:grid; place-items:center; background:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.45);
-  animation:badgeIn .25s ease-out both;}
-@keyframes badgeIn{from{transform:translate(-50%,-50%) scale(.4); opacity:0;} to{transform:translate(-50%,-50%) scale(1); opacity:1;}}
-
-/* ---------- the exit notch, molded through the tray wall ---------- */
-.rail{position:relative; display:grid; grid-template-rows:repeat(6,1fr);
-  border-radius:0 12px 12px 0; padding-left:3px;
-  background:linear-gradient(90deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,.10) 34%, rgba(255,255,255,.10) 100%);
-  box-shadow:inset 2px 0 0 rgba(255,255,255,.10), inset -2px 0 0 rgba(0,0,0,.25);}
-.gate{grid-row:3; position:relative; display:flex; align-items:center; justify-content:center; overflow:visible;
-  margin:1px 0; border-radius:2px 8px 8px 2px;
-  background:linear-gradient(180deg, #2a1e08 0%, #0d0903 46%, #1b1307 100%);
-  box-shadow:
-    inset 0 8px 11px rgba(0,0,0,.85),
-    inset 0 -3px 0 rgba(255,255,255,.18),
-    inset -2px 0 4px rgba(255,214,110,.40),
-    0 0 0 1.5px rgba(0,0,0,.5),
-    0 0 18px rgba(255,180,50,.28);
-}
-.gate::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px;
-  background:linear-gradient(90deg, rgba(0,0,0,.85), transparent); pointer-events:none;}
-.gate::after{content:""; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(120% 70% at 100% 50%, rgba(255,214,110,.40), transparent 70%);}
-.barrier{position:absolute; left:2px; right:2px; top:50%; height:7px; margin-top:-3.5px; border-radius:3.5px;
-  background:repeating-linear-gradient(45deg,#ffd24a 0 5px,#231a06 5px 10px);
-  box-shadow:0 2px 3px rgba(0,0,0,.6), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1.5px 0 rgba(0,0,0,.5);
-  transform-origin:100% 50%; transform:rotate(0deg);
-  transition:transform .5s cubic-bezier(.2,1.25,.4,1);}
-.gate.lit .barrier{transform:rotate(-80deg);}
-.gate svg{width:22px; height:22px;}
-.gate .chevs{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  font-family:var(--font-display); font-size:17px; letter-spacing:-2px; color:#ffd25a; opacity:.9;
-  text-shadow:0 1px 2px rgba(0,0,0,.8);}
-.gate.lit{box-shadow:inset 0 6px 12px rgba(0,0,0,.6), inset 0 -2px 0 rgba(255,255,255,.25),
-    0 0 0 1.5px rgba(0,0,0,.5), 0 0 26px rgba(255,207,58,.6); animation:gatePulse 1.7s ease-in-out infinite;}
-@keyframes gatePulse{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.35);}}
-
-@media (prefers-color-scheme: light){
-  .rail{background:linear-gradient(90deg, rgba(45,60,85,.28) 0%, rgba(45,60,85,.10) 34%, rgba(255,255,255,.55) 100%);}
-  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.08) 50%, rgba(255,196,40,.26) 100%);}
-  .exitword{color:rgba(122,74,0,.9);}
-  .gate{background:linear-gradient(180deg, rgba(90,60,0,.55), rgba(40,26,0,.75) 48%, rgba(70,48,0,.6));
-    box-shadow:inset 0 7px 10px rgba(0,0,0,.7), inset 0 -3px 0 rgba(255,255,255,.4),
-      inset -2px 0 4px rgba(160,110,0,.45), 0 0 0 1.5px rgba(60,45,0,.45);}
-  .gate .chevs{color:#ffe066; text-shadow:0 1px 2px rgba(0,0,0,.6);}
-}
+.style .thumb i{position:absolute; z-index:1; border-radius:2.5px; box-shadow:0 1.5px 2px rgba(0,0,0,.4);}
+.style .thumb i:nth-child(1){left:8px; top:9px; width:23px; height:9px;}
+.style .thumb i:nth-child(2){left:34px; top:20px; width:16px; height:9px;}
+.style .thumb i:nth-child(3){left:11px; top:31px; width:26px; height:9px;}
+.style .thumb::after{z-index:0;}
+.thumb.t-plastic{background:linear-gradient(160deg,#f2f5f9 0%,#cdd4de 46%,#9aa6b6 100%);}
+.thumb.t-plastic i{background:linear-gradient(180deg,#ffd34d,#e2870a);}
+.thumb.t-plastic i:nth-child(2){background:linear-gradient(180deg,#7fd7ff,#1679c9);}
+.thumb.t-plastic i:nth-child(3){background:linear-gradient(180deg,#ff8a7d,#c41d0c);}
+.thumb.t-wood{background:linear-gradient(160deg,#b98a4e 0%,#e0bd85 52%,#a9762f 100%);}
+.thumb.t-wood::after{content:""; position:absolute; inset:0; opacity:.45;
+  background:repeating-linear-gradient(102deg, rgba(96,58,16,.34) 0 1px, transparent 1px 7px);}
+.thumb.t-wood i{background:linear-gradient(180deg,#f6e2a8,#c79a25);}
+.thumb.t-wood i:nth-child(2){background:linear-gradient(180deg,#6fd0c4,#1b6d78);}
+.thumb.t-wood i:nth-child(3){background:linear-gradient(180deg,#e0705c,#8d1a12);}
+.thumb.t-city{background:linear-gradient(160deg,#8fd08a 0%,#7d8894 44%,#5e6873 100%);}
+.thumb.t-city::after{content:""; position:absolute; inset:0; opacity:.8;
+  background:repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,.55) 9px 13px);}
+.thumb.t-city i{background:linear-gradient(180deg,#ff9ccb,#e0407f);}
+.thumb.t-city i:nth-child(2){background:linear-gradient(180deg,#8ce3ef,#1fa6c4);}
+.thumb.t-city i:nth-child(3){background:linear-gradient(180deg,#ffb457,#e94d2b);}
+.style .txt{min-width:0; flex:1;}
+.style .txt b{display:block; font-size:14px; font-weight:700; letter-spacing:.2px;}
+.style .txt span{display:block; font-size:11px; color:var(--muted); margin-top:1px;}
+.style .tick{width:20px; height:20px; flex:none; border-radius:50%; display:grid; place-items:center;
+  background:var(--faint); color:transparent; font-size:12px; font-weight:800;}
+.style[aria-pressed="true"] .tick{background:var(--accent); color:var(--accent-ink);}
+.settings .note{margin:12px 2px 0; font-size:11px; line-height:1.5; color:var(--muted);}
+.settings .close{width:100%; margin-top:12px; padding:11px 0; font-size:13.5px;}
 
 /* ---------- controls ---------- */
 .pad{display:flex; gap:8px;}
@@ -409,6 +321,9 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
     <div class="score">
       <div class="moves"><b id="hud-moves">0</b><span>/ <i id="hud-par">0</i>수</span></div>
       <div class="stars" id="hud-stars" aria-label="별점"></div>
+      <button class="gear" id="btn-settings" type="button" aria-label="보드 스타일 설정">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v2.2M12 19.2v2.2M4.35 7.3l1.9 1.1M17.75 15.6l1.9 1.1M4.35 16.7l1.9-1.1M17.75 8.4l1.9-1.1"/></svg>
+      </button>
     </div>
   </header>
 
@@ -428,16 +343,9 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
         <div class="pinfo"><span id="p-stars">별 0 / 108</span><span id="p-done">0 / 36 레벨</span></div>
       </div>
       <div class="boardwrap">
-      <div class="board" id="board">
-        <div class="lot" id="lot">
-          <div class="pockets" id="pockets" aria-hidden="true"></div>
-          <div class="exitlane"><span class="exitword">출구</span></div>
-          <div class="cars" id="cars"></div>
+        <div class="board" id="board" role="application" aria-label="러시아워 3D 보드">
+          <div class="glfail" id="glfail" aria-live="polite"><div><b>3D를 열 수 없어요</b><span>이 기기에서는 WebGL을 쓸 수 없어요.</span></div></div>
         </div>
-        <div class="rail">
-          <div class="gate" id="gate" aria-hidden="true"><span class="chevs">›››</span><i class="barrier"></i></div>
-        </div>
-      </div>
       </div>
     </div>
   </main>
@@ -480,6 +388,37 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   </div>
 </div>
 
+<div class="sheet" id="style-sheet" aria-hidden="true">
+  <div class="card settings" role="dialog" aria-modal="true" aria-labelledby="style-title">
+    <h2 id="style-title">보드 스타일</h2>
+    <p class="sub">고르는 즉시 지금 보드가 바뀌어요. 레벨·이동 수·기록은 그대로 남습니다.</p>
+    <div class="styles" id="styles">
+      <button class="style" type="button" data-style="plastic" aria-pressed="true">
+        <span class="thumb t-plastic" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="txt"><b>🅰️ 사출 플라스틱</b><span>회색 ABS 트레이 · 광택 플라스틱 미니어처</span></span>
+        <span class="tick" aria-hidden="true">✓</span>
+      </button>
+      <button class="style" type="button" data-style="wood" aria-pressed="false">
+        <span class="thumb t-wood" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="txt"><b>🅱️ 원목 &amp; 에나멜</b><span>호두나무 트레이 · 메탈릭 에나멜 클래식카</span></span>
+        <span class="tick" aria-hidden="true">✓</span>
+      </button>
+      <button class="style" type="button" data-style="city" aria-pressed="false">
+        <span class="thumb t-city" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="txt"><b>🅾️ 토이 시티</b><span>초록 연석 · 파스텔 블록 장난감 차</span></span>
+        <span class="tick" aria-hidden="true">✓</span>
+      </button>
+    </div>
+    <p class="note">보드 여백을 살짝 끌면 보는 각도가 조금 기울어져요. 여백을 톡 누르면 처음 각도로 돌아갑니다.</p>
+    <button class="btn close" id="btn-style-close" type="button"><span>닫기</span></button>
+  </div>
+</div>
+
+<script>
+/* three.js r149 (MIT, https://threejs.org) — inlined by build.py from
+ * src/vendor/three.min.js so the 3D board never needs the network. */
+/*__THREE__*/
+</script>
 <script>
 /* The level ladder, inlined by build.py from data/puzzles.json. */
 const DATA = /*__PUZZLES__*/;
@@ -512,10 +451,11 @@ const DATA = /*__PUZZLES__*/;
   const el = {
     tiers: document.getElementById("tiers"),
     strip: document.getElementById("strip"),
-    lot: document.getElementById("lot"),
-    pockets: document.getElementById("pockets"),
-    cars: document.getElementById("cars"),
-    gate: document.getElementById("gate"),
+    board: document.getElementById("board"),
+    styleSheet: document.getElementById("style-sheet"),
+    styles: document.getElementById("styles"),
+    btnSettings: document.getElementById("btn-settings"),
+    btnStyleClose: document.getElementById("btn-style-close"),
     hudMoves: document.getElementById("hud-moves"),
     hudPar: document.getElementById("hud-par"),
     hudStars: document.getElementById("hud-stars"),
@@ -550,6 +490,8 @@ const DATA = /*__PUZZLES__*/;
     bgm: true,
     won: false,
     drag: null,
+    tilt: null,
+    theme: "plastic",
     hintTimer: 0,
     hinted: null,
     busy: false,
@@ -569,6 +511,8 @@ const DATA = /*__PUZZLES__*/;
     try {
       if (localStorage.getItem("rh_sound") === "0") S.sound = false;
       if (localStorage.getItem("rh_bgm") === "0") S.bgm = false;
+      const style = localStorage.getItem("rh_theme");
+      if (style && THEMES[style]) S.theme = style;
       const last = parseInt(localStorage.getItem("rh_last"), 10);
       const i = DATA.levels.findIndex(function (lv) { return lv.id === last; });
       if (i >= 0) S.index = i;
@@ -841,283 +785,1102 @@ const DATA = /*__PUZZLES__*/;
     return first;
   }
 
-  /* ---------------- rendering ---------------- */
-  /* ---------------- rendering ---------------- */
-  /* Toy-plastic palette: [shine, face, side, depth].  The face is the colour
-   * of the moulded top, shine is where the light catches it, side is the wall
-   * of the extrusion and depth the darkest lip underneath. */
-  const CAR_COLORS = {
-    red: ["#ff9182", "#f42916", "#b31404", "#6a0600"],
-    amber: ["#ffe489", "#ffbe10", "#cf8700", "#794c00"],
-    sky: ["#93ddff", "#1ea2f2", "#0c6cb8", "#043c6b"],
-    mint: ["#9cf6cf", "#1fc98c", "#0a875c", "#02503a"],
-    violet: ["#ccb2ff", "#8a4aff", "#5124b6", "#280f66"],
-    orange: ["#ffc27c", "#ff781c", "#c74900", "#6b2300"],
-    lime: ["#dcf87e", "#a8d017", "#6e8c03", "#3c4e00"],
-    pink: ["#ffb1cc", "#ff4c91", "#bd1750", "#650828"],
-    teal: ["#a4f3f5", "#12c0c9", "#047d86", "#024347"],
-    indigo: ["#abb5ff", "#4a5af5", "#2431a6", "#11185c"],
-    olive: ["#e5d88e", "#ae9833", "#776512", "#3e3408"],
-    plum: ["#f1aff3", "#c143c8", "#7b1884", "#3e0943"],
-    slate: ["#d6dfeb", "#8897ae", "#4f5c72", "#262e3b"]
-  };
-
-  /* A rounded box with its own radius in each corner. */
-  function rrBox(x, y, w, h, rtl, rtr, rbr, rbl) {
-    return "M" + (x + rtl) + " " + y +
-      "H" + (x + w - rtr) + "A" + rtr + " " + rtr + " 0 0 1 " + (x + w) + " " + (y + rtr) +
-      "V" + (y + h - rbr) + "A" + rbr + " " + rbr + " 0 0 1 " + (x + w - rbr) + " " + (y + h) +
-      "H" + (x + rbl) + "A" + rbl + " " + rbl + " 0 0 1 " + x + " " + (y + h - rbl) +
-      "V" + (y + rtl) + "A" + rtl + " " + rtl + " 0 0 1 " + (x + rtl) + " " + y + "Z";
-  }
-
-  /* ---------------- the pieces ----------------
-   * One car or truck, moulded the way the physical game's pieces are: a slab
-   * of glossy ABS with rounded ends, a raised cabin step over the middle, and
-   * the side wall of the slab showing under its lower edge.
+  /* ======================================================================
+   *  The board is a real 3D scene, drawn with three.js.
    *
-   * A piece is laid out in its own frame — `along` 0..W with the nose at W,
-   * `across` 0..30 — and mapped into screen coordinates by P().  The map is a
-   * transpose, not a turn, so a vertical piece needs no rotation of its
-   * artwork: its footprint simply stands up, and its moulding, its thickness,
-   * its cast shadow and its sheen stay with the board's top-left light.  The
-   * old pieces rotated one horizontal drawing 90°, so a vertical car's skirt
-   * swung onto its side, its highlight bands ran across its width, and its
-   * thick edge fell off the bottom of the cell: that is what read as a car
-   * pulled down out of shape.
-   */
-  function carSvg(car) {
-    const col = CAR_COLORS[car.color] || CAR_COLORS.slate;
-    const c1 = col[0], c2 = col[1], c3 = col[2], c4 = col[3];
-    const truck = car.len === 3;
-    const V = car.dir === "V";
-    const W = car.len * 30;               // length of the piece, in units
-    const SX = V ? 30 : W;                // the drawing's own screen width
-    const SY = V ? W : 30;                // and height
-    const u = "k" + car.id;
-    const hero = car.id === HERO;
+   *  three is inlined into this page by build.py (src/vendor/three.min.js),
+   *  because a mini-app cannot reach a CDN.  Everything the player sees is
+   *  built here from geometry: a moulded tray with pockets, glossy toy cars
+   *  with glass, wheels and lamps, a lit floor that takes their shadows, and
+   *  an exit slot on the right of row 3.
+   *
+   *  Three board styles (settings → 보드 스타일) rebuild the tray, the pieces,
+   *  the floor and the light while the game keeps its level, moves and history.
+   * ====================================================================== */
 
-    /* the slab: apart from the nose and the tail, this is all the cell shows.
-     * It is kept inside its cells — the tip of the moulded wall included — so
-     * a piece sits in the pockets instead of hanging over the row below. */
-    const THICK = 3.0;                    // how far the wall stands below the slab
-    const A0 = 0.9, A1 = W - 0.9 - THICK;  // tail .. nose
-    const C0 = 1.8, C1 = 28.2;             // its two sides
-    const BL = A1 - A0;
-    const RIM = 1.4;                       // the moulded lip inside the slab's edge
+  const CAR_KEYS = ["red", "amber", "sky", "mint", "violet", "orange", "lime", "pink", "teal", "indigo", "olive", "plum", "slate"];
 
-    function f(n) { return (Math.round(n * 100) / 100).toString(); }
-    function P(a, c) { return V ? [c, a] : [a, c]; }
-
-    /* a rounded box in the piece's frame */
-    function box(a0, a1, c0, c1, r) {
-      const p = P(a0, c0), q = P(a1, c1);
-      const x = Math.min(p[0], q[0]), y = Math.min(p[1], q[1]);
-      return rrBox(x, y, Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1]), r, r, r, r);
-    }
-    function poly(list) {
-      return list.map(function (p, i) {
-        const q = P(p[0], p[1]);
-        return (i ? "L" : "M") + f(q[0]) + " " + f(q[1]);
-      }).join("") + "Z";
-    }
-    function line(p, q, color, op, width) {
-      const A = P(p[0], p[1]), B = P(q[0], q[1]);
-      return '<path d="M' + f(A[0]) + " " + f(A[1]) + "L" + f(B[0]) + " " + f(B[1]) +
-        '" stroke="' + color + '" stroke-opacity="' + op + '" stroke-width="' + width +
-        '" stroke-linecap="round" fill="none"/>';
-    }
-    function ell(a, c, ra, rc, fill, op) {
-      const p = P(a, c);
-      const rx = V ? rc : ra, ry = V ? ra : rc;
-      return '<ellipse cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" rx="' + f(rx) + '" ry="' + f(ry) +
-        '" fill="' + fill + '" opacity="' + op + '"/>';
-    }
-
-    /* the across axis carries the shading, the along axis only a soft sheen,
-     * so the light stays on the board's upper left whichever way a piece lies */
-    const ACROSS = V ? 'x1="' + C0 + '" y1="0" x2="' + C1 + '" y2="0"'
-                     : 'x1="0" y1="' + C0 + '" x2="0" y2="' + C1 + '"';
-    const ALONG = V ? 'x1="0" y1="' + A0 + '" x2="0" y2="' + A1 + '"'
-                    : 'x1="' + A0 + '" y1="0" x2="' + A1 + '" y2="0"';
-
-    const bodyPath = box(A0, A1, C0, C1, 5.4);
-    const topPath = box(A0 + RIM, A1 - RIM, C0 + RIM, C1 - RIM, 4.2);
-
-    /* wheels: matte plastic, tucked under the slab and standing a little proud
-     * of its sides the way the moulded pieces show them, one at each corner */
-    let wheels = "", arches = "";
-    (truck ? [A0 + 14.5, A1 - 10.5] : [A0 + 6.8, A1 - 7.8]).forEach(function (ax) {
-      [0.7, C1 - 2.8].forEach(function (wc) {
-        wheels +=
-          '<path d="' + box(ax - 3.1, ax + 3.1, wc, wc + 3.5, 1.75) + '" fill="#10141b" stroke="#05070a" stroke-width=".4"/>' +
-          '<path d="' + box(ax - 2.2, ax + 2.2, wc + 0.7, wc + 2.8, 1.1) + '" fill="#2e3641"/>';
-      });
-      arches += ell(ax, C0 + 0.5, 4.4, 2.0, "#000", ".22") +
-                ell(ax, C1 - 0.5, 4.4, 2.0, "#000", ".22");
-    });
-
-    /* a raised step: its wall on the shaded side, glass at both ends cut in
-     * behind a body-coloured pillar, and the moulded roof between them */
-    function step(a0, a1, c0, c1, r, glassDepth, rearDepth) {
-      const wall = box(a0, a1, c0, c1, r);
-      const roof = box(a0 + 0.7, a1 - 0.7, c0 + 0.7, c1 - 0.7, Math.max(1.6, r - 0.7));
-      const pil = 1.2;                                   // the pillar round the glass
-      const wa1 = a1 - 1.0, wa0 = wa1 - glassDepth;
-      const ra0 = a0 + 1.0, ra1 = Math.min(ra0 + rearDepth, wa0 - 3.6);
-      let out = "" +
-        '<path d="' + wall + '" transform="translate(1.0 1.9)" fill="#000" opacity=".24"/>' +
-        '<path d="' + wall + '" fill="url(#w' + u + ')"/>' +
-        '<path d="' + roof + '" fill="url(#r' + u + ')" stroke="rgba(0,0,0,.34)" stroke-width=".5"/>' +
-        /* windscreen: a trapezoid narrowing towards the nose, deepest at the
-           bottom of the glass where the roof shades it */
-        '<path d="' + poly([[wa0, c0 + pil], [wa1, c0 + pil + 2.0], [wa1, c1 - pil - 2.0], [wa0, c1 - pil]]) +
-          '" fill="url(#g' + u + ')"/>' +
-        line([wa0 + 0.6, c1 - pil - 0.9], [wa1 - 0.9, c0 + pil + 1.6], "#dcefff", .22, 0.9);
-      if (rearDepth > 0) {
-        out += '<path d="' + poly([[ra0, c0 + pil + 0.7], [ra1, c0 + pil + 1.3], [ra1, c1 - pil - 1.3], [ra0, c1 - pil - 0.7]]) +
-          '" fill="url(#g' + u + ')" opacity=".82"/>';
+  /* [board, car paint, glass, light] — one entry per style.  Colours are
+   * picked from the three concept boards: pale ABS + candy plastic,
+   * walnut + metallic enamel, green curb + pastel toy city. */
+  const THEMES = {
+    plastic: {
+      key: "plastic",
+      label: "사출 플라스틱",
+      badge: "🅰️",
+      blurb: "회색 ABS 트레이 · 광택 플라스틱 미니어처",
+      exposure: 0.78,
+      env: { sky: "#eef4ff", band: "#c9d6ea", ground: "#5b6678", light: "rgba(255,255,255,.95)" },
+      hemi: { sky: 0xe8f1ff, ground: 0x1b2434, power: 0.34 },
+      keyLight: { color: 0xffffff, power: 1.3, pos: [-4.4, 9.8, 6.4] },
+      fill: { color: 0x9fb9ff, power: 0.26, pos: [6.6, 4.4, -3.4] },
+      rim: { color: 0xffc480, power: 0.22, pos: [2.6, 3.2, -7.2] },
+      shadowOpacity: 0.3,
+      frame: { color: 0xcbd2dd, rough: 0.42, metal: 0.04, tex: "abs" },
+      surface: { color: 0xb9c3d0, rough: 0.48, metal: 0.02, tex: "abs" },
+      plate: { color: 0x7f8a99, rough: 0.62, metal: 0.05 },
+      edge: { color: 0xe6ebf2, rough: 0.28, metal: 0.06 },
+      exit: "slot",
+      glow: 0xffc247,
+      carFinish: "gloss",
+      glass: { color: 0x24405e, rough: 0.05, metal: 0.6 },
+      cars: {
+        red: 0xef2a17, amber: 0xffc21a, sky: 0x1fa6f2, mint: 0x1ecb8f, violet: 0x8a4aff,
+        orange: 0xff7a1c, lime: 0xa8d017, pink: 0xff4c91, teal: 0x12c0c9, indigo: 0x4a5af5,
+        olive: 0xb09a33, plum: 0xc143c8, slate: 0x8e9db4
       }
-      /* the roof between the two windows: a panel, a sheen on the lit edge and
-         a shade on the other */
-      out +=
-        '<path d="' + box(ra1 + 1.6, wa0 - 1.6, c0 + 2.6, c1 - 2.6, 2.2) + '" fill="#fff" opacity=".06"/>' +
-        line([ra1 + 0.9, c0 + 1.9], [wa0 - 0.9, c0 + 1.9], "#fff", .26, 1.0) +
-        line([ra1 + 0.9, c1 - 1.9], [wa0 - 0.9, c1 - 1.9], "#000", .16, 1.0);
-      return out;
-    }
-
-    /* the truck's cargo bed: a panel sunk into the slab's own top, with a rim
-     * that catches the light on its lower edge and ribs pressed into it */
-    function cargo(a0, a1, c0, c1) {
-      const pan = box(a0, a1, c0, c1, 2.2);
-      let out = '<path d="' + pan + '" fill="url(#f' + u + ')"/>' +
-        line([a0 + 1.2, c0 + 0.9], [a1 - 1.2, c0 + 0.9], "#000", ".20", 1.1) +
-        line([a0 + 1.2, c1 - 0.9], [a1 - 1.2, c1 - 0.9], "#fff", ".22", 1.1) +
-        '<path d="' + pan + '" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".5"/>';
-      for (let i = 1; i <= 3; i++) {
-        const a = a0 + 5 + i * (a1 - a0 - 10) / 4;
-        out += line([a, c0 + 1.6], [a, c1 - 1.6], "#000", ".10", 1.5) +
-               line([a + 1.4, c0 + 1.6], [a + 1.4, c1 - 1.6], "#fff", ".13", 1.2);
+    },
+    wood: {
+      key: "wood",
+      label: "원목 & 에나멜",
+      badge: "🅱️",
+      blurb: "호두나무 트레이 · 메탈릭 에나멜 클래식카",
+      exposure: 0.84,
+      env: { sky: "#ffe9c9", band: "#d8b184", ground: "#3a2313", light: "rgba(255,238,205,.9)" },
+      hemi: { sky: 0xffe6c2, ground: 0x2a190d, power: 0.28 },
+      keyLight: { color: 0xffe2b4, power: 1.5, pos: [-3.8, 9.2, 5.8] },
+      fill: { color: 0xffb877, power: 0.34, pos: [6.2, 3.6, -3.2] },
+      rim: { color: 0xffd9a0, power: 0.4, pos: [1.8, 2.8, -7.0] },
+      shadowOpacity: 0.38,
+      frame: { color: 0x6b4222, rough: 0.52, metal: 0.06, tex: "walnut" },
+      surface: { color: 0xdcb87f, rough: 0.5, metal: 0.02, tex: "maple" },
+      plate: { color: 0x5a3718, rough: 0.7, metal: 0.05 },
+      edge: { color: 0x8a5a30, rough: 0.42, metal: 0.08 },
+      exit: "brass",
+      glow: 0xffc46a,
+      carFinish: "enamel",
+      glass: { color: 0x2b3a48, rough: 0.08, metal: 0.62 },
+      cars: {
+        red: 0xb81f16, amber: 0xd6a428, sky: 0x2c7fa8, mint: 0x2f8f6a, violet: 0x6b3aa0,
+        orange: 0xc25a1c, lime: 0x7e8f2a, pink: 0xc2486f, teal: 0x1d7d84, indigo: 0x2b3a86,
+        olive: 0x8a7a34, plum: 0x6d2a6d, slate: 0x9aa0a8
       }
-      return out;
+    },
+    city: {
+      key: "city",
+      label: "토이 시티",
+      badge: "🅾️",
+      blurb: "초록 연석 · 파스텔 블록 장난감 차",
+      exposure: 0.85,
+      env: { sky: "#dff3ff", band: "#bfe6f7", ground: "#7fa66a", light: "rgba(255,255,255,.95)" },
+      hemi: { sky: 0xffffff, ground: 0x8fb87a, power: 0.45 },
+      keyLight: { color: 0xfff6e2, power: 1.15, pos: [-4.0, 10.4, 6.0] },
+      fill: { color: 0xcfe9ff, power: 0.4, pos: [6.4, 4.6, -3.0] },
+      rim: { color: 0xffffff, power: 0.3, pos: [2.2, 3.0, -7.2] },
+      shadowOpacity: 0.34,
+      frame: { color: 0x63b95c, rough: 0.45, metal: 0.02, tex: null },
+      surface: { color: 0x747d88, rough: 0.78, metal: 0.02, tex: "asphalt" },
+      plate: { color: 0x8b929b, rough: 0.8 },
+      edge: { color: 0x84d072, rough: 0.4 },
+      exit: "arrow",
+      glow: 0xffffff,
+      carFinish: "toy",
+      glass: { color: 0x3a5468, rough: 0.1, metal: 0.45 },
+      cars: {
+        red: 0xf0392f, amber: 0xffcc2f, sky: 0x46c8f0, mint: 0x6fdc9e, violet: 0xb479f0,
+        orange: 0xff9a3c, lime: 0xb6e23c, pink: 0xff8ec4, teal: 0x3fd6cf, indigo: 0x6f7bf0,
+        olive: 0xc8c35a, plum: 0xd77ad8, slate: 0xb9c4d1
+      }
     }
+  };
+  const THEME_ORDER = ["plastic", "wood", "city"];
 
-    let cabin = "", cabClip = "";
-    if (truck) {
-      const cabA1 = A1 - 2.4;
-      const cabA0 = cabA1 - Math.min(BL * 0.29, 27);
-      cabin = step(cabA0, cabA1, C0 + 2.3, C1 - 2.3, 4.6, (cabA1 - cabA0) * 0.42, 0);
-      cabin += cargo(A0 + RIM + 0.5, cabA0 - 1.0, C0 + RIM + 0.7, C1 - RIM - 0.7);
-    } else {
-      const cabA1 = A1 - BL * 0.20;
-      const cabA0 = cabA1 - BL * 0.52;
-      cabin = step(cabA0, cabA1, C0 + 3.4, C1 - 3.4, 4.6, (cabA1 - cabA0) * 0.32, (cabA1 - cabA0) * 0.20);
-    }
+  const D = {                       // the 3D world
+    renderer: null, scene: null, camera: null, world: null, carLayer: null,
+    pickables: [], geo: new Map(), mats: [], textures: [],
+    raf: 0, until: 0, ready: false, env: null, gate: null, glow: null,
+    hint: null, lights: null, shadowCatcher: null, failed: false
+  };
+  const view = { az: 0.30, el: 0.94, azT: 0.30, elT: 0.94, home: { az: 0.30, el: 0.94 } };
+  const TARGET = { x: 3.15, y: 0.05, z: 3.0 };
 
-    /* lamps: a headlight and a tail light at each corner of nose and tail */
-    const lamps =
-      (hero ? ell(A1 - 7.0, 15, 6.0, 13.0, "#ffe08a", ".15") : "") +
-      '<path d="' + box(A1 - RIM - 5.4, A1 - RIM - 1.8, C0 + RIM + 2.2, C0 + RIM + 6.8, 1.5) + '" fill="url(#l' + u + ')"/>' +
-      '<path d="' + box(A1 - RIM - 5.4, A1 - RIM - 1.8, C1 - RIM - 6.8, C1 - RIM - 2.2, 1.5) + '" fill="url(#l' + u + ')"/>' +
-      '<path d="' + box(A0 + RIM + 1.5, A0 + RIM + 3.7, C0 + RIM + 2.4, C0 + RIM + 6.2, 1.2) + '" fill="#ff4736" opacity=".90"/>' +
-      '<path d="' + box(A0 + RIM + 1.5, A0 + RIM + 3.7, C1 - RIM - 6.2, C1 - RIM - 2.4, 1.2) + '" fill="#ff4736" opacity=".90"/>';
+  const nowMs = function () { return performance.now(); };
+  const clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  const easeOut = function (k) { return 1 - Math.pow(1 - k, 3); };
 
-    return '' +
-      '<svg viewBox="0 0 ' + SX + " " + SY + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<defs>' +
-          '<linearGradient id="t' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".30" stop-color="' + c2 + '"/>' +
-            '<stop offset="1" stop-color="' + c3 + '"/></linearGradient>' +
-          '<linearGradient id="s' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="' + c2 + '"/><stop offset=".45" stop-color="' + c3 + '"/>' +
-            '<stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
-          '<linearGradient id="r' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".42" stop-color="' + c2 + '"/>' +
-            '<stop offset="1" stop-color="' + c3 + '"/></linearGradient>' +
-          '<linearGradient id="f' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
-          '<linearGradient id="w' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="' + c3 + '"/><stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
-          '<linearGradient id="g' + u + '" gradientUnits="userSpaceOnUse" ' + ACROSS + '>' +
-            '<stop offset="0" stop-color="#8fbcd8"/><stop offset=".34" stop-color="#3c6b8a"/>' +
-            '<stop offset="1" stop-color="#0b1c2c"/></linearGradient>' +
-          '<linearGradient id="h' + u + '" gradientUnits="userSpaceOnUse" ' + ALONG + '>' +
-            '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".12"/>' +
-            '<stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-          '<radialGradient id="l' + u + '"><stop offset="0" stop-color="#fffdf2"/>' +
-            '<stop offset=".55" stop-color="#ffe27a"/><stop offset="1" stop-color="#e79a12"/></radialGradient>' +
-          '<clipPath id="c' + u + '"><path d="' + topPath + '"/></clipPath>' +
-        '</defs>' +
-        '<g class="body">' +
-          wheels +
-          /* the extrusion, then the wall of the slab, then the moulded top
-             pushed inside it so its lip shows round the edge */
-          '<path d="' + bodyPath + '" transform="translate(0 ' + THICK + ')" fill="' + c4 + '"/>' +
-          '<path d="' + bodyPath + '" transform="translate(0 ' + (THICK * 0.45) + ')" fill="' + c3 + '"/>' +
-          '<path d="' + bodyPath + '" fill="url(#s' + u + ')"/>' +
-          '<path d="' + topPath + '" fill="url(#t' + u + ')" stroke="rgba(0,0,0,.42)" stroke-width=".5"/>' +
-          '<g clip-path="url(#c' + u + ')">' +
-            arches +
-            '<path d="' + box(A0 + RIM, A1 - RIM, C0 + RIM, C0 + RIM + 2.4, 2.0) + '" fill="#fff" opacity=".11"/>' +
-            '<path d="' + box(A0 + RIM, A1 - RIM, C1 - RIM - 3.2, C1 - RIM, 2.2) + '" fill="#000" opacity=".12"/>' +
-            '<rect x="0" y="0" width="' + SX + '" height="' + SY + '" fill="url(#h' + u + ')"/>' +
-            cabin +
-            lamps +
-          '</g>' +
-          '<path d="' + bodyPath + '" fill="none" stroke="rgba(0,0,0,.42)" stroke-width=".6"/>' +
-          '<path d="' + topPath + '" fill="none" stroke="#fff" stroke-opacity=".20" stroke-width=".45"/>' +
-        '</g>' +
-      '</svg>';
+  /* ---------- small deterministic noise, so the boards look hand-made and
+   *             the same every time it is opened ---------- */
+  function makeRand(seed) {
+    let s = (seed || 1) >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
-  function buildPockets() {
-    if (!el.pockets || el.pockets.childElementCount) return;
-    let html = "";
+  /* ---------- procedural surfaces ---------- */
+  function canvasTex(width, height, draw) {
+    const c = document.createElement("canvas");
+    c.width = width; c.height = height;
+    draw(c.getContext("2d"), width, height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    D.textures.push(tex);
+    return tex;
+  }
+
+  /* pale moulded ABS: fine grain and a sheen that runs corner to corner */
+  function texABS() {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#b6c1d0"; g.fillRect(0, 0, w, h);
+      const r = makeRand(11);
+      for (let i = 0; i < 2400; i++) {
+        g.fillStyle = "rgba(88,104,126," + (0.02 + r() * 0.05).toFixed(3) + ")";
+        g.fillRect(r() * w, r() * h, 1.3, 1.3);
+      }
+      const lg = g.createLinearGradient(0, 0, w, h);
+      lg.addColorStop(0, "rgba(255,255,255,.34)");
+      lg.addColorStop(0.42, "rgba(255,255,255,0)");
+      lg.addColorStop(1, "rgba(24,38,58,.16)");
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* maple inlay: long cathedral grain, warm and pale */
+  function texMaple() {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#d9b47a"; g.fillRect(0, 0, w, h);
+      const r = makeRand(29);
+      for (let i = 0; i < 190; i++) {
+        const x = r() * w, thick = 0.7 + r() * 2.6, a = 0.03 + r() * 0.1;
+        g.strokeStyle = r() < 0.55 ? "rgba(126,82,30," + a.toFixed(3) + ")" : "rgba(255,236,198," + (a * 0.85).toFixed(3) + ")";
+        g.lineWidth = thick;
+        g.beginPath();
+        const amp = 1.6 + r() * 6, ph = r() * 6.3;
+        for (let y = 0; y <= h; y += 8) {
+          const px = x + Math.sin(y / 30 + ph) * amp;
+          if (y === 0) g.moveTo(px, y); else g.lineTo(px, y);
+        }
+        g.stroke();
+      }
+      const rg = g.createRadialGradient(w * 0.3, h * 0.2, 4, w * 0.3, h * 0.2, w * 0.9);
+      rg.addColorStop(0, "rgba(255,246,222,.30)"); rg.addColorStop(1, "rgba(120,74,24,.16)");
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* walnut: dark, tight grain, a little figure */
+  function texWalnut() {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#794d26"; g.fillRect(0, 0, w, h);
+      const r = makeRand(37);
+      for (let i = 0; i < 230; i++) {
+        const y = r() * h, thick = 0.8 + r() * 3.4, a = 0.05 + r() * 0.16;
+        g.strokeStyle = r() < 0.6 ? "rgba(30,16,6," + a.toFixed(3) + ")" : "rgba(196,140,88," + (a * 0.7).toFixed(3) + ")";
+        g.lineWidth = thick;
+        g.beginPath();
+        const amp = 1.2 + r() * 7, ph = r() * 6.3;
+        for (let x = 0; x <= w; x += 8) {
+          const py = y + Math.sin(x / 34 + ph) * amp;
+          if (x === 0) g.moveTo(x, py); else g.lineTo(x, py);
+        }
+        g.stroke();
+      }
+    });
+  }
+
+  /* road asphalt for the toy city */
+  function texAsphalt() {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#6f7885"; g.fillRect(0, 0, w, h);
+      const r = makeRand(53);
+      for (let i = 0; i < 5200; i++) {
+        const v = r();
+        g.fillStyle = v < 0.5
+          ? "rgba(44,52,62," + (0.04 + r() * 0.14).toFixed(3) + ")"
+          : "rgba(226,232,240," + (0.03 + r() * 0.10).toFixed(3) + ")";
+        const s = 0.8 + r() * 2.2;
+        g.fillRect(r() * w, r() * h, s, s);
+      }
+      g.strokeStyle = "rgba(38,44,54,.16)"; g.lineWidth = 2;
+      g.strokeRect(0, 0, w, h);
+    });
+  }
+
+  function surfaceTexture(kind) {
+    if (kind === "abs") return texABS();
+    if (kind === "maple") return texMaple();
+    if (kind === "walnut") return texWalnut();
+    if (kind === "asphalt") return texAsphalt();
+    return null;
+  }
+
+  /* The painted road layer for the toy city: lane dashes on the grid lines,
+   * a crosswalk, and the white arrow that points at the exit. */
+  function texCityLanes() {
+    return canvasTex(1024, 1024, function (g, w, h) {
+      const cell = w / 6;
+      g.clearRect(0, 0, w, h);
+      g.lineCap = "butt";
+      /* the joint between two road tiles: a soft pale gutter */
+      g.strokeStyle = "rgba(238,244,250,.30)"; g.lineWidth = 3;
+      for (let k = 1; k < 6; k++) {
+        g.beginPath(); g.moveTo(k * cell, 0); g.lineTo(k * cell, h); g.stroke();
+        g.beginPath(); g.moveTo(0, k * cell); g.lineTo(w, k * cell); g.stroke();
+      }
+      /* dashed lane markings inside each row and column */
+      g.strokeStyle = "rgba(255,255,255,.80)"; g.lineWidth = 7;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          if ((r + c) % 3 === 0) continue;
+          const x = c * cell, y = r * cell;
+          for (let s = 0; s < 3; s++) {
+            const t0 = 0.18 + s * 0.26;
+            g.beginPath();
+            g.moveTo(x + cell * t0, y + cell * 0.14);
+            g.lineTo(x + cell * t0 + cell * 0.13, y + cell * 0.14);
+            g.stroke();
+            g.beginPath();
+            g.moveTo(x + cell * 0.14, y + cell * t0);
+            g.lineTo(x + cell * 0.14, y + cell * t0 + cell * 0.13);
+            g.stroke();
+          }
+        }
+      }
+      /* a crosswalk in row 4, column 2 */
+      g.fillStyle = "rgba(255,255,255,.82)";
+      const cx = 2 * cell, cy = 4 * cell;
+      for (let i = 0; i < 5; i++) {
+        g.fillRect(cx + cell * 0.16 + i * cell * 0.15, cy + cell * 0.14, cell * 0.075, cell * 0.72);
+      }
+      /* the arrow on the exit lane */
+      const ax = 4.55 * cell, ay = 2.5 * cell;
+      g.fillStyle = "rgba(255,255,255,.92)";
+      g.beginPath();
+      g.moveTo(ax, ay); g.lineTo(ax + cell * 0.52, ay);
+      g.lineTo(ax + cell * 0.52, ay - cell * 0.20);
+      g.lineTo(ax + cell * 0.92, ay + cell * 0.02);
+      g.lineTo(ax + cell * 0.52, ay + cell * 0.24);
+      g.lineTo(ax + cell * 0.52, ay + cell * 0.10);
+      g.lineTo(ax, ay + cell * 0.10);
+      g.closePath(); g.fill();
+    });
+  }
+
+  /* The moulded tray's exit lane for the plastic board: amber chevrons that
+   * run towards the slot. */
+  function texChevrons() {
+    return canvasTex(1024, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = "rgba(255,196,70,.70)"; g.lineWidth = 10; g.lineJoin = "round";
+      for (let i = 0; i < 7; i++) {
+        const x = 90 + i * 135;
+        g.beginPath();
+        g.moveTo(x, h * 0.26); g.lineTo(x + 52, h * 0.5); g.lineTo(x, h * 0.74);
+        g.stroke();
+      }
+    });
+  }
+
+  /* Engraved brass exit plate for the walnut board. */
+  function texBrass() {
+    return canvasTex(256, 256, function (g, w, h) {
+      const lg = g.createLinearGradient(0, 0, w, h);
+      lg.addColorStop(0, "#f2d489"); lg.addColorStop(0.45, "#c8a24c");
+      lg.addColorStop(0.62, "#e8cf8e"); lg.addColorStop(1, "#a8842f");
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      const r = makeRand(91);
+      for (let i = 0; i < 900; i++) {
+        g.strokeStyle = "rgba(255,247,214," + (0.04 + r() * 0.1).toFixed(3) + ")";
+        g.lineWidth = 0.8;
+        const y = r() * h;
+        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (r() - 0.5) * 6); g.stroke();
+      }
+      g.strokeStyle = "rgba(84,58,12,.55)"; g.lineWidth = 6;
+      g.strokeRect(12, 12, w - 24, h - 24);
+      /* an engraved arrow, no lettering needed */
+      g.strokeStyle = "rgba(88,60,10,.75)"; g.lineWidth = 12; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath();
+      g.moveTo(64, 128); g.lineTo(150, 128);
+      g.moveTo(150, 128); g.lineTo(118, 96);
+      g.moveTo(150, 128); g.lineTo(118, 160);
+      g.stroke();
+    });
+  }
+
+  /* ---------- geometry helpers ---------- */
+  /* A slab whose plan is a rounded rectangle, extruded upwards from y = 0 to
+   * y = height with a small bevel — the shape a moulded toy part has. */
+  function slabGeometry(w, d, h, r, bevel, curve) {
+    const key = "slab:" + [w, d, h, r, bevel].join("|");
+    if (D.geo.has(key)) return D.geo.get(key);
+    const shape = new THREE.Shape();
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
+    const rad = Math.min(r, Math.min(w, d) / 2 - 0.002);
+    shape.moveTo(x0 + rad, z0);
+    shape.lineTo(x1 - rad, z0);
+    shape.quadraticCurveTo(x1, z0, x1, z0 + rad);
+    shape.lineTo(x1, z1 - rad);
+    shape.quadraticCurveTo(x1, z1, x1 - rad, z1);
+    shape.lineTo(x0 + rad, z1);
+    shape.quadraticCurveTo(x0, z1, x0, z1 - rad);
+    shape.lineTo(x0, z0 + rad);
+    shape.quadraticCurveTo(x0, z0, x0 + rad, z0);
+    const b = bevel || 0;
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: Math.max(0.002, h - b * 2),
+      bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1,
+      curveSegments: curve || 5, steps: 1
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, b, 0);
+    geo.computeVertexNormals();
+    D.geo.set(key, geo);
+    return geo;
+  }
+
+  function boxGeometry(w, h, d) {
+    const key = "box:" + [w, h, d].join("|");
+    if (D.geo.has(key)) return D.geo.get(key);
+    const geo = new THREE.BoxGeometry(w, h, d);
+    D.geo.set(key, geo);
+    return geo;
+  }
+
+  function mat(params) {
+    const m = new THREE.MeshStandardMaterial(params);
+    D.mats.push(m);
+    return m;
+  }
+
+  function physMat(params) {
+    const m = new THREE.MeshPhysicalMaterial(params);
+    D.mats.push(m);
+    return m;
+  }
+
+  /* ---------- the tray, the props, the pieces ---------- */
+
+  function buildTray(parent, t) {
+    const frameMat = mat({
+      color: t.frame.tex ? 0xffffff : t.frame.color, roughness: t.frame.rough, metalness: t.frame.metal,
+      envMapIntensity: 0.38, map: t.frame.tex ? surfaceTexture(t.frame.tex) : null
+    });
+    const plateMat = mat({ color: t.plate.color, roughness: t.plate.rough, metalness: t.plate.metal || 0.02, envMapIntensity: 0.3 });
+    const surfaceMat = mat({
+      color: t.surface.tex ? 0xffffff : t.surface.color, roughness: t.surface.rough, metalness: t.surface.metal || 0,
+      envMapIntensity: 0.38, map: t.surface.tex ? surfaceTexture(t.surface.tex) : null
+    });
+    const edgeMat = mat({ color: t.edge.color, roughness: t.edge.rough, metalness: t.edge.metal || 0.02, envMapIntensity: 0.4 });
+
+    /* the plate the whole toy rests on — it also closes the floor pockets */
+    const plate = new THREE.Mesh(boxGeometry(7.5, 0.42, 7.5), plateMat);
+    plate.position.set(3, -0.41, 3);
+    plate.receiveShadow = true;
+    parent.add(plate);
+
+    /* the floor: 36 tiles with a moulded groove between them */
+    const tileGeo = boxGeometry(0.94, 0.2, 0.94);
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
-        html += '<i style="--r:' + r + ';--c:' + c + '"' + (r === EXIT_ROW ? ' class="ex"' : '') + '></i>';
+        const tile = new THREE.Mesh(tileGeo, surfaceMat);
+        tile.position.set(c + 0.5, -0.1, r + 0.5);
+        tile.receiveShadow = true;
+        parent.add(tile);
       }
     }
-    el.pockets.innerHTML = html;
+
+    /* the rim: four rounded bars, and the right one stops at the exit slot */
+    const RIM_H = 0.5;
+    function bar(w, d, x, z, radius) {
+      const m = new THREE.Mesh(slabGeometry(w, d, RIM_H, radius == null ? 0.08 : radius, 0.03), frameMat);
+      m.position.set(x, -0.2, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+    bar(0.62, 7.5, -0.31, 3.0);
+    bar(7.5, 0.62, 3.0, -0.31);
+    bar(7.5, 0.62, 3.0, 6.31);
+    bar(0.62, 2.75, 6.31, EXIT_ROW - 1.375);
+    bar(0.62, 3.75, 6.31, EXIT_ROW + 1 + 1.875);
+
+    /* the exit: the ramp through the slot, then a low shelf outside it */
+    const ramp = new THREE.Mesh(boxGeometry(0.78, 0.2, 1.0), surfaceMat);
+    ramp.position.set(6.28, -0.1, EXIT_ROW + 0.5);
+    ramp.receiveShadow = true;
+    parent.add(ramp);
+
+    const shelf = new THREE.Mesh(boxGeometry(1.06, 0.34, 1.32), plateMat);
+    shelf.position.set(7.15, -0.17, EXIT_ROW + 0.5);
+    shelf.castShadow = true;
+    shelf.receiveShadow = true;
+    parent.add(shelf);
+
+    buildExitProp(parent, t, frameMat, edgeMat);
+    buildGate(parent, t);
   }
 
-  function carMarkup(car) {
-    return '<div class="drop"></div><div class="art">' + carSvg(car) + '</div>';
+  /* Each style owns its exit: a glowing slot, an engraved brass plate, or a
+   * painted arrow between two traffic cones. */
+  function buildExitProp(parent, t, frameMat, edgeMat) {
+    if (t.exit === "brass") {
+      const plateMat = physMat({
+        color: 0xffffff, metalness: 0.9, roughness: 0.28, clearcoat: 0.6,
+        clearcoatRoughness: 0.2, map: texBrass(), envMapIntensity: 1.2
+      });
+      const plate = new THREE.Mesh(boxGeometry(0.95, 0.07, 1.05), plateMat);
+      plate.position.set(7.2, 0.02, EXIT_ROW + 0.5);
+      plate.castShadow = true;
+      plate.receiveShadow = true;
+      parent.add(plate);
+      return;
+    }
+    if (t.exit === "arrow") {
+      /* a green kerb, an arrow sign on two posts, and two little cones */
+      const kerb = new THREE.Mesh(boxGeometry(0.22, 0.22, 1.3), frameMat);
+      kerb.position.set(7.66, 0.01, EXIT_ROW + 0.5);
+      kerb.castShadow = true;
+      parent.add(kerb);
+
+      const coneGeo = new THREE.ConeGeometry(0.1, 0.26, 14);
+      const coneMat = mat({ color: 0xff7a2e, roughness: 0.5 });
+      const bandMat = mat({ color: 0xfdf6ec, roughness: 0.45 });
+      [[7.42, EXIT_ROW + 0.14], [7.42, EXIT_ROW + 0.86]].forEach(function (p) {
+        const c = new THREE.Mesh(coneGeo, coneMat);
+        c.position.set(p[0], 0.2, p[1]);
+        c.castShadow = true;
+        parent.add(c);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.082, 0.04, 14), bandMat);
+        band.position.set(p[0], 0.2, p[1]);
+        parent.add(band);
+        const base = new THREE.Mesh(boxGeometry(0.18, 0.025, 0.18), coneMat);
+        base.position.set(p[0], 0.012, p[1]);
+        parent.add(base);
+      });
+
+      /* the sign board, white with a painted arrow */
+      const postMat = mat({ color: 0xcfd7e2, roughness: 0.5 });
+      [EXIT_ROW + 0.34, EXIT_ROW + 0.66].forEach(function (z) {
+        const post = new THREE.Mesh(boxGeometry(0.05, 0.34, 0.05), postMat);
+        post.position.set(7.5, 0.17, z);
+        parent.add(post);
+      });
+      const signMat = mat({ color: 0xfdfefe, roughness: 0.4 });
+      const sign = new THREE.Mesh(slabGeometry(0.09, 0.62, 0.42, 0.05, 0.01), signMat);
+      sign.position.set(7.5, 0.34, EXIT_ROW + 0.5);
+      sign.rotation.y = Math.PI / 2;
+      sign.castShadow = true;
+      parent.add(sign);
+      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x2b7a37 });
+      D.mats.push(arrowMat);
+      const arrow = new THREE.Mesh(boxGeometry(0.02, 0.07, 0.34), arrowMat);
+      arrow.position.set(7.44, 0.52, EXIT_ROW + 0.5);
+      parent.add(arrow);
+      return;
+    }
+    /* plastic: the moulded slot's mouth, lit from inside */
+    const slotMat = mat({ color: 0x1b212b, roughness: 0.8, metalness: 0.08 });
+    const mouth = new THREE.Mesh(boxGeometry(0.12, 0.42, 1.1), slotMat);
+    mouth.position.set(7.6, 0.05, EXIT_ROW + 0.5);
+    parent.add(mouth);
+    const glowMat = new THREE.MeshBasicMaterial({ color: t.glow });
+    D.mats.push(glowMat);
+    const strip = new THREE.Mesh(boxGeometry(0.02, 0.26, 0.9), glowMat);
+    strip.position.set(7.53, 0.12, EXIT_ROW + 0.5);
+    parent.add(strip);
+  }
+
+  /* the barrier that lifts when the red car's lane is open */
+  function buildGate(parent, t) {
+    const pivot = new THREE.Group();
+    pivot.position.set(6.44, 0.34, EXIT_ROW + 0.88);
+    parent.add(pivot);
+
+    const yellow = mat({ color: 0xffd24a, roughness: 0.42, metalness: 0.1 });
+    const dark = mat({ color: 0x241d09, roughness: 0.55 });
+    for (let i = 0; i < 5; i++) {
+      const seg = new THREE.Mesh(boxGeometry(0.055, 0.055, 0.15), i % 2 ? dark : yellow);
+      seg.position.set(0, 0, -0.09 - i * 0.15);
+      seg.castShadow = true;
+      pivot.add(seg);
+    }
+    const postMat = mat({ color: t.exit === "arrow" ? 0x4f8f45 : 0x3a4049, roughness: 0.6 });
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.4, 10), postMat);
+    post.position.set(6.44, 0.2, EXIT_ROW + 0.88);
+    post.castShadow = true;
+    parent.add(post);
+
+    D.gate = { pivot: pivot, open: 0, lit: false };
+  }
+
+  /* one toy car: moulded body, glass cabin, roof panel, wheels, lamps */
+  function buildCarMesh(car, t) {
+    const group = new THREE.Group();
+    const L = car.len === 3 ? 2.86 : 1.86;
+    const W = 0.8;
+    const truck = car.len === 3;
+    const paint = new THREE.Color(t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate);
+
+    const bodyMat = t.carFinish === "gloss"
+      ? physMat({ color: paint, roughness: 0.2, metalness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 })
+      : t.carFinish === "enamel"
+        ? physMat({ color: paint, roughness: 0.3, metalness: 0.72, clearcoat: 0.85, clearcoatRoughness: 0.14, envMapIntensity: 1.3 })
+        : mat({ color: paint, roughness: 0.52, metalness: 0.02, envMapIntensity: 0.85 });
+    const glassMat = physMat({
+      color: t.glass.color, roughness: t.glass.rough, metalness: t.glass.metal,
+      clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4
+    });
+    const rubberMat = mat({ color: 0x15181d, roughness: 0.88, metalness: 0.02 });
+    const trimMat = mat({ color: 0xdfe4ec, roughness: 0.22, metalness: 0.95, envMapIntensity: 1.4 });
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6d0, emissive: 0xffe9a8, emissiveIntensity: 1.1, roughness: 0.3 });
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff5442, emissive: 0xd81200, emissiveIntensity: 0.75, roughness: 0.35 });
+    D.mats.push(headMat, tailMat);
+
+    const BODY_BOTTOM = 0.13, BODY_H = 0.3;
+    const body = new THREE.Mesh(slabGeometry(L, W, BODY_H, 0.2, 0.035, 6), bodyMat);
+    body.position.y = BODY_BOTTOM;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    /* wheels tucked under the body, standing a hair proud of its sides */
+    const wheelGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.085, 14);
+    wheelGeo.rotateX(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.09, 10);
+    hubGeo.rotateX(Math.PI / 2);
+    const axles = truck ? [L * 0.32, -L * 0.18, -L * 0.36] : [L * 0.29, -L * 0.29];
+    axles.forEach(function (ax) {
+      [W / 2 - 0.02, -W / 2 + 0.02].forEach(function (az) {
+        const wheel = new THREE.Mesh(wheelGeo, rubberMat);
+        wheel.position.set(ax, 0.115, az);
+        wheel.castShadow = true;
+        group.add(wheel);
+        const hub = new THREE.Mesh(hubGeo, trimMat);
+        hub.position.set(ax, 0.115, az);
+        group.add(hub);
+      });
+    });
+
+    /* cabin: a glass block that shows as a windscreen at each end, with a
+     * body-coloured roof panel overhanging it like a real roof */
+    const cabLen = truck ? L * 0.3 : L * 0.46;
+    const cabX = truck ? L / 2 - cabLen / 2 - 0.06 : L * 0.03;
+    const cabin = new THREE.Mesh(slabGeometry(cabLen, W - 0.24, 0.23, 0.09, 0.018, 5), glassMat);
+    cabin.position.set(cabX, BODY_BOTTOM + BODY_H, 0);
+    cabin.castShadow = true;
+    group.add(cabin);
+
+    const roof = new THREE.Mesh(slabGeometry(cabLen - 0.16, W - 0.2, 0.06, 0.09, 0.012, 5), bodyMat);
+    roof.position.set(cabX - 0.05, BODY_BOTTOM + BODY_H + 0.215, 0);
+    roof.castShadow = true;
+    group.add(roof);
+
+    /* the truck's cargo bed: walls with pressed ribs */
+    if (truck) {
+      const cargoLen = L * 0.62, cargoX = -L * 0.16;
+      const bed = new THREE.Mesh(slabGeometry(cargoLen, W - 0.06, 0.2, 0.07, 0.025, 4), bodyMat);
+      bed.position.set(cargoX, BODY_BOTTOM + BODY_H, 0);
+      bed.castShadow = true;
+      group.add(bed);
+      for (let i = 0; i < 6; i++) {
+        const rib = new THREE.Mesh(boxGeometry(0.045, 0.03, W - 0.16), bodyMat);
+        rib.position.set(cargoX - cargoLen / 2 + 0.14 + i * (cargoLen - 0.28) / 5, BODY_BOTTOM + BODY_H + 0.212, 0);
+        group.add(rib);
+      }
+    }
+
+    /* bumpers and lamps */
+    [1, -1].forEach(function (s) {
+      const bumper = new THREE.Mesh(boxGeometry(0.07, 0.08, W - 0.06), trimMat);
+      bumper.position.set(s * (L / 2 - 0.02), BODY_BOTTOM + 0.055, 0);
+      group.add(bumper);
+      const lampGeo = boxGeometry(0.04, 0.07, 0.15);
+      [W / 2 - 0.19, -W / 2 + 0.19].forEach(function (z) {
+        const lamp = new THREE.Mesh(lampGeo, s > 0 ? headMat : tailMat);
+        lamp.position.set(s * (L / 2 - 0.015), BODY_BOTTOM + 0.2, z);
+        group.add(lamp);
+      });
+    });
+
+    /* the red hero carries a pair of racing stripes on its roof */
+    if (car.id === HERO) {
+      [0.09, -0.09].forEach(function (z) {
+        const stripe = new THREE.Mesh(boxGeometry(L * 0.62, 0.012, 0.075), trimMat);
+        stripe.position.set(0, BODY_BOTTOM + BODY_H + 0.278, z);
+        group.add(stripe);
+      });
+    }
+    return group;
+  }
+
+  function carBase(car) {
+    return {
+      x: car.col + (car.dir === "H" ? car.len / 2 : 0.5),
+      z: car.row + (car.dir === "V" ? car.len / 2 : 0.5)
+    };
   }
 
   function buildCars() {
-    el.cars.innerHTML = "";
-    S.cars.forEach(function (car) {
-      const node = document.createElement("div");
-      node.className = "car";
-      node.dataset.dir = car.dir;
-      node.dataset.color = car.color;
-      node.dataset.id = car.id;
-      node.dataset.len = String(car.len);
-      node.style.setProperty("--n", String(car.len));
-      node.setAttribute("role", "button");
-      node.setAttribute("aria-label", (car.id === HERO ? "빨간 승용차" : (COLOR_KO[car.color] || "") + (car.len === 3 ? " 트럭" : " 승용차")));
-      node.innerHTML = carMarkup(car);
-      node.addEventListener("pointerdown", onPointerDown);
-      node.addEventListener("pointermove", onPointerMove);
-      node.addEventListener("pointerup", onPointerUp);
-      node.addEventListener("pointercancel", onPointerCancel);
-      node.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      car.node = node;
-      el.cars.appendChild(node);
-      paintCar(car);
+    if (!D.carLayer) return;
+    while (D.carLayer.children.length) D.carLayer.remove(D.carLayer.children[0]);
+    D.pickables = [];
+    const t = THEMES[S.theme];
+    S.cars.forEach(function (car, i) {
+      const g = buildCarMesh(car, t);
+      const b = carBase(car);
+      g.position.set(b.x, 0, b.z);
+      if (car.dir === "V") g.rotation.y = -Math.PI / 2;
+      g.userData.carIndex = i;
+      car.group = g;
+      D.carLayer.add(g);
+      D.pickables.push(g);
     });
   }
 
-  function paintCar(car) {
-    car.node.style.setProperty("--c", String(car.dir === "H" ? car.col : car.col));
-    car.node.style.setProperty("--r", String(car.row));
+  /* ---------- light ---------- */
+  function environmentMap(t) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256; canvas.height = 128;
+    const g = canvas.getContext("2d");
+    const lg = g.createLinearGradient(0, 0, 0, 128);
+    lg.addColorStop(0, t.env.sky);
+    lg.addColorStop(0.46, t.env.band);
+    lg.addColorStop(0.54, t.env.ground);
+    lg.addColorStop(1, t.env.ground);
+    g.fillStyle = lg; g.fillRect(0, 0, 256, 128);
+    const rg = g.createRadialGradient(74, 38, 3, 74, 38, 66);
+    rg.addColorStop(0, t.env.light);
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 128);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.encoding = THREE.sRGBEncoding;
+    if (!D.pmrem) D.pmrem = new THREE.PMREMGenerator(D.renderer);
+    const rt = D.pmrem.fromEquirectangular(tex);
+    tex.dispose();
+    if (D.envRT) D.envRT.dispose();
+    D.envRT = rt;
+    return rt.texture;
   }
 
-  function measure() {
-    const w = el.lot.clientWidth;
-    if (w > 0) el.lot.style.setProperty("--cell", (w / SIZE).toFixed(2) + "px");
+  function buildLights(t) {
+    const group = new THREE.Group();
+    const hemi = new THREE.HemisphereLight(t.hemi.sky, t.hemi.ground, t.hemi.power);
+    group.add(hemi);
+
+    const key = new THREE.DirectionalLight(t.keyLight.color, t.keyLight.power);
+    key.position.set(t.keyLight.pos[0], t.keyLight.pos[1], t.keyLight.pos[2]);
+    key.target.position.set(3.2, 0, 3.0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    const s = 6.6;
+    key.shadow.camera.left = -s; key.shadow.camera.right = s;
+    key.shadow.camera.top = s; key.shadow.camera.bottom = -s;
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 34;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.018;
+    key.shadow.radius = 3.5;
+    group.add(key);
+    group.add(key.target);
+
+    const fill = new THREE.DirectionalLight(t.fill.color, t.fill.power);
+    fill.position.set(t.fill.pos[0], t.fill.pos[1], t.fill.pos[2]);
+    group.add(fill);
+
+    const rim = new THREE.DirectionalLight(t.rim.color, t.rim.power);
+    rim.position.set(t.rim.pos[0], t.rim.pos[1], t.rim.pos[2]);
+    group.add(rim);
+
+    return group;
+  }
+
+  /* ---------- the world ---------- */
+  function disposeWorld() {
+    function disposeNode(node) {
+      if (node.geometry && !node.userData.shared) node.geometry.dispose();
+    }
+    if (D.world) {
+      D.world.traverse(disposeNode);
+      D.scene.remove(D.world);
+      D.world = null;
+    }
+    D.mats.forEach(function (m) { if (m.dispose) m.dispose(); });
+    D.mats = [];
+    D.geo.forEach(function (g) { g.dispose(); });
+    D.geo = new Map();
+    D.textures.forEach(function (x) { if (x.dispose) x.dispose(); });
+    D.textures = [];
+  }
+
+  function buildWorld() {
+    if (!D.scene) return;
+    const t = THEMES[S.theme];
+    disposeWorld();
+    const world = new THREE.Group();
+    D.world = world;
+    D.scene.add(world);
+    D.scene.environment = environmentMap(t);
+    D.renderer.toneMappingExposure = t.exposure;
+
+    const lights = buildLights(t);
+    world.add(lights);
+    D.lights = lights;
+
+    const tray = new THREE.Group();
+    buildTray(tray, t);
+    world.add(tray);
+
+    /* a soft catcher so the toy sits on the page instead of floating in it */
+    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: t.shadowOpacity }));
+    catcher.rotation.x = -Math.PI / 2;
+    catcher.position.y = -0.66;
+    catcher.receiveShadow = true;
+    world.add(catcher);
+    D.shadowCatcher = catcher;
+
+    /* the painted road / lane markings that sit on the floor */
+    if (t.key === "city") {
+      const laneMat = new THREE.MeshBasicMaterial({ map: texCityLanes(), transparent: true, opacity: 0.95, depthWrite: false });
+      D.mats.push(laneMat);
+      const lanes = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), laneMat);
+      lanes.rotation.x = -Math.PI / 2;
+      lanes.position.set(3, 0.012, 3);
+      lanes.renderOrder = 2;
+      world.add(lanes);
+    } else if (t.key === "plastic") {
+      const chevMat = new THREE.MeshBasicMaterial({ map: texChevrons(), transparent: true, opacity: 0.9, depthWrite: false });
+      D.mats.push(chevMat);
+      const lane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1), chevMat);
+      lane.rotation.x = -Math.PI / 2;
+      lane.position.set(4.3, 0.012, EXIT_ROW + 0.5);
+      lane.renderOrder = 2;
+      world.add(lane);
+    }
+
+    /* the amber pool of light that shows the exit is open */
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: t.glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    D.mats.push(glowMat);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), glowMat);
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(6.6, 0.008, EXIT_ROW + 0.5);
+    world.add(glow);
+    D.glow = glow;
+
+    D.carLayer = new THREE.Group();
+    world.add(D.carLayer);
+    buildCars();
+    fitCamera();
+    wake(200);
+  }
+
+  /* ---------- camera ---------- */
+  const fitCorners = [
+    new THREE.Vector3(-0.68, -0.6, -0.68), new THREE.Vector3(7.9, -0.6, -0.68),
+    new THREE.Vector3(-0.68, 0.72, -0.68), new THREE.Vector3(7.9, 0.72, -0.68),
+    new THREE.Vector3(-0.68, -0.6, 6.68), new THREE.Vector3(7.9, -0.6, 6.68),
+    new THREE.Vector3(-0.68, 0.72, 6.68), new THREE.Vector3(7.9, 0.72, 6.68)
+  ];
+
+  function placeCamera() {
+    const cam = D.camera;
+    if (!cam) return;
+    const ce = Math.cos(view.el);
+    const dir = new THREE.Vector3(Math.sin(view.az) * ce, Math.sin(view.el), Math.cos(view.az) * ce);
+    const target = new THREE.Vector3(3.55, 0.1, 3.0);
+    const v = new THREE.Vector3();
+    const right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
+    let dist = 22;
+    for (let i = 0; i < 14; i++) {
+      cam.position.copy(target).addScaledVector(dir, dist);
+      cam.lookAt(target);
+      cam.updateMatrixWorld(true);
+      let minx = 9, maxx = -9, miny = 9, maxy = -9;
+      for (let k = 0; k < fitCorners.length; k++) {
+        v.copy(fitCorners[k]).project(cam);
+        if (v.x < minx) minx = v.x;
+        if (v.x > maxx) maxx = v.x;
+        if (v.y < miny) miny = v.y;
+        if (v.y > maxy) maxy = v.y;
+      }
+      const m = Math.max(Math.abs(minx), Math.abs(maxx), Math.abs(miny), Math.abs(maxy));
+      dist *= Math.pow(m / 0.95, 0.9);
+      const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+      const halfH = Math.tan(cam.fov * Math.PI / 360) * dist;
+      const halfW = halfH * cam.aspect;
+      cam.matrixWorld.extractBasis(right, up, fwd);
+      target.addScaledVector(right, cx * halfW).addScaledVector(up, cy * halfH);
+    }
+    cam.position.copy(target).addScaledVector(dir, dist);
+    cam.lookAt(target);
+    cam.updateMatrixWorld(true);
+    TARGET.x = target.x; TARGET.y = target.y; TARGET.z = target.z;
+  }
+  const fitCamera = placeCamera;
+
+  /* ---------- animation ---------- */
+  function wake(ms) {
+    D.until = Math.max(D.until, nowMs() + (ms == null ? 320 : ms));
+    if (!D.raf && D.renderer) loop();
+  }
+
+  function loop() {
+    D.raf = requestAnimationFrame(loop);
+    if (!D.renderer) return;
+    const t = nowMs();
+    step(t);
+    if (t < D.until) D.renderer.render(D.scene, D.camera);
+  }
+
+  function step(t) {
+    /* camera tilt glides to where the finger left it */
+    if (Math.abs(view.az - view.azT) > 0.0004 || Math.abs(view.el - view.elT) > 0.0004) {
+      view.az += (view.azT - view.az) * 0.2;
+      view.el += (view.elT - view.el) * 0.2;
+      placeCamera();
+      wake(160);
+    }
+
+    S.cars.forEach(function (car) {
+      const g = car.group;
+      if (!g) return;
+      if (car.anim) {
+        const k = Math.min(1, (t - car.anim.t0) / car.anim.dur);
+        const e = easeOut(k);
+        g.position.x = car.anim.from.x + (car.anim.to.x - car.anim.from.x) * e;
+        g.position.z = car.anim.from.z + (car.anim.to.z - car.anim.from.z) * e;
+        if (k >= 1) car.anim = null;
+        wake(80);
+      }
+      if (car.shake) {
+        const k = (t - car.shake.t0) / car.shake.dur;
+        if (k >= 1) {
+          car.shake = null;
+          g.rotation.z = 0;
+          g.rotation.x = 0;
+        } else {
+          const s = Math.sin(k * Math.PI * 7) * (1 - k) * 0.045;
+          if (car.dir === "H") g.rotation.z = s; else g.rotation.x = s;
+          wake(80);
+        }
+      }
+      if (car.escape) {
+        const k = Math.min(1, (t - car.escape.t0) / car.escape.dur);
+        const e = k * k * (3 - 2 * k);
+        g.position.x = car.escape.fromX + e * 4.6;
+        g.rotation.y = (car.dir === "V" ? -Math.PI / 2 : 0) - e * 0.18;
+        if (k >= 1) { car.escape = null; g.visible = false; }
+        wake(80);
+      }
+    });
+
+    /* the barrier and the exit glow */
+    if (D.gate) {
+      D.gate.open += ((D.gate.lit ? 1 : 0) - D.gate.open) * 0.16;
+      D.gate.pivot.rotation.x = -D.gate.open * 1.35;
+      if (D.glow) {
+        const pulse = 0.5 + 0.5 * Math.sin(t / 520);
+        D.glow.material.opacity = D.gate.lit ? 0.18 + pulse * 0.2 : 0;
+        if (D.gate.lit) wake(120);
+      }
+      if (D.gate.lit && Math.abs(D.gate.open - 1) > 0.01) wake(120);
+    }
+
+    /* the hint marker bobs over the car the solver chose */
+    if (D.hint) {
+      if (D.hint.car && D.hint.car.group) {
+        const g = D.hint.car.group;
+        D.hint.group.visible = true;
+        D.hint.group.position.set(g.position.x, 1.18 + Math.sin(t / 300) * 0.05, g.position.z);
+        D.hint.group.rotation.y = D.hint.dir.yaw;
+        const pulse = 1 + Math.sin(t / 260) * 0.07;
+        D.hint.group.scale.setScalar(pulse);
+        wake(120);
+      } else {
+        D.hint.group.visible = false;
+      }
+    }
+  }
+
+  /* ---------- boot, resize, style switching ---------- */
+
+  function showGLFail(message) {
+    const box = document.getElementById("glfail");
+    if (box) {
+      box.querySelector("span").textContent = message || "이 기기에서는 3D 화면을 열 수 없어요.";
+      box.classList.add("show");
+    }
+    D.failed = true;
+  }
+
+  function buildHintMarker() {
+    const group = new THREE.Group();
+    const gold = new THREE.MeshStandardMaterial({
+      color: 0xffcf3a, emissive: 0xffac12, emissiveIntensity: 0.9, roughness: 0.28, metalness: 0.4
+    });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.055, 8, 32), gold);
+    ring.rotation.x = Math.PI / 2;
+    group.add(ring);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 16), gold);
+    cone.rotation.z = -Math.PI / 2;
+    cone.position.set(0.78, 0, 0);
+    group.add(cone);
+    group.visible = false;
+    D.scene.add(group);
+    D.hint = { group: group, car: null, dir: { yaw: 0 } };
+  }
+
+  function init3D() {
+    const board = document.getElementById("board");
+    if (!board) return;
+    if (typeof THREE === "undefined") {
+      showGLFail("3D 라이브러리를 읽지 못했어요. 앱을 다시 열어 주세요.");
+      return;
+    }
+    try {
+      /* r149 defaults to "legacy" colour, which treats a hex colour as if it
+       * were already linear — pastel and washed out.  Turn that off so the
+       * paint looks like the paint. */
+      if (THREE.ColorManagement) {
+        if ("legacyMode" in THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+        else if ("enabled" in THREE.ColorManagement) THREE.ColorManagement.enabled = true;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.id = "gl";
+      canvas.setAttribute("aria-label", "러시아워 3D 보드");
+      board.insertBefore(canvas, board.firstChild);
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerCancel);
+      canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance"
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if ("outputEncoding" in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      D.renderer = renderer;
+      D.canvas = canvas;
+      D.scene = new THREE.Scene();
+      D.camera = new THREE.PerspectiveCamera(31, 1, 0.4, 90);
+      D.raycaster = new THREE.Raycaster();
+      D.pointer = new THREE.Vector2();
+      buildHintMarker();
+      D.ready = true;
+      resize3D();
+      loop();
+    } catch (err) {
+      showGLFail("이 기기에서는 3D 화면을 열 수 없어요.");
+    }
+  }
+
+  function resize3D() {
+    if (!D.renderer) return;
+    const board = document.getElementById("board");
+    if (!board) return;
+    const w = board.clientWidth, h = board.clientHeight;
+    if (!w || !h) return;
+    D.renderer.setSize(w, h, false);
+    D.camera.aspect = w / h;
+    D.camera.updateProjectionMatrix();
+    placeCamera();
+    wake(140);
+  }
+
+  function applyTheme(key) {
+    if (!THEMES[key]) key = "plastic";
+    S.theme = key;
+    document.documentElement.setAttribute("data-theme", key);
+    savePref("rh_theme", key);
+    if (D.ready) {
+      buildWorld();
+      paintGate();
+    }
+    paintStylePicker();
+  }
+
+  function paintStylePicker() {
+    const buttons = document.querySelectorAll("[data-style]");
+    for (let i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.style === S.theme));
+    }
+  }
+
+  /* ---------- what the game calls ---------- */
+
+  /* move a piece to the cell it now occupies, gliding there */
+  function paintCar(car) {
+    const g = car.group;
+    if (!g) return;
+    const b = carBase(car);
+    car.anim = { from: { x: g.position.x, z: g.position.z }, to: b, t0: nowMs(), dur: 190 };
+    wake(260);
+  }
+
+  function setCarNow(car) {
+    const g = car.group;
+    if (!g) return;
+    const b = carBase(car);
+    g.position.set(b.x, 0, b.z);
+  }
+
+  function paintGate() {
+    if (!D.gate) return;
+    D.gate.lit = !S.won && laneIsClear();
+    wake(300);
+  }
+
+  function shakeCar(car) {
+    if (!car || !car.group) return;
+    car.shake = { t0: nowMs(), dur: 380 };
+    wake(420);
+  }
+
+  function escapeCar(car) {
+    if (!car || !car.group) return;
+    car.escape = { t0: nowMs(), dur: 880, fromX: car.group.position.x };
+    wake(960);
+  }
+
+  function showHintMarker(car, cells) {
+    if (!D.hint) return;
+    D.hint.car = car;
+    D.hint.dir.yaw = car.dir === "H"
+      ? (cells > 0 ? 0 : Math.PI)
+      : (cells > 0 ? -Math.PI / 2 : Math.PI / 2);
+    D.hint.group.visible = true;
+    wake(600);
+  }
+
+  function hideHintMarker() {
+    if (!D.hint) return;
+    D.hint.car = null;
+    D.hint.group.visible = false;
+    wake(160);
+  }
+
+  /* Screen position of a piece, in page pixels — the browser tests drag with
+   * this the way a thumb would. */
+  function carScreen(index) {
+    const car = S.cars[index];
+    if (!car || !car.group || !D.camera) return null;
+    const v = new THREE.Vector3(car.group.position.x, 0.32, car.group.position.z).project(D.camera);
+    const r = D.canvas.getBoundingClientRect();
+    return {
+      x: r.left + (v.x * 0.5 + 0.5) * r.width,
+      y: r.top + (-v.y * 0.5 + 0.5) * r.height,
+      dir: car.dir
+    };
+  }
+
+  /* average colour of what the canvas actually drew (a theme really changed
+   * the picture only if these differ) */
+  function canvasAverage() {
+    if (!D.canvas) return null;
+    const off = document.createElement("canvas");
+    off.width = 32; off.height = 32;
+    const g = off.getContext("2d");
+    g.drawImage(D.canvas, 0, 0, 32, 32);
+    const d = g.getImageData(0, 0, 32, 32).data;
+    let r = 0, gg = 0, b = 0, a = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; a += d[i + 3]; }
+    const n = d.length / 4;
+    return [Math.round(r / n), Math.round(gg / n), Math.round(b / n), Math.round(a / n)];
   }
 
   /* ---------------- level flow ---------------- */
@@ -1132,6 +1895,7 @@ const DATA = /*__PUZZLES__*/;
     S.hinted = null;
     S.busy = false;
     S.drag = null;
+    S.tilt = null;
     hintCache.clear();
     S.cars = S.level.vehicles.map(function (v) {
       return { id: v.id, row: v.row, col: v.col, len: v.len, dir: v.dir, color: v.color, node: null };
@@ -1144,7 +1908,7 @@ const DATA = /*__PUZZLES__*/;
     }
     closeSheet();
     buildCars();
-    measure();
+    resize3D();
     paintHud();
     paintTier();
     paintStrip();
@@ -1188,10 +1952,6 @@ const DATA = /*__PUZZLES__*/;
     el.pStars.innerHTML = "별 <b>" + stars + "</b> / " + total;
     el.pDone.innerHTML = "<b>" + done + "</b> / " + DATA.levels.length + " 레벨";
     el.barFill.style.width = (done / DATA.levels.length * 100).toFixed(1) + "%";
-  }
-
-  function paintGate() {
-    el.gate.classList.toggle("lit", laneIsClear() && !S.won);
   }
 
   function paintTier() {
@@ -1247,83 +2007,111 @@ const DATA = /*__PUZZLES__*/;
     catch (e) { el.strip.scrollLeft = target; }
   }
 
-  /* ---------------- input ---------------- */
+  /* ---------------- input ----------------
+   * A finger on a car slides it along its own lane; a finger on the tray
+   * tilts the whole view a little, so the board can be peeked at from either
+   * side.  Both work with a mouse too, which is how the page is checked.
+   */
+  function ndcFromEvent(e) {
+    const r = D.canvas.getBoundingClientRect();
+    D.pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    return D.pointer;
+  }
+
+  function pickCar(e) {
+    if (!D.raycaster) return null;
+    D.raycaster.setFromCamera(ndcFromEvent(e), D.camera);
+    const hits = D.raycaster.intersectObjects(D.pickables, true);
+    for (let i = 0; i < hits.length; i++) {
+      let node = hits[i].object;
+      while (node && node.userData && node.userData.carIndex == null) node = node.parent;
+      if (node && node.userData && node.userData.carIndex != null) {
+        return { car: S.cars[node.userData.carIndex], node: node };
+      }
+    }
+    return null;
+  }
+
+  const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
+  const planeHit = new THREE.Vector3();
+  function planePoint(e) {
+    if (!D.raycaster) return null;
+    D.raycaster.setFromCamera(ndcFromEvent(e), D.camera);
+    return D.raycaster.ray.intersectPlane(dragPlane, planeHit) ? planeHit : null;
+  }
+
+  function boardNode() { return document.getElementById("board"); }
+
   function onPointerDown(e) {
-    if (S.won || S.busy || e.button > 0) return;
+    if (!D.ready || S.won || S.busy || e.button > 0) return;
     unlockAudio();
-    const node = e.currentTarget;
-    const car = S.cars.find(function (c) { return c.node === node; });
-    if (!car) return;
+    try { D.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const hit = pickCar(e);
+    if (!hit) {
+      S.tilt = { id: e.pointerId, x: e.clientX, y: e.clientY, az: view.azT, el: view.elT, moved: false };
+      return;
+    }
     clearHint();
-    const cell = el.lot.clientWidth / SIZE;
+    const start = planePoint(e);
+    if (!start) return;
+    const car = hit.car;
+    car.anim = null;
     S.drag = {
-      car: car,
-      node: node,
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      cell: cell,
-      range: freeRange(car),
-      cells: 0,
-      moved: false,
-      axis: car.dir,
+      car: car, id: e.pointerId, start: { x: start.x, z: start.z }, base: carBase(car),
+      range: freeRange(car), off: 0, raw: 0, moved: false, pointer: { x: e.clientX, y: e.clientY }
     };
-    try { node.setPointerCapture(e.pointerId); } catch (err) {}
-    node.classList.add("dragging");
+    if (car.group) car.group.position.y = 0.05;
+    boardNode().classList.add("dragging");
+    wake(320);
   }
 
   function onPointerMove(e) {
     const d = S.drag;
-    if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    const raw = d.axis === "H" ? dx : dy;
-    // any real travel counts as a drag, even across the car's axis, so a
-    // sideways swipe never falls through as a tap
-    if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
-    if (!d.moved && !reduceMotion) { /* keep the car glued until it really moves */ }
-    let cells = raw / d.cell;
-    cells = Math.max(d.range.min, Math.min(d.range.max, cells));
-    d.cells = cells;
-    d.raw = raw;
-    if (d.axis === "H") {
-      d.node.style.setProperty("--dx", (cells * d.cell).toFixed(1) + "px");
-      d.node.style.setProperty("--dy", "0px");
-    } else {
-      d.node.style.setProperty("--dy", (cells * d.cell).toFixed(1) + "px");
-      d.node.style.setProperty("--dx", "0px");
+    if (d && e.pointerId === d.id) {
+      const p = planePoint(e);
+      if (!p) return;
+      if (Math.abs(e.clientX - d.pointer.x) + Math.abs(e.clientY - d.pointer.y) > 5) d.moved = true;
+      const raw = d.car.dir === "H" ? p.x - d.start.x : p.z - d.start.z;
+      d.raw = raw;
+      d.off = clamp(raw, d.range.min, d.range.max);
+      const g = d.car.group;
+      if (g) {
+        if (d.car.dir === "H") g.position.x = d.base.x + d.off;
+        else g.position.z = d.base.z + d.off;
+      }
+      wake(140);
+      return;
     }
-    e.preventDefault();
+    const tl = S.tilt;
+    if (tl && e.pointerId === tl.id) {
+      const dx = e.clientX - tl.x, dy = e.clientY - tl.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) tl.moved = true;
+      view.azT = clamp(tl.az + dx * 0.0016, view.home.az - 0.34, view.home.az + 0.34);
+      view.elT = clamp(tl.el - dy * 0.0012, view.home.el - 0.2, view.home.el + 0.28);
+      wake(220);
+    }
   }
 
   function endDrag(e, cancelled) {
+    const tl = S.tilt;
+    if (tl && e.pointerId === tl.id) {
+      S.tilt = null;
+      if (!tl.moved) { view.azT = view.home.az; view.elT = view.home.el; wake(320); }
+      return;
+    }
     const d = S.drag;
     if (!d || e.pointerId !== d.id) return;
     S.drag = null;
-    d.node.classList.remove("dragging");
-    try { d.node.releasePointerCapture(d.id); } catch (err) {}
-    const settle = function () {
-      d.node.style.setProperty("--dx", "0px");
-      d.node.style.setProperty("--dy", "0px");
-    };
-    if (cancelled) { settle(); return; }
-    const cells = Math.round(d.cells || 0);
-    if (cells !== 0) {
-      d.node.style.setProperty("--dx", "0px");
-      d.node.style.setProperty("--dy", "0px");
-      move(d.car, cells, true);
-    } else if (!d.moved) {
-      settle();
-      nudge(d.car);
-    } else {
-      settle();
-      /* dragged against a wall or another car: 빵빵! */
-      const raw = d.raw || 0;
-      const tried = raw > d.cell * 0.4 ? 1 : (raw < -d.cell * 0.4 ? -1 : 0);
-      if ((tried > 0 && d.range.max <= 0) || (tried < 0 && d.range.min >= 0)) honk(d.car);
-      d.node.classList.add("returning");
-      setTimeout(function () { d.node.classList.remove("returning"); }, 240);
-    }
+    boardNode().classList.remove("dragging");
+    const car = d.car;
+    if (car.group) car.group.position.y = 0;
+    if (cancelled) { setCarNow(car); return; }
+    const cells = Math.round(d.off || 0);
+    if (cells !== 0) { move(car, cells, true); return; }
+    setCarNow(car);
+    if (!d.moved) { nudge(car); return; }
+    const tried = d.raw > 0.32 ? 1 : (d.raw < -0.32 ? -1 : 0);
+    if ((tried > 0 && d.range.max <= 0) || (tried < 0 && d.range.min >= 0)) honk(car);
   }
 
   function onPointerUp(e) { endDrag(e, false); }
@@ -1389,12 +2177,7 @@ const DATA = /*__PUZZLES__*/;
   function clearHint() {
     if (S.hintTimer) { clearTimeout(S.hintTimer); S.hintTimer = 0; }
     if (S.hinted) {
-      const car = S.cars.find(function (c) { return c.id === S.hinted.id; });
-      if (car && car.node) {
-        car.node.classList.remove("hinted");
-        const badge = car.node.querySelector(".hintbadge");
-        if (badge) badge.remove();
-      }
+      hideHintMarker();
       S.hinted = null;
     }
   }
@@ -1404,8 +2187,9 @@ const DATA = /*__PUZZLES__*/;
     clearHint();
     S.busy = true;
     toast("길을 찾는 중…");
-    requestAnimationFrame(function () {
-      setTimeout(function () {
+    /* let the toast paint, then solve off the same frame — no rAF dependency,
+     * so a throttled or hidden webview still answers */
+    setTimeout(function () {
         let res = null;
         try {
           res = hintMove(S.cars);
@@ -1425,30 +2209,19 @@ const DATA = /*__PUZZLES__*/;
         const what = car.id === HERO ? "빨간 차" : withJosa((COLOR_KO[car.color] || "") + (car.len === 3 ? " 트럭" : " 차"), "을", "를");
         const where = dirKo === "위" ? "위로" : dirKo === "아래" ? "아래로" : dirKo + "으로";
         toast(what + " " + where + " " + cells + "칸");
-        car.node.classList.add("hinted");
-        const badge = document.createElement("div");
-        badge.className = "hintbadge";
-        badge.textContent = car.dir === "H" ? (res.cells > 0 ? "→" : "←") : (res.cells > 0 ? "↓" : "↑");
-        car.node.appendChild(badge);
+        showHintMarker(car, res.cells);
         S.hinted = { id: car.id };
         sfx("tap");
         S.hintTimer = setTimeout(clearHint, 6000);
-      }, 16);
-    });
+    }, 16);
   }
 
   /* ---------------- win ---------------- */
   function celebrate() {
     S.won = true;
     clearHint();
-    el.gate.classList.remove("lit");
-    const hero = S.cars[0];
-    const wrapWidth = el.lot.clientWidth;
-    hero.node.classList.add("escaping");
-    requestAnimationFrame(function () {
-      hero.node.style.setProperty("--dx", Math.round(wrapWidth * 1.15) + "px");
-      hero.node.style.opacity = "0";
-    });
+    paintGate();
+    escapeCar(S.cars[0]);
     burstConfetti();
     sfx("clear");
     duckBgm();
@@ -1477,7 +2250,7 @@ const DATA = /*__PUZZLES__*/;
       bit.style.height = (8 + Math.random() * 10).toFixed(0) + "px";
       layer.appendChild(bit);
     }
-    el.lot.appendChild(layer);
+    el.board.appendChild(layer);
     setTimeout(function () { layer.remove(); }, 1400);
   }
 
@@ -1538,12 +2311,32 @@ const DATA = /*__PUZZLES__*/;
     setLevel(S.index, { fresh: true });
   });
   el.sheet.addEventListener("click", function (e) { if (e.target === el.sheet) { closeSheet(); setLevel(S.index); } });
+  el.btnSettings.addEventListener("click", function () { openStyleSheet(); });
+  el.btnStyleClose.addEventListener("click", closeStyleSheet);
+  el.styleSheet.addEventListener("click", function (e) { if (e.target === el.styleSheet) closeStyleSheet(); });
+  Array.prototype.forEach.call(el.styles.querySelectorAll("[data-style]"), function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.dataset.style === S.theme) return;
+      applyTheme(btn.dataset.style);
+      sfx("tap");
+    });
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "z" || e.key === "Z") undo();
     else if (e.key === "r" || e.key === "R") resetBoard();
     else if (e.key === "h" || e.key === "H") hint();
-    else if (e.key === "Escape") closeSheet();
+    else if (e.key === "Escape") { closeSheet(); closeStyleSheet(); }
   });
+
+  function openStyleSheet() {
+    paintStylePicker();
+    el.styleSheet.classList.add("show");
+    el.styleSheet.setAttribute("aria-hidden", "false");
+  }
+  function closeStyleSheet() {
+    el.styleSheet.classList.remove("show");
+    el.styleSheet.setAttribute("aria-hidden", "true");
+  }
 
   function paintBgmIcon() {
     const icon = document.getElementById("bgm-icon");
@@ -1564,15 +2357,14 @@ const DATA = /*__PUZZLES__*/;
   }
 
   if (window.ResizeObserver) {
-    new ResizeObserver(function () { measure(); }).observe(el.lot);
+    new ResizeObserver(function () { resize3D(); }).observe(el.board);
   } else {
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", resize3D);
   }
-  window.addEventListener("resize", measure);
-  window.addEventListener("orientationchange", function () { setTimeout(measure, 260); });
+  window.addEventListener("resize", resize3D);
+  window.addEventListener("orientationchange", function () { setTimeout(resize3D, 260); });
 
   loadPrefs();
-  buildPockets();
   initAudio();
   paintSoundIcon();
   paintBgmIcon();
@@ -1582,9 +2374,10 @@ const DATA = /*__PUZZLES__*/;
     if (document.hidden) stopBgm();
     else if (S.bgm && bgm.unlocked) startBgm();
   });
-  measure();
   setLevel(S.index, { scroll: false });
-  requestAnimationFrame(function () { measure(); scrollChipIntoView(); });
+  init3D();
+  applyTheme(S.theme);
+  requestAnimationFrame(function () { resize3D(); scrollChipIntoView(); });
 
   /* expose a couple of helpers for automated checks (harmless in the app) */
   window.__rushhour = {
@@ -1595,6 +2388,54 @@ const DATA = /*__PUZZLES__*/;
     starsFor: starsFor,
     bfs: function () { return hintMove(S.cars); },
     solvePath: function () { return bfsSolve(S.cars); },
+    theme: function () { return S.theme; },
+    setTheme: function (key) { applyTheme(key); },
+    carScreen: carScreen,
+    /* which piece is under a page pixel (the checks use this too) */
+    hitAt: function (px, py) {
+      if (!D.raycaster || !D.camera) return null;
+      const rect = D.canvas.getBoundingClientRect();
+      D.pointer.set(((px - rect.left) / rect.width) * 2 - 1, -((py - rect.top) / rect.height) * 2 + 1);
+      D.raycaster.setFromCamera(D.pointer, D.camera);
+      const hits = D.raycaster.intersectObjects(D.pickables, true);
+      for (let i = 0; i < hits.length; i++) {
+        let node = hits[i].object;
+        while (node && node.userData && node.userData.carIndex == null) node = node.parent;
+        if (node && node.userData && node.userData.carIndex != null) return node.userData.carIndex;
+      }
+      return null;
+    },
+    /* project a point on the board to page pixels (used by the checks) */
+    project: function (x, y, z) {
+      if (!D.camera) return null;
+      const v = new THREE.Vector3(x, y, z).project(D.camera);
+      const r = D.canvas.getBoundingClientRect();
+      return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
+    },
+    canvasAverage: canvasAverage,
+    applyTheme: applyTheme,
+    ready: function () { return !!D.ready; },
+    touch: function () { wake(900); },
+    renderNow: function () { if (D.renderer) { step(nowMs()); D.renderer.render(D.scene, D.camera); } },
+    probe: function () {
+      const cam = D.camera;
+      const v = new THREE.Vector3();
+      const corners = fitCorners.map(function (c) {
+        const q = v.copy(c).project(cam);
+        return [+q.x.toFixed(3), +q.y.toFixed(3)];
+      });
+      let mnx = 9, mxx = -9, mny = 9, mxy = -9;
+      corners.forEach(function (q) {
+        mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]);
+        mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]);
+      });
+      return {
+        pos: cam.position.toArray().map(function (n) { return +n.toFixed(2); }),
+        fov: cam.fov, aspect: +cam.aspect.toFixed(3),
+        target: [TARGET.x, TARGET.y, TARGET.z],
+        box: [mnx, mxx, mny, mxy].map(function (n) { return +n.toFixed(3); })
+      };
+    },
     solveAll: function () {
       return DATA.levels.map(function (lv) {
         const cars = lv.vehicles.map(function (v) { return { id: v.id, row: v.row, col: v.col, len: v.len, dir: v.dir }; });
