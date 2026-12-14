@@ -1404,7 +1404,12 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     const roofLen = cabLen - (kind === "diecast" ? 0.22 : 0.16);
     const roofWid = W - (kind === "diecast" ? 0.26 : 0.2);
     const roofY = BODY_BOTTOM + BODY_H + cabH - 0.02;
-    const roof = new THREE.Mesh(slabGeometry(roofLen, roofWid, 0.06, 0.09, 0.012, 5), bodyMat);
+    /* the die-cast roof is painted enamel, not bare metal, so it keeps its
+     * colour from above instead of mirroring the dark room */
+    const roofMat = kind === "diecast"
+      ? mat({ color: paint, roughness: 0.38, metalness: 0.10, envMapIntensity: 0.7 })
+      : bodyMat;
+    const roof = new THREE.Mesh(slabGeometry(roofLen, roofWid, 0.06, 0.09, 0.012, 5), roofMat);
     roof.position.set(cabX - (kind === "diecast" ? 0 : 0.05), roofY, 0);
     roof.castShadow = true;
     group.add(roof);
