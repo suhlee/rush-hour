@@ -188,7 +188,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   transition:transform .12s, background .18s;
 }
 .gear:active{transform:scale(.93);}
-.gear svg{width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+.gear svg{width:20px; height:20px; display:block; fill:currentColor;}
 
 .card.settings{text-align:left; max-width:440px; padding:18px 16px 15px;}
 .card.settings h2{font-size:21px; margin:0 0 3px;}
@@ -220,14 +220,23 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 .thumb.t-wood i{background:linear-gradient(180deg,#f6e2a8,#c79a25);}
 .thumb.t-wood i:nth-child(2){background:linear-gradient(180deg,#6fd0c4,#1b6d78);}
 .thumb.t-wood i:nth-child(3){background:linear-gradient(180deg,#e0705c,#8d1a12);}
-.thumb.t-city{background:linear-gradient(160deg,#8fd08a 0%,#7d8894 44%,#5e6873 100%);}
-.thumb.t-city::after{content:""; position:absolute; inset:0; opacity:.8;
-  background:repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,.55) 9px 13px);}
+.thumb.t-city{background:linear-gradient(160deg,#6ec966 0%,#3f9a44 100%);}
+.thumb.t-city::after{content:""; position:absolute; inset:5px; border-radius:6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 6px, rgba(255,255,255,0) 6px 14px) center/100% 2px no-repeat,
+    linear-gradient(180deg,#8f98a3,#6b7480);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);}
 .thumb.t-city i{background:linear-gradient(180deg,#ff9ccb,#e0407f);}
 .thumb.t-city i:nth-child(2){background:linear-gradient(180deg,#8ce3ef,#1fa6c4);}
 .thumb.t-city i:nth-child(3){background:linear-gradient(180deg,#ffb457,#e94d2b);}
 .style .txt{min-width:0; flex:1;}
 .style .txt b{display:block; font-size:14px; font-weight:700; letter-spacing:.2px;}
+.style .txt b .tag{
+  display:inline-grid; place-items:center; width:17px; height:17px; margin-right:6px;
+  border-radius:6px; background:var(--faint); color:var(--muted);
+  font-size:10.5px; font-weight:800; font-style:normal; vertical-align:1px;
+}
+.style[aria-pressed="true"] .txt b .tag{background:var(--accent); color:var(--accent-ink);}
 .style .txt span{display:block; font-size:11px; color:var(--muted); margin-top:1px;}
 .style .tick{width:20px; height:20px; flex:none; border-radius:50%; display:grid; place-items:center;
   background:var(--faint); color:transparent; font-size:12px; font-weight:800;}
@@ -321,8 +330,8 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
     <div class="score">
       <div class="moves"><b id="hud-moves">0</b><span>/ <i id="hud-par">0</i>수</span></div>
       <div class="stars" id="hud-stars" aria-label="별점"></div>
-      <button class="gear" id="btn-settings" type="button" aria-label="보드 스타일 설정">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v2.2M12 19.2v2.2M4.35 7.3l1.9 1.1M17.75 15.6l1.9 1.1M4.35 16.7l1.9-1.1M17.75 8.4l1.9-1.1"/></svg>
+      <button class="gear" id="btn-settings" type="button" aria-label="보드 스타일 설정" title="보드 스타일">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.18 4.84L9.89 2.07L14.11 2.07L14.82 4.84A7.70 7.70 0 0 1 15.07 4.94L17.53 3.49L20.51 6.47L19.06 8.93A7.70 7.70 0 0 1 19.16 9.18L21.93 9.89L21.93 14.11L19.16 14.82A7.70 7.70 0 0 1 19.06 15.07L20.51 17.53L17.53 20.51L15.07 19.06A7.70 7.70 0 0 1 14.82 19.16L14.11 21.93L9.89 21.93L9.18 19.16A7.70 7.70 0 0 1 8.93 19.06L6.47 20.51L3.49 17.53L4.94 15.07A7.70 7.70 0 0 1 4.84 14.82L2.07 14.11L2.07 9.89L4.84 9.18A7.70 7.70 0 0 1 4.94 8.93L3.49 6.47L6.47 3.49L8.93 4.94A7.70 7.70 0 0 1 9.18 4.84Z M12.0 8.95A3.05 3.05 0 0 1 15.05 12.0A3.05 3.05 0 0 1 12.0 15.05A3.05 3.05 0 0 1 8.95 12.0A3.05 3.05 0 0 1 12.0 8.95Z"/></svg>
       </button>
     </div>
   </header>
@@ -343,8 +352,8 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
         <div class="pinfo"><span id="p-stars">별 0 / 108</span><span id="p-done">0 / 36 레벨</span></div>
       </div>
       <div class="boardwrap">
-        <div class="board" id="board" role="application" aria-label="러시아워 3D 보드">
-          <div class="glfail" id="glfail" aria-live="polite"><div><b>3D를 열 수 없어요</b><span>이 기기에서는 WebGL을 쓸 수 없어요.</span></div></div>
+        <div class="board" id="board" role="application" aria-label="러시아워 보드">
+          <div class="glfail" id="glfail" aria-live="polite"><div><b>보드를 그릴 수 없어요</b><span>이 기기에서는 화면을 열 수 없어요.</span></div></div>
         </div>
       </div>
     </div>
@@ -395,17 +404,17 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
     <div class="styles" id="styles">
       <button class="style" type="button" data-style="plastic" aria-pressed="true">
         <span class="thumb t-plastic" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="txt"><b>🅰️ 사출 플라스틱</b><span>회색 ABS 트레이 · 광택 플라스틱 미니어처</span></span>
+        <span class="txt"><b><i class="tag">A</i>사출 플라스틱</b><span>회색 ABS 트레이 · 광택 플라스틱 미니어처</span></span>
         <span class="tick" aria-hidden="true">✓</span>
       </button>
       <button class="style" type="button" data-style="wood" aria-pressed="false">
         <span class="thumb t-wood" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="txt"><b>🅱️ 원목 &amp; 에나멜</b><span>호두나무 트레이 · 메탈릭 에나멜 클래식카</span></span>
+        <span class="txt"><b><i class="tag">B</i>원목 &amp; 에나멜</b><span>호두나무 트레이 · 메탈릭 에나멜 클래식카</span></span>
         <span class="tick" aria-hidden="true">✓</span>
       </button>
       <button class="style" type="button" data-style="city" aria-pressed="false">
         <span class="thumb t-city" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="txt"><b>🅾️ 토이 시티</b><span>초록 연석 · 파스텔 블록 장난감 차</span></span>
+        <span class="txt"><b><i class="tag">C</i>토이 시티</b><span>초록 연석 · 파스텔 블록 장난감 차</span></span>
         <span class="tick" aria-hidden="true">✓</span>
       </button>
     </div>
@@ -895,7 +904,9 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     renderer: null, scene: null, camera: null, world: null, carLayer: null,
     pickables: [], geo: new Map(), mats: [], textures: [],
     raf: 0, until: 0, ready: false, env: null, gate: null, glow: null,
-    hint: null, lights: null, shadowCatcher: null, failed: false
+    hint: null, lights: null, shadowCatcher: null, failed: false,
+    /* what this device's WebGL context can actually do, decided at boot */
+    glTier: 0, envOK: true, shadows: true, tone: true
   };
   const view = { az: 0.30, el: 0.94, azT: 0.30, elT: 0.94, home: { az: 0.30, el: 0.94 } };
   const TARGET = { x: 3.15, y: 0.05, z: 3.0 };
@@ -1418,6 +1429,15 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   }
 
   function buildCars() {
+    if (FLAT.on) {
+      S.cars.forEach(function (car) {
+        const b = carBase(car);
+        car.fx = b.x; car.fz = b.z;
+        car.anim = null; car.shake = null; car.shakeK = 0; car.escape = null; car.hidden = false;
+      });
+      FLAT.wake(80);
+      return;
+    }
     if (!D.carLayer) return;
     while (D.carLayer.children.length) D.carLayer.remove(D.carLayer.children[0]);
     D.pickables = [];
@@ -1452,6 +1472,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     const tex = new THREE.CanvasTexture(canvas);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.encoding = THREE.sRGBEncoding;
+    if (typeof THREE.PMREMGenerator !== "function") { tex.dispose(); throw new Error("no PMREM"); }
     if (!D.pmrem) D.pmrem = new THREE.PMREMGenerator(D.renderer);
     const rt = D.pmrem.fromEquirectangular(tex);
     tex.dispose();
@@ -1462,14 +1483,18 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
 
   function buildLights(t) {
     const group = new THREE.Group();
-    const hemi = new THREE.HemisphereLight(t.hemi.sky, t.hemi.ground, t.hemi.power);
+    /* without an environment map the ambient light has to carry the room */
+    const hemiPower = D.envOK ? t.hemi.power : Math.min(1.2, t.hemi.power * 2.2);
+    const hemi = new THREE.HemisphereLight(t.hemi.sky, t.hemi.ground, hemiPower);
     group.add(hemi);
 
     const key = new THREE.DirectionalLight(t.keyLight.color, t.keyLight.power);
     key.position.set(t.keyLight.pos[0], t.keyLight.pos[1], t.keyLight.pos[2]);
     key.target.position.set(3.2, 0, 3.0);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.castShadow = D.shadows !== false;
+    /* 1024 is enough for a phone-sized tray and leaves an iPhone WebView the
+     * memory it needs to keep the context alive */
+    key.shadow.mapSize.set(1024, 1024);
     const s = 6.6;
     key.shadow.camera.left = -s; key.shadow.camera.right = s;
     key.shadow.camera.top = s; key.shadow.camera.bottom = -s;
@@ -1516,8 +1541,19 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     const world = new THREE.Group();
     D.world = world;
     D.scene.add(world);
-    D.scene.environment = environmentMap(t);
-    D.renderer.toneMappingExposure = t.exposure;
+    if (D.envOK) {
+      try {
+        D.scene.environment = environmentMap(t);
+      } catch (e) {
+        /* a device that will not build a PMREM cube map still plays: the
+         * hemisphere and directional lights light the board on their own */
+        D.envOK = false;
+        D.scene.environment = null;
+      }
+    }
+    if (D.tone) {
+      try { D.renderer.toneMappingExposure = t.exposure; } catch (e) {}
+    }
 
     const lights = buildLights(t);
     world.add(lights);
@@ -1573,12 +1609,20 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   }
 
   /* ---------- camera ---------- */
-  const fitCorners = [
-    new THREE.Vector3(-0.68, -0.6, -0.68), new THREE.Vector3(7.9, -0.6, -0.68),
-    new THREE.Vector3(-0.68, 0.72, -0.68), new THREE.Vector3(7.9, 0.72, -0.68),
-    new THREE.Vector3(-0.68, -0.6, 6.68), new THREE.Vector3(7.9, -0.6, 6.68),
-    new THREE.Vector3(-0.68, 0.72, 6.68), new THREE.Vector3(7.9, 0.72, 6.68)
-  ];
+  /* built on first use: a page without the 3D library must still run, because
+   * the 2.5D board below does not need three.js at all */
+  let fitCornersCache = null;
+  function fitCorners() {
+    if (!fitCornersCache) {
+      fitCornersCache = [
+        new THREE.Vector3(-0.68, -0.6, -0.68), new THREE.Vector3(7.9, -0.6, -0.68),
+        new THREE.Vector3(-0.68, 0.72, -0.68), new THREE.Vector3(7.9, 0.72, -0.68),
+        new THREE.Vector3(-0.68, -0.6, 6.68), new THREE.Vector3(7.9, -0.6, 6.68),
+        new THREE.Vector3(-0.68, 0.72, 6.68), new THREE.Vector3(7.9, 0.72, 6.68)
+      ];
+    }
+    return fitCornersCache;
+  }
 
   function placeCamera() {
     const cam = D.camera;
@@ -1594,8 +1638,9 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       cam.lookAt(target);
       cam.updateMatrixWorld(true);
       let minx = 9, maxx = -9, miny = 9, maxy = -9;
-      for (let k = 0; k < fitCorners.length; k++) {
-        v.copy(fitCorners[k]).project(cam);
+      const corners = fitCorners();
+      for (let k = 0; k < corners.length; k++) {
+        v.copy(corners[k]).project(cam);
         if (v.x < minx) minx = v.x;
         if (v.x > maxx) maxx = v.x;
         if (v.y < miny) miny = v.y;
@@ -1618,6 +1663,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
 
   /* ---------- animation ---------- */
   function wake(ms) {
+    if (FLAT.on) { FLAT.wake(ms); return; }
     D.until = Math.max(D.until, nowMs() + (ms == null ? 320 : ms));
     if (!D.raf && D.renderer) loop();
   }
@@ -1702,10 +1748,797 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
 
   /* ---------- boot, resize, style switching ---------- */
 
+  /* ======================================================================
+   *  The 2.5D board — the same game, painted with Canvas2D.
+   *
+   *  A WebView that will not hand the page a WebGL context still has a 2D
+   *  canvas, so the game never stops at an error screen.  The tray and the
+   *  pieces are projected through the same camera as the 3D scene and
+   *  painted back to front, so the flat board answers exactly the questions
+   *  the 3D board answers — where a piece is on screen, which piece is under
+   *  a finger, where a drag lands — and every rule above (drag, tap, honk,
+   *  hint, escape, win, undo, styles, sound) runs unchanged.  All three
+   *  board styles are drawn here too, from the same colour tables.
+   * ====================================================================== */
+
+  const FLAT_STYLE = {
+    plastic: {
+      stage: ["#2b3a55", "#121b2b", "#05080e"],
+      glow: "rgba(255,176,55,.20)",
+      plate: 0x9aa5b3, tray: 0xcbd2dd, floor: 0xb9c3d0,
+      groove: "rgba(26,36,50,.16)",
+      mark: "rgba(255,176,45,.55)", mark2: "rgba(255,200,80,.92)",
+      mouth: 0x1b212b, light: "#ffc247", brass: 0xe8cf8e,
+      boom: [0xffd24a, 0x241d09], post: 0x3a4049,
+      cone: 0xff7a2e, sign: 0xfdfefe, signArrow: 0x2b7a37, kerb: 0x4f8f45,
+      shadow: 0.26, gloss: 0.20, edge: "rgba(18,28,42,.22)",
+      stripe: 0xffffff, glass: 0x3c6b93, shine: "rgba(255,255,255,.30)",
+      lane: "chevron"
+    },
+    wood: {
+      stage: ["#4c3120", "#251509", "#0a0603"],
+      glow: "rgba(255,183,92,.22)",
+      plate: 0x5a3718, tray: 0x6b4222, floor: 0xdcb87f,
+      groove: "rgba(96,58,16,.20)",
+      mark: "rgba(126,82,30,.18)", mark2: "rgba(255,246,222,.55)",
+      mouth: 0x3a2410, light: "#f4dda0", brass: 0xf2d489,
+      boom: [0xe8d9a8, 0x2a1c0a], post: 0x4a3018,
+      cone: 0xd9662e, sign: 0xfdf6e6, signArrow: 0x2b7a37, kerb: 0x7d4d22,
+      shadow: 0.30, gloss: 0.12, edge: "rgba(58,32,10,.30)",
+      stripe: 0xfff7d6, glass: 0x40525f, shine: "rgba(255,240,210,.26)",
+      lane: "grain"
+    },
+    city: {
+      stage: ["#d4edf9", "#a3d2e8", "#79b3cd"],
+      glow: "rgba(255,255,255,.30)",
+      plate: 0x8b929b, tray: 0x63b95c, floor: 0x747d88,
+      groove: "rgba(238,244,250,.20)",
+      mark: "rgba(255,255,255,.55)", mark2: "rgba(255,255,255,.92)",
+      mouth: 0x2b3a3f, light: "#ffffff", brass: 0xf2d489,
+      boom: [0xffcc2f, 0x2a2a2a], post: 0x4f8f45,
+      cone: 0xff7a2e, sign: 0xfdfefe, signArrow: 0x2b7a37, kerb: 0x63b95c,
+      shadow: 0.28, gloss: 0.0, edge: "rgba(40,52,66,.20)",
+      stripe: 0xffffff, glass: 0x5b8098, shine: "rgba(255,255,255,.22)",
+      lane: "road"
+    }
+  };
+
+  const FLAT = {
+    on: false, canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+    eye: [0, 0, 0], bx: [1, 0, 0], by: [0, 1, 0], bz: [0, 0, 1],
+    fov: 31, aspect: 1, until: 0, raf: 0,
+    hint: null, ring: null, gate: 0, gateLit: false, glowUntil: 0
+  };
+
+  const LIGHT_DIR = norm3([-0.40, 0.88, 0.26]);
+
+  function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function norm3(v) {
+    const n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / n, v[1] / n, v[2] / n];
+  }
+
+  function rgbOf(value) {
+    if (typeof value === "string") return value;
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  }
+
+  /* one shade per face normal, so the board reads as a lit object */
+  function shadeColor(value, n) {
+    const c = rgbOf(value);
+    if (typeof c === "string") return c;
+    const lam = Math.max(0, n[0] * LIGHT_DIR[0] + n[1] * LIGHT_DIR[1] + n[2] * LIGHT_DIR[2]);
+    const k = 0.54 + 0.62 * lam;
+    return "rgb(" +
+      Math.min(255, Math.round(c[0] * k)) + "," +
+      Math.min(255, Math.round(c[1] * k)) + "," +
+      Math.min(255, Math.round(c[2] * k)) + ")";
+  }
+
+  /* ---------- projection: the same camera the 3D tray is seen through ---------- */
+  function ndcAt(eye, bx, by, bz, x, y, z) {
+    const dx = x - eye[0], dy = y - eye[1], dz = z - eye[2];
+    const cx = dx * bx[0] + dy * bx[1] + dz * bx[2];
+    const cy = dx * by[0] + dy * by[1] + dz * by[2];
+    const cz = dx * bz[0] + dy * bz[1] + dz * bz[2];
+    const depth = -cz;
+    if (depth < 0.05) return null;
+    const f = 1 / Math.tan(FLAT.fov * Math.PI / 360);
+    return [(cx / depth) * f / FLAT.aspect, (cy / depth) * f, depth];
+  }
+
+  function flatProject(x, y, z) {
+    const n = ndcAt(FLAT.eye, FLAT.bx, FLAT.by, FLAT.bz, x, y, z);
+    if (!n) return null;
+    return [(n[0] * 0.5 + 0.5) * FLAT.w, (-n[1] * 0.5 + 0.5) * FLAT.h, n[2]];
+  }
+
+  /* the camera leans with the finger exactly like the 3D one, and is fitted
+   * to the same eight corners of the tray */
+  const FLAT_CORNERS = [
+    [-0.68, -0.6, -0.68], [7.9, -0.6, -0.68], [-0.68, 0.72, -0.68], [7.9, 0.72, -0.68],
+    [-0.68, -0.6, 6.68], [7.9, -0.6, 6.68], [-0.68, 0.72, 6.68], [7.9, 0.72, 6.68]
+  ];
+
+  function flatPlaceCamera() {
+    const ce = Math.cos(view.el);
+    const dir = [Math.sin(view.az) * ce, Math.sin(view.el), Math.cos(view.az) * ce];
+    let tx = 3.55, ty = 0.1, tz = 3.0;
+    let dist = 20;
+    const half = Math.tan(FLAT.fov * Math.PI / 360);
+    for (let i = 0; i < 14; i++) {
+      const eye = [tx + dir[0] * dist, ty + dir[1] * dist, tz + dir[2] * dist];
+      const bx = norm3(cross3([0, 1, 0], dir));
+      const by = cross3(dir, bx);
+      let mnx = 9, mxx = -9, mny = 9, mxy = -9;
+      for (let k = 0; k < FLAT_CORNERS.length; k++) {
+        const c = FLAT_CORNERS[k];
+        const n = ndcAt(eye, bx, by, dir, c[0], c[1], c[2]);
+        if (!n) continue;
+        if (n[0] < mnx) mnx = n[0];
+        if (n[0] > mxx) mxx = n[0];
+        if (n[1] < mny) mny = n[1];
+        if (n[1] > mxy) mxy = n[1];
+      }
+      const m = Math.max(Math.abs(mnx), Math.abs(mxx), Math.abs(mny), Math.abs(mxy));
+      if (!isFinite(m) || m <= 0) break;
+      dist *= Math.pow(m / 0.95, 0.9);
+      const cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2;
+      const halfH = half * dist, halfW = halfH * FLAT.aspect;
+      tx += bx[0] * cx * halfW + by[0] * cy * halfH;
+      ty += bx[1] * cx * halfW + by[1] * cy * halfH;
+      tz += bx[2] * cx * halfW + by[2] * cy * halfH;
+    }
+    FLAT.eye = [tx + dir[0] * dist, ty + dir[1] * dist, tz + dir[2] * dist];
+    FLAT.bz = dir;
+    FLAT.bx = norm3(cross3([0, 1, 0], dir));
+    FLAT.by = cross3(dir, FLAT.bx);
+    TARGET.x = tx; TARGET.y = ty; TARGET.z = tz;
+  }
+
+  /* a finger at (px, py) becomes the point of the y = 0.3 plane under it —
+   * the same plane the 3D drag runs on */
+  function flatUnproject(px, py) {
+    const f = 1 / Math.tan(FLAT.fov * Math.PI / 360);
+    const ndcX = (px / FLAT.w) * 2 - 1;
+    const ndcY = 1 - (py / FLAT.h) * 2;
+    const camX = ndcX * FLAT.aspect / f, camY = ndcY / f;
+    const d = norm3([
+      FLAT.bx[0] * camX + FLAT.by[0] * camY - FLAT.bz[0],
+      FLAT.bx[1] * camX + FLAT.by[1] * camY - FLAT.bz[1],
+      FLAT.bx[2] * camX + FLAT.by[2] * camY - FLAT.bz[2]
+    ]);
+    if (Math.abs(d[1]) < 1e-4) return null;
+    const t = (0.3 - FLAT.eye[1]) / d[1];
+    if (t <= 0) return null;
+    return { x: FLAT.eye[0] + d[0] * t, z: FLAT.eye[2] + d[2] * t };
+  }
+
+  /* ---------- faces: a box, a quad, and the painter ---------- */
+  function flatPushFace(list, pts3, color, opts) {
+    const pts = [];
+    let depth = 0;
+    for (let i = 0; i < pts3.length; i++) {
+      const p = flatProject(pts3[i][0], pts3[i][1], pts3[i][2]);
+      if (!p) return;
+      pts.push([p[0], p[1]]);
+      depth += p[2];
+    }
+    depth /= pts3.length;
+    list.push({
+      d: depth + ((opts && opts.bias) || 0),
+      pts: pts,
+      color: color,
+      alpha: opts && opts.alpha != null ? opts.alpha : 1,
+      stroke: opts && opts.stroke
+    });
+  }
+
+  /* a moulded box standing on y = bottom, with only its lit sides drawn */
+  function flatBox(list, cx, bottom, cz, w, h, d, color, opts) {
+    const x0 = cx - w / 2, x1 = cx + w / 2;
+    const y0 = bottom, y1 = bottom + h;
+    const z0 = cz - d / 2, z1 = cz + d / 2;
+    const ctr = [cx, (y0 + y1) / 2, cz];
+    const toEye = [FLAT.eye[0] - ctr[0], FLAT.eye[1] - ctr[1], FLAT.eye[2] - ctr[2]];
+    const sides = [
+      { n: [0, 1, 0], p: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]] },
+      { n: [1, 0, 0], p: [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]] },
+      { n: [-1, 0, 0], p: [[x0, y0, z1], [x0, y0, z0], [x0, y1, z0], [x0, y1, z1]] },
+      { n: [0, 0, 1], p: [[x1, y0, z1], [x0, y0, z1], [x0, y1, z1], [x1, y1, z1]] },
+      { n: [0, 0, -1], p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]] }
+    ];
+    for (let i = 0; i < sides.length; i++) {
+      if (dot3(sides[i].n, toEye) <= 0.0001) continue;
+      const o = { bias: opts && opts.bias, alpha: opts && opts.alpha };
+      if (opts && opts.stroke && sides[i].n[1] === 1) o.stroke = opts.stroke;
+      flatPushFace(list, sides[i].p, shadeColor(color, sides[i].n), o);
+    }
+  }
+
+  function paintFaces(g, list, sorted) {
+    if (sorted) list.sort(function (a, b) { return b.d - a.d; });
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      if (!f.pts.length) continue;
+      g.beginPath();
+      g.moveTo(f.pts[0][0], f.pts[0][1]);
+      for (let k = 1; k < f.pts.length; k++) g.lineTo(f.pts[k][0], f.pts[k][1]);
+      g.closePath();
+      if (f.alpha !== 1) g.globalAlpha = f.alpha;
+      g.fillStyle = f.color;
+      g.fill();
+      /* a hairline in the same colour closes the seams between faces */
+      g.strokeStyle = f.stroke || f.color;
+      g.lineWidth = f.stroke ? 1 : 0.7;
+      g.lineJoin = "round";
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+  }
+
+  function flatLine(g, a, b) {
+    const p = flatProject(a[0], a[1], a[2]);
+    const q = flatProject(b[0], b[1], b[2]);
+    if (!p || !q) return;
+    g.beginPath();
+    g.moveTo(p[0], p[1]);
+    g.lineTo(q[0], q[1]);
+    g.stroke();
+  }
+
+  /* ---------- the tray, its markings and its exit, per style ---------- */
+  function paintTrayFloor(g, stl) {
+    /* the grooves between the 36 pockets */
+    g.strokeStyle = stl.groove;
+    g.lineWidth = Math.max(1, FLAT.w / 380);
+    for (let k = 1; k < SIZE; k++) {
+      flatLine(g, [k, 0.004, 0], [k, 0.004, SIZE]);
+      flatLine(g, [0, 0.004, k], [SIZE, 0.004, k]);
+    }
+
+    /* the tray's mould has a soft fall-off towards its edges */
+    const mid = flatProject(3, 0, 3), corner = flatProject(0, 0, 0);
+    if (mid && corner) {
+      const rad = Math.sqrt(Math.pow(corner[0] - mid[0], 2) + Math.pow(corner[1] - mid[1], 2)) * 1.5;
+      const vg = g.createRadialGradient(mid[0], mid[1], rad * 0.30, mid[0], mid[1], rad);
+      vg.addColorStop(0, "rgba(255,255,255,.06)");
+      vg.addColorStop(1, "rgba(0,0,0,.14)");
+      g.fillStyle = vg;
+      g.fillRect(0, 0, FLAT.w, FLAT.h);
+    }
+
+    if (stl.lane === "chevron") {
+      /* amber chevrons running at the exit slot */
+      g.strokeStyle = stl.mark2;
+      g.lineWidth = Math.max(1.6, FLAT.w / 210);
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      for (let i = 0; i < 5; i++) {
+        const x = 3.62 + i * 0.52;
+        const a = flatProject(x, 0.006, EXIT_ROW + 0.22);
+        const b = flatProject(x + 0.24, 0.006, EXIT_ROW + 0.5);
+        const c = flatProject(x, 0.006, EXIT_ROW + 0.78);
+        if (!a || !b || !c) continue;
+        g.beginPath();
+        g.moveTo(a[0], a[1]);
+        g.lineTo(b[0], b[1]);
+        g.lineTo(c[0], c[1]);
+        g.stroke();
+      }
+    } else if (stl.lane === "road") {
+      /* lane dashes on every cell, a crosswalk, and the arrow at the slot */
+      g.strokeStyle = stl.mark;
+      g.lineWidth = Math.max(1.4, FLAT.w / 240);
+      g.setLineDash([Math.max(3, FLAT.w / 90), Math.max(4, FLAT.w / 70)]);
+      for (let r = 0; r < SIZE; r++) flatLine(g, [0, 0.006, r + 0.5], [SIZE, 0.006, r + 0.5]);
+      for (let c = 0; c < SIZE; c++) flatLine(g, [c + 0.5, 0.006, 0], [c + 0.5, 0.006, SIZE]);
+      g.setLineDash([]);
+      const marks = [];
+      for (let i = 0; i < 5; i++) {
+        flatPushFace(marks, [
+          [2.16 + i * 0.15, 0.007, 4.14], [2.23 + i * 0.15, 0.007, 4.14],
+          [2.23 + i * 0.15, 0.007, 4.86], [2.16 + i * 0.15, 0.007, 4.86]
+        ], stl.mark2);
+      }
+      /* the painted arrow that points at the exit slot */
+      const az = EXIT_ROW + 0.5;
+      flatPushFace(marks, [
+        [4.60, 0.007, az - 0.34], [5.22, 0.007, az - 0.34], [5.22, 0.007, az - 0.14],
+        [5.70, 0.007, az], [5.22, 0.007, az + 0.14], [5.22, 0.007, az + 0.34],
+        [4.60, 0.007, az + 0.34], [4.60, 0.007, az + 0.14], [5.12, 0.007, az + 0.14],
+        [5.12, 0.007, az - 0.14], [4.60, 0.007, az - 0.14]
+      ], stl.mark2);
+      paintFaces(g, marks, false);
+    } else {
+      /* walnut: long grain running the length of the tray */
+      const rnd = makeRand(37);
+      g.strokeStyle = stl.mark;
+      g.lineWidth = Math.max(1, FLAT.w / 500);
+      for (let i = 0; i < 16; i++) {
+        const z = rnd() * SIZE;
+        const a = flatProject(0, 0.005, z);
+        const b = flatProject(SIZE * 0.5, 0.005, z + (rnd() - 0.5) * 0.5);
+        const c = flatProject(SIZE, 0.005, z + (rnd() - 0.5) * 0.5);
+        if (!a || !b || !c) continue;
+        g.beginPath();
+        g.moveTo(a[0], a[1]);
+        g.quadraticCurveTo(b[0], b[1], c[0], c[1]);
+        g.stroke();
+      }
+    }
+  }
+
+  function paintTrayFaces(faces, stl, t) {
+    const RIM_H = 0.5;
+    function bar(w, d, x, z) {
+      flatBox(faces, x, -0.2, z, w, RIM_H, d, stl.tray, { stroke: null });
+    }
+    bar(0.62, 7.5, -0.31, 3.0);
+    bar(7.5, 0.62, 3.0, -0.31);
+    bar(7.5, 0.62, 3.0, 6.31);
+    bar(0.62, 2.75, 6.31, EXIT_ROW - 1.375);
+    bar(0.62, 3.75, 6.31, EXIT_ROW + 1 + 1.875);
+
+    /* the ramp through the slot and the shelf outside it */
+    flatBox(faces, 6.28, -0.1, EXIT_ROW + 0.5, 0.78, 0.2, 1.0, stl.floor);
+    flatBox(faces, 7.15, -0.17, EXIT_ROW + 0.5, 1.06, 0.34, 1.32, stl.plate);
+
+    if (t.exit === "brass") {
+      flatBox(faces, 7.2, 0.0, EXIT_ROW + 0.5, 0.95, 0.09, 1.05, stl.brass, { stroke: "rgba(90,60,12,.55)" });
+    } else if (t.exit === "arrow") {
+      flatBox(faces, 7.66, 0.0, EXIT_ROW + 0.5, 0.22, 0.22, 1.3, stl.kerb);
+      /* two little cones */
+      [EXIT_ROW + 0.14, EXIT_ROW + 0.86].forEach(function (z) {
+        flatPushFace(faces, [
+          [7.42 - 0.1, 0.02, z], [7.42 + 0.1, 0.02, z], [7.42, 0.33, z]
+        ], stl.cone);
+        flatPushFace(faces, [
+          [7.42 - 0.07, 0.14, z], [7.42 + 0.07, 0.14, z],
+          [7.42 + 0.05, 0.2, z], [7.42 - 0.05, 0.2, z]
+        ], "rgba(253,246,236,.9)");
+      });
+      /* the sign on its posts, and a green arrow on it */
+      flatBox(faces, 7.5, 0.0, EXIT_ROW + 0.34, 0.05, 0.36, 0.05, stl.sign);
+      flatBox(faces, 7.5, 0.0, EXIT_ROW + 0.66, 0.05, 0.36, 0.05, stl.sign);
+      flatBox(faces, 7.5, 0.34, EXIT_ROW + 0.5, 0.09, 0.42, 0.62, stl.sign);
+      flatPushFace(faces, [
+        [7.44, 0.45, EXIT_ROW + 0.5], [7.44, 0.45, EXIT_ROW + 0.66],
+        [7.38, 0.55, EXIT_ROW + 0.66], [7.44, 0.55, EXIT_ROW + 0.66],
+        [7.44, 0.55, EXIT_ROW + 0.74], [7.44, 0.65, EXIT_ROW + 0.5],
+        [7.44, 0.65, EXIT_ROW + 0.34], [7.44, 0.55, EXIT_ROW + 0.34]
+      ], stl.signArrow);
+    } else {
+      /* the moulded slot's mouth, lit from inside */
+      flatBox(faces, 7.6, -0.16, EXIT_ROW + 0.5, 0.12, 0.42, 1.1, stl.mouth);
+      flatBox(faces, 7.53, -0.01, EXIT_ROW + 0.5, 0.02, 0.26, 0.9, stl.light);
+    }
+
+    /* the barrier: five striped segments on a post, lifting when the lane
+     * is clear */
+    const px = 6.44, py = 0.34, pz = EXIT_ROW + 0.88;
+    flatBox(faces, px, 0.0, pz, 0.09, 0.4, 0.09, stl.post);
+    const th = -FLAT.gate * 1.35;
+    const cs = Math.cos(th), sn = Math.sin(th);
+    for (let i = 0; i < 5; i++) {
+      const z0 = -0.02 - i * 0.15, z1 = z0 - 0.13;
+      const y0 = -z0 * sn, zz0 = pz + z0 * cs;
+      const y1 = -z1 * sn, zz1 = pz + z1 * cs;
+      flatPushFace(faces, [
+        [px - 0.028, py + y0, zz0], [px + 0.028, py + y0, zz0],
+        [px + 0.028, py + y1, zz1], [px - 0.028, py + y1, zz1]
+      ], i % 2 ? stl.boom[1] : stl.boom[0]);
+    }
+  }
+
+  /* ---------- the pieces ---------- */
+  function carDepth(car) {
+    const p = flatProject(car.fx, 0.3, car.fz);
+    return p ? p[2] : 0;
+  }
+
+  function paintFlatCar(faces, car, t, stl) {
+    if (car.hidden) return;
+    const L = car.len === 3 ? 2.86 : 1.86;
+    const W = 0.8;
+    const truck = car.len === 3;
+    const horiz = car.dir === "H";
+    const ax = horiz ? L : W;            /* footprint along x */
+    const az = horiz ? W : L;            /* footprint along z */
+    const paint = t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate;
+    const rock = car.shakeK ? Math.sin(car.shakeK * Math.PI * 7) * (1 - car.shakeK) * 0.1 : 0;
+    const cx = car.fx + (horiz ? 0 : rock);
+    const cz = car.fz + (horiz ? rock : 0);
+    const edge = stl.edge;
+
+    function across(s, inset) { return s * (W / 2 - (inset == null ? 0.03 : inset)); }
+
+    /* wheels, standing a hair proud of the body's sides */
+    const axles = truck ? [L * 0.30, -L * 0.20, -L * 0.36] : [L * 0.29, -L * 0.29];
+    axles.forEach(function (off) {
+      [-1, 1].forEach(function (s) {
+        const wx = cx + (horiz ? off : across(s));
+        const wz = cz + (horiz ? across(s) : off);
+        flatBox(faces, wx, 0.015, wz, horiz ? 0.26 : 0.1, 0.2, horiz ? 0.1 : 0.26, 0x15191f);
+      });
+    });
+    /* tyres and the shadowed underbody */
+    flatBox(faces, cx, 0.03, cz, ax * 0.95, 0.12, az * 0.9, 0x14181f);
+    /* the moulded body */
+    flatBox(faces, cx, 0.13, cz, ax, 0.3, az, paint, { stroke: edge });
+
+    /* cabin, then the body-coloured roof that overhangs it */
+    const cabLen = truck ? L * 0.3 : L * 0.46;
+    const cabOff = truck ? L / 2 - cabLen / 2 - 0.06 : L * 0.03;
+    const cabCx = cx + (horiz ? cabOff : 0);
+    const cabCz = cz + (horiz ? 0 : cabOff);
+    flatBox(faces, cabCx, 0.43, cabCz, horiz ? cabLen : W - 0.24, 0.22, horiz ? W - 0.24 : cabLen, stl.glass);
+    flatBox(faces, cabCx + (horiz ? -0.05 : 0), 0.65, cabCz + (horiz ? 0 : -0.05),
+      horiz ? cabLen - 0.16 : W - 0.2, 0.055, horiz ? W - 0.2 : cabLen - 0.16, paint);
+
+    /* a truck's cargo bed: a moulded box behind the cab */
+    if (truck) {
+      const bedOff = -L * 0.16;
+      flatBox(faces, cx + (horiz ? bedOff : 0), 0.43, cz + (horiz ? 0 : bedOff),
+        horiz ? L * 0.62 : W - 0.04, 0.19, horiz ? W - 0.04 : L * 0.62, paint, { stroke: edge });
+    }
+
+    /* the windscreen catches the light, which is what makes glass look like
+     * glass in a picture this small */
+    const shineY0 = 0.465, shineY1 = 0.615, shineW = 0.19;
+    if (horiz) {
+      flatPushFace(faces, [
+        [cabCx + cabLen / 2 + 0.004, shineY0, cabCz - shineW * 0.8],
+        [cabCx + cabLen / 2 + 0.004, shineY0, cabCz + shineW * 0.8],
+        [cabCx + cabLen / 2 + 0.004, shineY1, cabCz + shineW * 0.8],
+        [cabCx + cabLen / 2 + 0.004, shineY1, cabCz - shineW * 0.8]
+      ], stl.shine, { bias: -0.24 });
+    } else {
+      flatPushFace(faces, [
+        [cabCx - shineW * 0.8, shineY0, cabCz + cabLen / 2 + 0.004],
+        [cabCx + shineW * 0.8, shineY0, cabCz + cabLen / 2 + 0.004],
+        [cabCx + shineW * 0.8, shineY1, cabCz + cabLen / 2 + 0.004],
+        [cabCx - shineW * 0.8, shineY1, cabCz + cabLen / 2 + 0.004]
+      ], stl.shine, { bias: -0.24 });
+    }
+
+    /* lamps: the two ends point the way the car can go */
+    const fy = 0.28;
+    [-1, 1].forEach(function (s) {
+      const side = across(s, 0.19);
+      if (horiz) {
+        const xf = cx + ax / 2 + 0.004, xb = cx - ax / 2 - 0.004;
+        flatPushFace(faces, [
+          [xf, fy - 0.045, cz + side - 0.075], [xf, fy - 0.045, cz + side + 0.075],
+          [xf, fy + 0.045, cz + side + 0.075], [xf, fy + 0.045, cz + side - 0.075]
+        ], 0xfff0c4, { bias: -0.22 });
+        flatPushFace(faces, [
+          [xb, fy - 0.045, cz + side - 0.075], [xb, fy - 0.045, cz + side + 0.075],
+          [xb, fy + 0.045, cz + side + 0.075], [xb, fy + 0.045, cz + side - 0.075]
+        ], 0xe23422, { bias: -0.22 });
+      } else {
+        const zf = cz + az / 2 + 0.004, zb = cz - az / 2 - 0.004;
+        flatPushFace(faces, [
+          [cx + side - 0.075, fy - 0.045, zf], [cx + side + 0.075, fy - 0.045, zf],
+          [cx + side + 0.075, fy + 0.045, zf], [cx + side - 0.075, fy + 0.045, zf]
+        ], 0xfff0c4, { bias: -0.22 });
+        flatPushFace(faces, [
+          [cx + side - 0.075, fy - 0.045, zb], [cx + side + 0.075, fy - 0.045, zb],
+          [cx + side + 0.075, fy + 0.045, zb], [cx + side - 0.075, fy + 0.045, zb]
+        ], 0xe23422, { bias: -0.22 });
+      }
+    });
+
+    /* the red hero wears its stripes on the roof */
+    if (car.id === HERO) {
+      [-0.09, 0.09].forEach(function (off) {
+        if (horiz) {
+          flatPushFace(faces, [
+            [cx - L * 0.31, 0.712, cz + off - 0.037], [cx + L * 0.31, 0.712, cz + off - 0.037],
+            [cx + L * 0.31, 0.712, cz + off + 0.037], [cx - L * 0.31, 0.712, cz + off + 0.037]
+          ], stl.stripe, { bias: -0.18 });
+        } else {
+          flatPushFace(faces, [
+            [cx + off - 0.037, 0.712, cz - L * 0.31], [cx + off + 0.037, 0.712, cz - L * 0.31],
+            [cx + off + 0.037, 0.712, cz + L * 0.31], [cx + off - 0.037, 0.712, cz + L * 0.31]
+          ], stl.stripe, { bias: -0.18 });
+        }
+      });
+    }
+
+    /* the sheen along the bonnet that tells a glossy toy from a matte one */
+    if (stl.gloss > 0) {
+      const a = "rgba(255,255,255," + stl.gloss.toFixed(2) + ")";
+      if (horiz) {
+        flatPushFace(faces, [
+          [cx - ax * 0.14, 0.434, cz - az * 0.34], [cx + ax * 0.16, 0.434, cz - az * 0.34],
+          [cx + ax * 0.16, 0.434, cz + az * 0.06], [cx - ax * 0.14, 0.434, cz + az * 0.06]
+        ], a, { bias: -0.16 });
+      } else {
+        flatPushFace(faces, [
+          [cx - ax * 0.34, 0.434, cz - az * 0.14], [cx + ax * 0.06, 0.434, cz - az * 0.14],
+          [cx + ax * 0.06, 0.434, cz + az * 0.16], [cx - ax * 0.34, 0.434, cz + az * 0.16]
+        ], a, { bias: -0.16 });
+      }
+    }
+  }
+
+  function paintCarShadows(g, stl) {
+    const list = [];
+    S.cars.forEach(function (car) {
+      if (car.hidden) return;
+      const L = car.len === 3 ? 2.86 : 1.86;
+      const horiz = car.dir === "H";
+      const hx = (horiz ? L : 0.8) / 2 + 0.06, hz = (horiz ? 0.8 : L) / 2 + 0.06;
+      const ox = 0.07, oz = 0.07;
+      flatPushFace(list, [
+        [car.fx - hx + ox, 0.002, car.fz - hz + oz], [car.fx + hx + ox, 0.002, car.fz - hz + oz],
+        [car.fx + hx + ox, 0.002, car.fz + hz + oz], [car.fx - hx + ox, 0.002, car.fz + hz + oz]
+      ], "rgba(6,10,18," + stl.shadow.toFixed(2) + ")");
+    });
+    paintFaces(g, list, false);
+  }
+
+  /* ---------- one frame ---------- */
+  function flatDraw() {
+    const g = FLAT.ctx;
+    if (!g || !FLAT.w || !FLAT.h) return;
+    const stl = FLAT_STYLE[S.theme] || FLAT_STYLE.plastic;
+    const t = THEMES[S.theme] || THEMES.plastic;
+
+    g.setTransform(FLAT.dpr, 0, 0, FLAT.dpr, 0, 0);
+    g.clearRect(0, 0, FLAT.w, FLAT.h);
+
+    const bg = g.createLinearGradient(0, 0, 0, FLAT.h);
+    bg.addColorStop(0, stl.stage[0]);
+    bg.addColorStop(0.55, stl.stage[1]);
+    bg.addColorStop(1, stl.stage[2]);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, FLAT.w, FLAT.h);
+    const mid = flatProject(3.0, 0, 3.0);
+    if (mid) {
+      const rg = g.createRadialGradient(mid[0], mid[1], 4, mid[0], mid[1], Math.max(FLAT.w, FLAT.h) * 0.5);
+      rg.addColorStop(0, stl.glow);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rg;
+      g.fillRect(0, 0, FLAT.w, FLAT.h);
+    }
+
+    /* the plate and the floor: everything else stands on them */
+    const base = [];
+    flatBox(base, 3, -0.62, 3, 7.5, 0.42, 7.5, stl.plate);
+    flatBox(base, 3, -0.2, 3, 6, 0.2, 6, stl.floor);
+    paintFaces(g, base, false);
+
+    paintTrayFloor(g, stl);
+    paintCarShadows(g, stl);
+
+    /* the pool of light that says the exit is open */
+    if (FLAT.gateLit && FLAT.gate > 0.02) {
+      const pulse = 0.5 + 0.5 * Math.sin(nowMs() / 520);
+      flatPushFace(base, [
+        [5.3, 0.003, EXIT_ROW - 0.05], [7.9, 0.003, EXIT_ROW - 0.05],
+        [7.9, 0.003, EXIT_ROW + 1.05], [5.3, 0.003, EXIT_ROW + 1.05]
+      ], "rgba(255,196,71," + (0.16 + pulse * 0.22).toFixed(3) + ")");
+      paintFaces(g, base.slice(-1), false);
+    }
+
+    const faces = [];
+    paintTrayFaces(faces, stl, t);
+    S.cars.forEach(function (car) { paintFlatCar(faces, car, t, stl); });
+
+    /* the hint ring rides above the piece the solver chose */
+    FLAT.ring = null;
+    if (FLAT.hint && FLAT.hint.car && !FLAT.hint.car.hidden) {
+      const car = FLAT.hint.car;
+      const y = 1.16 + Math.sin(nowMs() / 300) * 0.05;
+      const ring = [];
+      let ok = true;
+      for (let i = 0; i <= 24; i++) {
+        const a = i / 24 * Math.PI * 2;
+        const p = flatProject(car.fx + Math.cos(a) * 0.44, y, car.fz + Math.sin(a) * 0.44);
+        if (!p) { ok = false; break; }
+        ring.push(p);
+      }
+      if (ok) FLAT.ring = ring;
+      const yaw = FLAT.hint.yaw;
+      const dx = Math.cos(yaw), dz = -Math.sin(yaw);
+      const tx = car.fx + dx * 1.0, tz = car.fz + dz * 1.0;
+      flatPushFace(faces, [
+        [tx + dx * 0.18, y, tz + dz * 0.18],
+        [tx - dz * 0.16 - dx * 0.1, y, tz + dx * 0.16 - dz * 0.1],
+        [tx + dz * 0.16 - dx * 0.1, y, tz - dx * 0.16 - dz * 0.1]
+      ], "#ffcf3a", { bias: -1.2 });
+    }
+
+    paintFaces(g, faces, true);
+
+    if (FLAT.ring) {
+      g.beginPath();
+      g.moveTo(FLAT.ring[0][0], FLAT.ring[0][1]);
+      for (let i = 1; i < FLAT.ring.length; i++) g.lineTo(FLAT.ring[i][0], FLAT.ring[i][1]);
+      g.strokeStyle = "rgba(255,207,58,.95)";
+      g.lineWidth = Math.max(3, FLAT.w / 110);
+      g.lineJoin = "round";
+      g.stroke();
+    }
+  }
+
+  /* ---------- hitting a piece with a finger ---------- */
+  function hullOf(points) {
+    const pts = points.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    if (pts.length < 3) return pts;
+    const cross = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+    const lower = [], upper = [];
+    for (let i = 0; i < pts.length; i++) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[i]) <= 0) lower.pop();
+      lower.push(pts[i]);
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[i]) <= 0) upper.pop();
+      upper.push(pts[i]);
+    }
+    lower.pop();
+    upper.pop();
+    return lower.concat(upper);
+  }
+
+  function pointInPoly(x, y, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function carOutline(car) {
+    if (car.hidden) return null;
+    const L = car.len === 3 ? 2.86 : 1.86;
+    const horiz = car.dir === "H";
+    const ax = horiz ? L : 0.8, az = horiz ? 0.8 : L;
+    const out = [];
+    const xs = [car.fx - ax / 2, car.fx + ax / 2];
+    const zs = [car.fz - az / 2, car.fz + az / 2];
+    const ys = [0, 0.7];
+    for (let a = 0; a < 2; a++) {
+      for (let b = 0; b < 2; b++) {
+        for (let c = 0; c < 2; c++) {
+          const p = flatProject(xs[a], ys[c], zs[b]);
+          if (p) out.push([p[0], p[1]]);
+        }
+      }
+    }
+    return hullOf(out);
+  }
+
+  FLAT.pick = function (px, py) {
+    let hit = null;
+    S.cars.forEach(function (car, i) {
+      const poly = carOutline(car);
+      if (!poly || poly.length < 3) return;
+      if (!pointInPoly(px, py, poly)) return;
+      const d = carDepth(car);
+      if (!hit || d < hit.d) hit = { index: i, d: d };
+    });
+    return hit ? hit.index : null;
+  };
+
+  /* ---------- the loop ---------- */
+  function flatStep(t) {
+    S.cars.forEach(function (car) {
+      if (car.anim) {
+        const k = Math.min(1, (t - car.anim.t0) / car.anim.dur);
+        const e = easeOut(k);
+        car.fx = car.anim.from.x + (car.anim.to.x - car.anim.from.x) * e;
+        car.fz = car.anim.from.z + (car.anim.to.z - car.anim.from.z) * e;
+        if (k >= 1) car.anim = null;
+        FLAT.wake(90);
+      }
+      if (car.shake) {
+        const k = (t - car.shake.t0) / car.shake.dur;
+        if (k >= 1) { car.shake = null; car.shakeK = 0; }
+        else { car.shakeK = k; FLAT.wake(90); }
+      }
+      if (car.escape) {
+        const k = Math.min(1, (t - car.escape.t0) / car.escape.dur);
+        const e = k * k * (3 - 2 * k);
+        car.fx = car.escape.fromX + e * 4.6;
+        if (k >= 1) { car.escape = null; car.hidden = true; }
+        FLAT.wake(90);
+      }
+    });
+
+    /* the camera leans to where the finger left it */
+    if (Math.abs(view.az - view.azT) > 0.0004 || Math.abs(view.el - view.elT) > 0.0004) {
+      view.az += (view.azT - view.az) * 0.2;
+      view.el += (view.elT - view.el) * 0.2;
+      flatPlaceCamera();
+      FLAT.wake(160);
+    }
+
+    const target = FLAT.gateLit ? 1 : 0;
+    if (Math.abs(FLAT.gate - target) > 0.004) {
+      FLAT.gate += (target - FLAT.gate) * 0.16;
+      FLAT.wake(120);
+    } else {
+      FLAT.gate = target;
+    }
+    if (FLAT.gateLit && nowMs() < FLAT.glowUntil) FLAT.wake(120);
+    if (FLAT.hint && FLAT.hint.car) FLAT.wake(120);
+  }
+
+  FLAT.wake = function (ms) {
+    FLAT.until = Math.max(FLAT.until, nowMs() + (ms == null ? 320 : ms));
+    if (!FLAT.raf) FLAT.raf = requestAnimationFrame(FLAT.tick);
+  };
+
+  FLAT.tick = function () {
+    FLAT.raf = 0;
+    flatStep(nowMs());
+    flatDraw();
+    if (!FLAT.raf && nowMs() < FLAT.until) FLAT.raf = requestAnimationFrame(FLAT.tick);
+  };
+
+  function flatResize() {
+    if (!FLAT.on || !FLAT.canvas) return;
+    const board = document.getElementById("board");
+    if (!board) return;
+    const w = board.clientWidth, h = board.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    FLAT.dpr = dpr;
+    FLAT.w = w;
+    FLAT.h = h;
+    FLAT.aspect = w / h;
+    FLAT.canvas.width = Math.max(1, Math.round(w * dpr));
+    FLAT.canvas.height = Math.max(1, Math.round(h * dpr));
+    flatPlaceCamera();
+    flatDraw();
+  }
+
+  /* ---------- switching the board to the flat view ---------- */
+  function activateFlat(reason) {
+    if (FLAT.on) return;
+    clearGL();
+    const board = document.getElementById("board");
+    if (!board) return;
+    const canvas = document.createElement("canvas");
+    canvas.id = "gl";
+    canvas.setAttribute("aria-label", "러시아워 2.5D 보드");
+    let ctx = null;
+    try { ctx = canvas.getContext("2d"); } catch (e) { ctx = null; }
+    if (!ctx) {
+      showGLFail("이 기기에서는 화면을 그릴 수 없어요.");
+      return;
+    }
+    board.insertBefore(canvas, board.firstChild);
+    FLAT.on = true;
+    FLAT.canvas = canvas;
+    FLAT.ctx = ctx;
+    FLAT.until = 0;
+    FLAT.raf = 0;
+    FLAT.gate = 0;
+    D.canvas = canvas;
+    D.ready = true;
+    D.failed = false;
+    document.documentElement.setAttribute("data-board", "flat");
+    bindCanvas(canvas);
+    buildCars();
+    paintGate();
+    flatResize();
+    if (!FLAT.w || !FLAT.h) {
+      /* the board has no size yet (a hidden tab): try again next frame */
+      requestAnimationFrame(flatResize);
+    }
+    if (reason) setTimeout(function () { toast(reason); }, 600);
+  }
+
   function showGLFail(message) {
     const box = document.getElementById("glfail");
     if (box) {
-      box.querySelector("span").textContent = message || "이 기기에서는 3D 화면을 열 수 없어요.";
+      box.querySelector("span").textContent = message || "이 기기에서는 화면을 그릴 수 없어요.";
       box.classList.add("show");
     }
     D.failed = true;
@@ -1728,13 +2561,112 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     D.hint = { group: group, car: null, dir: { yaw: 0 } };
   }
 
-  function init3D() {
-    const board = document.getElementById("board");
-    if (!board) return;
-    if (typeof THREE === "undefined") {
-      showGLFail("3D 라이브러리를 읽지 못했어요. 앱을 다시 열어 주세요.");
-      return;
+  /* ======================================================================
+   *  Booting the board: 3D first, 2.5D when WebGL is out of reach.
+   *
+   *  iOS WKWebView answers WebGL unevenly — one build refuses the context
+   *  outright, another makes one and then dies on the shadow map or the
+   *  environment map — so the renderer is tried in three steps, each cheaper
+   *  than the last.  If none of them can draw, the flat painter above takes
+   *  the board instead of an error screen.
+   * ====================================================================== */
+
+  const GL_TIERS = [
+    /* 1 — the board as designed */
+    { antialias: true, alpha: true, stencil: true, preserve: true, power: "default",
+      pixel: 2, shadows: true, env: true, tone: true },
+    /* 2 — no antialiasing, no alpha, no stencil, no shadows, no env map */
+    { antialias: false, alpha: false, stencil: false, preserve: false, power: "low-power",
+      pixel: 1.5, shadows: false, env: false, tone: false },
+    /* 3 — the smallest context a WebGL1 device will hand over */
+    { antialias: false, alpha: false, stencil: false, preserve: false, power: "default",
+      pixel: 1, shadows: false, env: false, tone: false }
+  ];
+
+  let fakePointerId = 0;
+
+  /* a touch where the WebView has no Pointer Events */
+  function fakePointer(t) {
+    fakePointerId = fakePointerId % 40 + 1;
+    return {
+      clientX: t.clientX, clientY: t.clientY, pointerId: 700 + fakePointerId,
+      button: 0, pointerType: "touch", preventDefault: function () {}
+    };
+  }
+
+  function bindCanvas(canvas) {
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerCancel);
+    } else {
+      /* an older WebView: a touch is the pointer */
+      function find(e) {
+        for (let i = 0; i < e.changedTouches.length; i++) return e.changedTouches[i];
+        return null;
+      }
+      canvas.addEventListener("touchstart", function (e) {
+        const t = find(e);
+        if (!t) return;
+        if (e.cancelable) e.preventDefault();
+        onPointerDown(fakePointer(t));
+      }, { passive: false });
+      canvas.addEventListener("touchmove", function (e) {
+        const t = find(e);
+        if (!t) return;
+        if (e.cancelable) e.preventDefault();
+        onPointerMove(fakePointer(t));
+      }, { passive: false });
+      canvas.addEventListener("touchend", function (e) {
+        const t = find(e);
+        if (!t) return;
+        if (e.cancelable) e.preventDefault();
+        onPointerUp(fakePointer(t));
+      }, { passive: false });
+      canvas.addEventListener("touchcancel", function (e) {
+        const t = find(e);
+        if (!t) return;
+        onPointerCancel(fakePointer(t));
+      }, { passive: false });
     }
+    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  function clearGL() {
+    if (D.raf) { try { cancelAnimationFrame(D.raf); } catch (e) {} D.raf = 0; }
+    if (D.renderer) {
+      try { D.renderer.dispose(); } catch (e) {}
+      try { if (D.renderer.forceContextLoss) D.renderer.forceContextLoss(); } catch (e) {}
+    }
+    if (D.canvas && D.canvas.parentNode) D.canvas.parentNode.removeChild(D.canvas);
+    D.renderer = null; D.canvas = null; D.scene = null; D.camera = null;
+    D.world = null; D.carLayer = null; D.pickables = []; D.gate = null;
+    D.hint = null; D.glow = null; D.lights = null; D.ready = false;
+  }
+
+  let contextTimer = 0;
+
+  /* iOS drops the context when the app goes to the background and does not
+   * always hand it back: give it a moment, then keep the game playable on
+   * the flat board rather than freeze on a blank one. */
+  function onContextLost(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!D.ready) return;
+    if (contextTimer) clearTimeout(contextTimer);
+    contextTimer = setTimeout(function () {
+      contextTimer = 0;
+      if (D.ready) activateFlat("3D 화면을 잃어 2.5D로 이어 갑니다");
+    }, 1400);
+  }
+
+  function tryGL(tier, index) {
+    const board = document.getElementById("board");
+    if (!board || typeof THREE === "undefined") return false;
+    const canvas = document.createElement("canvas");
+    canvas.id = "gl";
+    canvas.setAttribute("aria-label", "러시아워 3D 보드");
+    let renderer = null;
     try {
       /* r149 defaults to "legacy" colour, which treats a hex colour as if it
        * were already linear — pastel and washed out.  Turn that off so the
@@ -1743,39 +2675,70 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         if ("legacyMode" in THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
         else if ("enabled" in THREE.ColorManagement) THREE.ColorManagement.enabled = true;
       }
-      const canvas = document.createElement("canvas");
-      canvas.id = "gl";
-      canvas.setAttribute("aria-label", "러시아워 3D 보드");
-      board.insertBefore(canvas, board.firstChild);
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerUp);
-      canvas.addEventListener("pointercancel", onPointerCancel);
-      canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      const renderer = new THREE.WebGLRenderer({
-        canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance"
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas, antialias: tier.antialias, alpha: tier.alpha,
+        stencil: tier.stencil, depth: true, preserveDrawingBuffer: tier.preserve,
+        powerPreference: tier.power, failIfMajorPerformanceCaveat: false
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (!renderer.getContext || !renderer.getContext()) throw new Error("no webgl context");
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.pixel));
+      if (tier.shadows) {
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
       if ("outputEncoding" in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      if (tier.tone) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
       D.renderer = renderer;
       D.canvas = canvas;
+      D.glTier = index;
+      D.envOK = !!tier.env;
+      D.shadows = !!tier.shadows;
+      D.tone = !!tier.tone;
       D.scene = new THREE.Scene();
       D.camera = new THREE.PerspectiveCamera(31, 1, 0.4, 90);
       D.raycaster = new THREE.Raycaster();
       D.pointer = new THREE.Vector2();
-      buildHintMarker();
+      board.insertBefore(canvas, board.firstChild);
+      bindCanvas(canvas);
       D.ready = true;
+      D.failed = false;
+      document.documentElement.setAttribute("data-board", "gl");
+      buildHintMarker();
       resize3D();
+      buildWorld();
+      paintGate();
+      /* the first real frame — on some builds the shader compiles only here */
+      step(nowMs());
+      renderer.render(D.scene, D.camera);
       loop();
+      canvas.addEventListener("webglcontextlost", onContextLost, false);
+      canvas.addEventListener("webglcontextrestored", function () {
+        if (contextTimer) { clearTimeout(contextTimer); contextTimer = 0; }
+        if (D.ready) { buildWorld(); wake(400); }
+      }, false);
+      return true;
     } catch (err) {
-      showGLFail("이 기기에서는 3D 화면을 열 수 없어요.");
+      if (renderer) {
+        try { renderer.dispose(); } catch (e) {}
+        try { if (renderer.forceContextLoss) renderer.forceContextLoss(); } catch (e) {}
+      }
+      clearGL();
+      return false;
     }
   }
 
+  function bootBoard() {
+    const board = document.getElementById("board");
+    if (!board) return;
+    for (let i = 0; i < GL_TIERS.length; i++) {
+      if (tryGL(GL_TIERS[i], i)) return;
+    }
+    activateFlat("이 기기에서는 2.5D 보드로 열었어요");
+  }
+
   function resize3D() {
+    if (FLAT.on) { flatResize(); return; }
     if (!D.renderer) return;
     const board = document.getElementById("board");
     if (!board) return;
@@ -1793,7 +2756,11 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     S.theme = key;
     document.documentElement.setAttribute("data-theme", key);
     savePref("rh_theme", key);
-    if (D.ready) {
+    if (FLAT.on) {
+      flatPlaceCamera();
+      flatDraw();
+      FLAT.wake(220);
+    } else if (D.ready) {
       buildWorld();
       paintGate();
     }
@@ -1811,49 +2778,81 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
 
   /* move a piece to the cell it now occupies, gliding there */
   function paintCar(car) {
+    const b = carBase(car);
+    if (FLAT.on) {
+      car.anim = { from: { x: car.fx, z: car.fz }, to: b, t0: nowMs(), dur: 190 };
+      FLAT.wake(260);
+      return;
+    }
     const g = car.group;
     if (!g) return;
-    const b = carBase(car);
     car.anim = { from: { x: g.position.x, z: g.position.z }, to: b, t0: nowMs(), dur: 190 };
     wake(260);
   }
 
   function setCarNow(car) {
+    const b = carBase(car);
+    if (FLAT.on) { car.fx = b.x; car.fz = b.z; FLAT.wake(80); return; }
     const g = car.group;
     if (!g) return;
-    const b = carBase(car);
     g.position.set(b.x, 0, b.z);
   }
 
   function paintGate() {
+    if (FLAT.on) {
+      const lit = !S.won && laneIsClear();
+      if (lit && !FLAT.gateLit) FLAT.glowUntil = nowMs() + 2600;
+      FLAT.gateLit = lit;
+      FLAT.wake(320);
+      return;
+    }
     if (!D.gate) return;
     D.gate.lit = !S.won && laneIsClear();
     wake(300);
   }
 
   function shakeCar(car) {
-    if (!car || !car.group) return;
+    if (!car) return;
+    if (FLAT.on) { car.shake = { t0: nowMs(), dur: 420 }; FLAT.wake(460); return; }
+    if (!car.group) return;
     car.shake = { t0: nowMs(), dur: 380 };
     wake(420);
   }
 
   function escapeCar(car) {
-    if (!car || !car.group) return;
+    if (!car) return;
+    if (FLAT.on) {
+      car.hidden = false;
+      car.escape = { t0: nowMs(), dur: 880, fromX: car.fx };
+      FLAT.wake(960);
+      return;
+    }
+    if (!car.group) return;
     car.escape = { t0: nowMs(), dur: 880, fromX: car.group.position.x };
     wake(960);
   }
 
-  function showHintMarker(car, cells) {
-    if (!D.hint) return;
-    D.hint.car = car;
-    D.hint.dir.yaw = car.dir === "H"
+  function hintYaw(car, cells) {
+    return car.dir === "H"
       ? (cells > 0 ? 0 : Math.PI)
       : (cells > 0 ? -Math.PI / 2 : Math.PI / 2);
+  }
+
+  function showHintMarker(car, cells) {
+    if (FLAT.on) {
+      FLAT.hint = { car: car, yaw: hintYaw(car, cells) };
+      FLAT.wake(600);
+      return;
+    }
+    if (!D.hint) return;
+    D.hint.car = car;
+    D.hint.dir.yaw = hintYaw(car, cells);
     D.hint.group.visible = true;
     wake(600);
   }
 
   function hideHintMarker() {
+    if (FLAT.on) { FLAT.hint = null; FLAT.ring = null; FLAT.wake(160); return; }
     if (!D.hint) return;
     D.hint.car = null;
     D.hint.group.visible = false;
@@ -1864,7 +2863,14 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
    * this the way a thumb would. */
   function carScreen(index) {
     const car = S.cars[index];
-    if (!car || !car.group || !D.camera) return null;
+    if (!car) return null;
+    if (FLAT.on) {
+      const p = flatProject(car.fx, 0.32, car.fz);
+      if (!p) return null;
+      const r = D.canvas.getBoundingClientRect();
+      return { x: r.left + p[0], y: r.top + p[1], dir: car.dir };
+    }
+    if (!car.group || !D.camera) return null;
     const v = new THREE.Vector3(car.group.position.x, 0.32, car.group.position.z).project(D.camera);
     const r = D.canvas.getBoundingClientRect();
     return {
@@ -1878,15 +2884,25 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
    * the picture only if these differ) */
   function canvasAverage() {
     if (!D.canvas) return null;
-    const off = document.createElement("canvas");
-    off.width = 32; off.height = 32;
-    const g = off.getContext("2d");
-    g.drawImage(D.canvas, 0, 0, 32, 32);
-    const d = g.getImageData(0, 0, 32, 32).data;
-    let r = 0, gg = 0, b = 0, a = 0;
-    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; a += d[i + 3]; }
-    const n = d.length / 4;
-    return [Math.round(r / n), Math.round(gg / n), Math.round(b / n), Math.round(a / n)];
+    function sample() {
+      const off = document.createElement("canvas");
+      off.width = 32; off.height = 32;
+      const g = off.getContext("2d");
+      g.drawImage(D.canvas, 0, 0, 32, 32);
+      const d = g.getImageData(0, 0, 32, 32).data;
+      let r = 0, gg = 0, b = 0, a = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; a += d[i + 3]; }
+      const n = d.length / 4;
+      return [Math.round(r / n), Math.round(gg / n), Math.round(b / n), Math.round(a / n)];
+    }
+    let out = sample();
+    /* a context kept without preserveDrawingBuffer can read back empty: draw
+     * one more frame under the same task and look again */
+    if (out && out[3] < 4 && D.renderer && !FLAT.on) {
+      try { step(nowMs()); D.renderer.render(D.scene, D.camera); } catch (e) {}
+      out = sample();
+    }
+    return out;
   }
 
   /* ---------------- level flow ---------------- */
@@ -2025,6 +3041,11 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   }
 
   function pickCar(e) {
+    if (FLAT.on) {
+      const r = D.canvas.getBoundingClientRect();
+      const idx = FLAT.pick(e.clientX - r.left, e.clientY - r.top);
+      return idx == null ? null : { car: S.cars[idx], node: null };
+    }
     if (!D.raycaster) return null;
     D.raycaster.setFromCamera(ndcFromEvent(e), D.camera);
     const hits = D.raycaster.intersectObjects(D.pickables, true);
@@ -2038,10 +3059,17 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     return null;
   }
 
-  const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
-  const planeHit = new THREE.Vector3();
+  let dragPlane = null, planeHit = null;
   function planePoint(e) {
+    if (FLAT.on) {
+      const r = D.canvas.getBoundingClientRect();
+      return flatUnproject(e.clientX - r.left, e.clientY - r.top);
+    }
     if (!D.raycaster) return null;
+    if (!dragPlane) {
+      dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
+      planeHit = new THREE.Vector3();
+    }
     D.raycaster.setFromCamera(ndcFromEvent(e), D.camera);
     return D.raycaster.ray.intersectPlane(dragPlane, planeHit) ? planeHit : null;
   }
@@ -2381,8 +3409,8 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     else if (S.bgm && bgm.unlocked) startBgm();
   });
   setLevel(S.index, { scroll: false });
-  init3D();
   applyTheme(S.theme);
+  bootBoard();
   requestAnimationFrame(function () { resize3D(); scrollChipIntoView(); });
 
   /* expose a couple of helpers for automated checks (harmless in the app) */
@@ -2399,6 +3427,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     carScreen: carScreen,
     /* which piece is under a page pixel (the checks use this too) */
     hitAt: function (px, py) {
+      if (FLAT.on) {
+        const r = D.canvas.getBoundingClientRect();
+        return FLAT.pick(px - r.left, py - r.top);
+      }
       if (!D.raycaster || !D.camera) return null;
       const rect = D.canvas.getBoundingClientRect();
       D.pointer.set(((px - rect.left) / rect.width) * 2 - 1, -((py - rect.top) / rect.height) * 2 + 1);
@@ -2413,6 +3445,12 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     },
     /* project a point on the board to page pixels (used by the checks) */
     project: function (x, y, z) {
+      if (FLAT.on) {
+        const p = flatProject(x, y, z);
+        if (!p) return null;
+        const r = D.canvas.getBoundingClientRect();
+        return { x: r.left + p[0], y: r.top + p[1] };
+      }
       if (!D.camera) return null;
       const v = new THREE.Vector3(x, y, z).project(D.camera);
       const r = D.canvas.getBoundingClientRect();
@@ -2422,11 +3460,17 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     applyTheme: applyTheme,
     ready: function () { return !!D.ready; },
     touch: function () { wake(900); },
-    renderNow: function () { if (D.renderer) { step(nowMs()); D.renderer.render(D.scene, D.camera); } },
+    renderNow: function () {
+      if (FLAT.on) { flatStep(nowMs()); flatDraw(); return; }
+      if (D.renderer) { step(nowMs()); D.renderer.render(D.scene, D.camera); }
+    },
+    /* which board this device ended up with: "gl" or "flat" */
+    mode: function () { return FLAT.on ? "flat" : (D.ready ? "gl" : "none"); },
+    tier: function () { return D.glTier; },
     probe: function () {
       const cam = D.camera;
       const v = new THREE.Vector3();
-      const corners = fitCorners.map(function (c) {
+      const corners = fitCorners().map(function (c) {
         const q = v.copy(c).project(cam);
         return [+q.x.toFixed(3), +q.y.toFixed(3)];
       });

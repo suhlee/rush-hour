@@ -92,7 +92,35 @@ class MiniAppRuleTests(unittest.TestCase):
                      "Raycaster", "PMREMGenerator", "ACESFilmicToneMapping"):
             self.assertIn(mark, APP, f"the 3D board needs {mark}")
         self.assertIn("preserveDrawingBuffer", APP, "the picture must be readable for checks")
-        self.assertIn('id="glfail"', PAGE, "a phone without WebGL gets a message, not a blank board")
+        self.assertIn('id="glfail"', PAGE, "the last-resort message stays in the markup")
+
+    def test_a_device_without_webgl_gets_a_board_not_an_error(self):
+        # three contexts, each lighter than the last, before giving up
+        self.assertIn("const GL_TIERS", APP)
+        self.assertIn("powerPreference", APP)
+        self.assertIn("function tryGL(tier, index)", APP)
+        for i in (1, 2, 3):
+            self.assertIn("/* %d —" % i, APP, "the boot should be written in three named steps")
+        # and then a Canvas2D painter with the same three board styles
+        self.assertIn("function activateFlat(reason)", APP)
+        self.assertIn("const FLAT_STYLE", APP)
+        self.assertIn("function flatDraw()", APP)
+        self.assertIn("function paintFlatCar", APP)
+        self.assertIn("FLAT.pick", APP)
+        self.assertIn("getContext(\"2d\")", APP)
+        # the 3D path may lose its environment map or its shadows and still draw
+        self.assertIn("D.envOK = false", APP)
+        self.assertIn("key.castShadow = D.shadows !== false", APP)
+        # the fallback must never be the thing that needs three.js
+        flat_part = APP[APP.index("const FLAT_STYLE"):APP.index("function showGLFail")]
+        self.assertNotIn("THREE.", flat_part, "the 2.5D painter must not depend on the 3D library")
+
+    def test_the_settings_button_is_a_gear(self):
+        button = PAGE[PAGE.index('id="btn-settings"') - 200: PAGE.index('id="btn-settings"') + 700]
+        self.assertIn("fill-rule=\"evenodd\"", button, "a drawn gear, not a sketch of spokes")
+        self.assertIn('aria-label="보드 스타일 설정"', button)
+        self.assertNotIn('r="3.1"', button, "the old spoked circle is gone")
+        self.assertIn(".gear svg{width:20px; height:20px; display:block; fill:currentColor;}", PAGE)
 
     def test_three_board_styles_exist_and_are_switchable(self):
         for key in ('"plastic"', '"wood"', '"city"'):
@@ -104,6 +132,11 @@ class MiniAppRuleTests(unittest.TestCase):
         self.assertIn('data-style="city"', PAGE)
         self.assertIn('localStorage.getItem("rh_theme")', APP, "the chosen style has to survive a reload")
         self.assertIn('savePref("rh_theme"', APP)
+        # both renderers read the same three colour tables, so a style switch
+        # redraws either board
+        flat_part = APP[APP.index("const FLAT_STYLE"):APP.index("function showGLFail")]
+        for key in ("plastic:", "wood:", "city:"):
+            self.assertIn(key, flat_part, f"the flat board needs its own {key[:-1]} palette")
 
     def test_a_tilt_is_possible_but_limited(self):
         self.assertIn("S.tilt", APP)
