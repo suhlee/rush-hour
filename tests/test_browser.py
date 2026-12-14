@@ -91,6 +91,55 @@ class BrowserTests(unittest.TestCase):
         saved = page.evaluate("() => localStorage.getItem('rh_lvl_1')")
         self.assertIn('"best"', saved or "")
 
+    def test_blocked_car_honks(self):
+        """Tapping a car with nowhere to go should answer with 빵빵, not a slide."""
+        page = self.page
+        page.evaluate("() => { localStorage.clear(); __rushhour.setLevel(0); }")
+        page.wait_for_timeout(250)
+        blocked = page.evaluate(
+            """() => {
+              const S = __rushhour.state, SIZE = 6;
+              const grid = new Array(SIZE * SIZE).fill(-1);
+              S.cars.forEach((c, i) => {
+                for (let k = 0; k < c.len; k++) {
+                  grid[(c.row + (c.dir === 'V' ? k : 0)) * SIZE + (c.col + (c.dir === 'H' ? k : 0))] = i;
+                }
+              });
+              const out = [];
+              S.cars.forEach((c, i) => {
+                let free = 0;
+                if (c.dir === 'H') {
+                  for (let q = c.col + c.len; q < SIZE && grid[c.row * SIZE + q] < 0; q++) free++;
+                  for (let q = c.col - 1; q >= 0 && grid[c.row * SIZE + q] < 0; q--) free++;
+                } else {
+                  for (let r = c.row + c.len; r < SIZE && grid[r * SIZE + c.col] < 0; r++) free++;
+                  for (let r = c.row - 1; r >= 0 && grid[r * SIZE + c.col] < 0; r--) free++;
+                }
+                if (free === 0) out.push(i);
+              });
+              return out;
+            }"""
+        )
+        self.assertTrue(blocked, "level 1 should have at least one pinned car")
+        page.evaluate(
+            """() => {
+              window.__played = [];
+              HTMLMediaElement.prototype.play = function () {
+                window.__played.push(this.src.split('/').pop());
+                return Promise.resolve();
+              };
+            }"""
+        )
+        box = page.evaluate(
+            f"""() => {{ const c = document.querySelectorAll('.car')[{blocked[0]}];
+                 const b = c.getBoundingClientRect();
+                 return {{ x: b.x + b.width / 2, y: b.y + b.height / 2 }}; }}"""
+        )
+        page.mouse.click(box["x"], box["y"])
+        page.wait_for_timeout(300)
+        self.assertIn("horn.mp3", page.evaluate("() => window.__played"))
+        self.assertTrue(page.evaluate("() => __rushhour.state.moves === 0"), "a pinned car must not move")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -66,6 +66,8 @@ class MiniAppRuleTests(unittest.TestCase):
     def test_audio_uses_files_and_loops_the_music(self):
         self.assertIn('new Audio("sounds/', PAGE)
         self.assertIn('"sounds/bgm.mp3"', PAGE)
+        self.assertIn('"sounds/" + name + ".mp3"', PAGE)
+        self.assertIn('"horn"', PAGE, "the 빵빵 horn has to be loaded with the rest")
         self.assertIn("player.loop = true", PAGE)
         self.assertNotIn("AudioContext", PAGE, "the iPhone screen has no AudioContext; files play")
 
@@ -77,7 +79,7 @@ class MiniAppRuleTests(unittest.TestCase):
 
 class AssetTests(unittest.TestCase):
     def test_sounds_exist(self):
-        for name in ("slide", "tap", "undo", "clear", "bgm"):
+        for name in ("slide", "tap", "undo", "horn", "clear", "bgm"):
             path = ROOT / "sounds" / f"{name}.mp3"
             self.assertTrue(path.is_file(), f"missing {path.name}")
             self.assertGreater(path.stat().st_size, 1000, f"{path.name} looks empty")
@@ -86,7 +88,6 @@ class AssetTests(unittest.TestCase):
         size = (ROOT / "sounds" / "bgm.mp3").stat().st_size
         self.assertGreater(size, 80_000, "the loop should be more than a blip")
         self.assertLess(size, 600_000, "keep the mini-app light")
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

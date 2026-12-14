@@ -13,6 +13,12 @@
  * ------------------------------------------------------------------ */
 :root{
   --bg:#080d1a; --bg2:#101a33; --glow:#ffb037;
+  /* the tray: molded graphite ABS, pockets sunk into it */
+  --tray:#343d51; --tray-hi:#5f6d8a; --tray-lo:#151b28;
+  --tray-rim:rgba(255,255,255,.40); --tray-shade:rgba(0,0,0,.55);
+  --well:#1a2130; --well-lo:#0d121b;
+  --pocket:#252d3a; --pocket-hi:#2f3846; --pocket-lo:#161c26;
+  --pocket-rim:rgba(255,255,255,.11); --pocket-shade:rgba(0,0,0,.55);
   --bezel:#18213a; --bezel-hi:#33415f; --bezel-lo:#0b1120; --asphalt:#27334e;
   --line:rgba(255,255,255,.14); --line-lip:rgba(0,0,0,.30);
   --groove:rgba(0,0,0,.42); --groove-lip:rgba(255,255,255,.10);
@@ -27,6 +33,12 @@
 @media (prefers-color-scheme: light){
   :root{
     --bg:#e9eef7; --bg2:#ffffff; --glow:#ffb937;
+    /* the same tray in the classic pale grey plastic */
+    --tray:#c6ccd6; --tray-hi:#fbfdff; --tray-lo:#7e8998;
+    --tray-rim:rgba(255,255,255,.95); --tray-shade:rgba(45,60,85,.35);
+    --well:#b0b9c5; --well-lo:#9aa5b3;
+    --pocket:#9ea9b6; --pocket-hi:#a7b2bf; --pocket-lo:#8e99a7;
+    --pocket-rim:rgba(255,255,255,.55); --pocket-shade:rgba(38,54,80,.42);
     --bezel:#c8d3e6; --bezel-hi:#f4f8ff; --bezel-lo:#93a1b9; --asphalt:#bcc3cd;
     --line:rgba(26,38,60,.20); --line-lip:rgba(255,255,255,.45);
     --groove:rgba(26,38,60,.26); --groove-lip:rgba(255,255,255,.50);
@@ -38,7 +50,7 @@
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0; padding:0;}
-html{background:var(--bg);}
+html{background:var(--bg); overflow-x:hidden;}
 body{
   min-height:100dvh; color:var(--ink); font-family:var(--font-ui);
   background:
@@ -47,7 +59,7 @@ body{
     linear-gradient(180deg, var(--bg2), var(--bg) 55%);
   background-attachment:fixed;
   font-size:15px; line-height:1.35;
-  overscroll-behavior:none;
+  overscroll-behavior:none; overflow-x:hidden;
   -webkit-user-select:none; user-select:none;
   -webkit-text-size-adjust:100%;
 }
@@ -130,74 +142,74 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 .progress .pinfo{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); letter-spacing:.2px;}
 .progress .pinfo b{color:var(--ink); font-weight:700;}
 .board{
-  display:grid; grid-template-columns:minmax(0,1fr) 34px; padding:10px; border-radius:var(--r-lg); overflow:hidden;
-  background:linear-gradient(156deg, var(--bezel-hi) 0%, var(--bezel) 46%, var(--bezel-lo) 100%);
+  display:grid; grid-template-columns:minmax(0,1fr) 40px; padding:13px 11px 15px 13px; border-radius:var(--r-lg);
+  background:linear-gradient(198deg, var(--tray-hi) 0%, var(--tray) 32%, var(--tray-lo) 100%);
   box-shadow:
-    inset 0 2px 1px rgba(255,255,255,.34),
-    inset 0 -3px 3px rgba(0,0,0,.55),
-    inset 2px 0 2px rgba(255,255,255,.10),
-    inset -2px 0 3px rgba(0,0,0,.38),
-    0 6px 0 var(--bezel-lo),
-    0 8px 0 rgba(0,0,0,.30),
-    0 20px 30px rgba(0,0,0,.45);
+    inset 0 2px 0 var(--tray-rim),
+    inset 0 -5px 7px var(--tray-shade),
+    inset 2px 0 1px rgba(255,255,255,.16),
+    inset -3px 0 5px rgba(0,0,0,.34),
+    0 5px 0 var(--tray-lo),
+    0 9px 0 rgba(0,0,0,.24),
+    0 22px 34px rgba(0,0,0,.48);
   position:relative; isolation:isolate;
 }
-@media (prefers-color-scheme: light){
-  .board{background:linear-gradient(156deg,#f6f9ff 0%,#dde5f2 46%,#a9b6cb 100%);
-    box-shadow:
-      inset 0 2px 1px #fff, inset 0 -3px 3px rgba(60,80,115,.35),
-      inset 2px 0 2px rgba(255,255,255,.7), inset -2px 0 3px rgba(60,80,115,.22),
-      0 6px 0 #93a1b9, 0 8px 0 rgba(60,80,115,.25), 0 20px 26px rgba(40,60,95,.28);}
+/* the raised lip of the tray, with the screw bumps molded into its corners */
+.board::before{
+  content:""; position:absolute; inset:5px; border-radius:calc(var(--r-lg) - 5px); pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 0 0 1px rgba(0,0,0,.24);
+  background-image:
+    radial-gradient(circle at 8px 8px, rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
+    radial-gradient(circle at calc(100% - 8px) 8px, rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
+    radial-gradient(circle at 8px calc(100% - 8px), rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(0,0,0,.34) 0 1.5px, rgba(255,255,255,.30) 1.6px 2.1px, transparent 2.3px);
+  background-repeat:no-repeat;
 }
 .lot{
-  position:relative; aspect-ratio:1/1; border-radius:var(--r-md); overflow:hidden; isolation:isolate;
+  position:relative; aspect-ratio:1/1; border-radius:9px; overflow:hidden; isolation:isolate;
   background:
-    radial-gradient(75% 55% at 18% 8%, rgba(255,255,255,.10), transparent 70%),
-    radial-gradient(60% 50% at 88% 96%, rgba(0,0,0,.35), transparent 70%),
-    var(--asphalt);
+    radial-gradient(80% 60% at 16% 3%, rgba(255,255,255,.09), transparent 70%),
+    radial-gradient(70% 58% at 94% 100%, rgba(0,0,0,.32), transparent 72%),
+    linear-gradient(180deg, var(--well), var(--well-lo));
   box-shadow:
-    inset 0 9px 18px rgba(0,0,0,.55),
-    inset 0 -7px 14px rgba(0,0,0,.35),
-    inset 4px 0 10px rgba(0,0,0,.35),
-    inset -4px 0 10px rgba(0,0,0,.30),
-    inset 0 0 46px rgba(0,0,0,.42),
-    inset 0 0 0 1px rgba(0,0,0,.55),
-    0 1px 0 rgba(255,255,255,.10);
+    inset 0 11px 16px rgba(0,0,0,.55),
+    inset 0 -7px 12px rgba(0,0,0,.32),
+    inset 7px 0 12px rgba(0,0,0,.34),
+    inset -7px 0 12px rgba(0,0,0,.26),
+    inset 0 0 0 1.5px rgba(0,0,0,.45),
+    0 2px 0 rgba(255,255,255,.15),
+    0 -2px 0 rgba(0,0,0,.45);
   touch-action:none;
   --cell:0px;
 }
 .lot::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:9;
-  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.07);}
+  box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.40), inset 0 0 0 2.5px rgba(255,255,255,.06);}
 @media (prefers-color-scheme: light){
-  .lot{background:radial-gradient(70% 55% at 20% 5%, #ffffff55, transparent 70%), radial-gradient(60% 50% at 90% 95%, #7c8ea655, transparent 70%), var(--asphalt);
-       box-shadow:inset 0 2px 8px rgba(30,50,80,.35), inset 0 0 0 1px rgba(30,50,80,.18);}
+  .lot{background:radial-gradient(80% 60% at 18% 2%, rgba(255,255,255,.30), transparent 70%),
+       radial-gradient(70% 58% at 94% 100%, rgba(60,80,110,.25), transparent 72%),
+       linear-gradient(180deg, var(--well), var(--well-lo));
+       box-shadow:inset 0 8px 14px rgba(40,58,88,.42), inset 0 -5px 9px rgba(40,58,88,.22),
+                  inset 5px 0 10px rgba(40,58,88,.26), inset -5px 0 10px rgba(40,58,88,.18),
+                  inset 0 0 0 1.5px rgba(40,58,88,.30), 0 2px 0 rgba(255,255,255,.8);}
 }
-/* painted bay lines + lane grooves at every cell centre */
-.markings{position:absolute; inset:0; pointer-events:none;
-  /* painted bay lines, plus a recessed groove down the middle of every lane */
-  background-image:
-    linear-gradient(to right, var(--line) 1px, var(--line-lip) 1px 2px, transparent 2px),
-    linear-gradient(to bottom, var(--line) 1px, var(--line-lip) 1px 2px, transparent 2px),
-    linear-gradient(to bottom, var(--groove) 0 1px, var(--groove-lip) 1px 2px, transparent 2px),
-    linear-gradient(to right, var(--groove) 0 1px, var(--groove-lip) 1px 2px, transparent 2px);
-  background-size:
-    calc(100%/6) calc(100%/6),
-    calc(100%/6) calc(100%/6),
-    100% calc(100%/6),
-    calc(100%/6) 100%;
-  background-position:
-    0 0,
-    0 0,
-    0 calc(100%/12),
-    calc(100%/12) 0;
-}
-.markings::after{content:""; position:absolute; inset:0;
-  background:radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%);}
+
+/* ---------- the pockets molded into the tray floor ---------- */
+.pockets{position:absolute; inset:0; pointer-events:none;}
+.pockets i{position:absolute; left:calc(var(--c) * 100% / 6); top:calc(var(--r) * 100% / 6);
+  width:calc(100% / 6); height:calc(100% / 6);}
+.pockets i::before{content:""; position:absolute; inset:2.2px; border-radius:4.5px;
+  background:linear-gradient(158deg, var(--pocket-hi) 0%, var(--pocket) 46%, var(--pocket-lo) 100%);
+  box-shadow:
+    inset 0 2.5px 3.5px var(--pocket-shade),
+    inset 0 -1px 1px var(--pocket-rim),
+    0 1px 0 var(--pocket-rim);}
+.pockets i.ex::before{background:linear-gradient(158deg, rgba(255,214,110,.16), rgba(255,190,60,.05) 50%, rgba(0,0,0,.10));
+  box-shadow:inset 0 2.5px 3.5px var(--pocket-shade), inset 0 -1px 1px rgba(255,224,150,.22), 0 1px 0 rgba(255,224,150,.16);}
 /* the exit lane, painted on row 3 */
 .exitword{position:absolute; right:8px; top:50%; transform:translateY(-50%);
   font-family:var(--font-display); font-size:11px; letter-spacing:3px; color:rgba(255,207,58,.75); opacity:.9;}
 .exitlane{position:absolute; left:0; right:0; top:calc(100%/6*2); height:calc(100%/6); pointer-events:none;
-  background:linear-gradient(90deg, rgba(255,207,58,0) 0%, rgba(255,207,58,.10) 30%, rgba(255,207,58,.30) 100%);
+  background:linear-gradient(90deg, rgba(255,207,58,0) 0%, rgba(255,207,58,.04) 55%, rgba(255,207,58,.13) 100%);
 }
 .exitlane::before{content:""; position:absolute; inset:0;
   background-image:repeating-linear-gradient(115deg, rgba(255,207,58,.30) 0 9px, rgba(255,207,58,0) 9px 26px);
@@ -226,23 +238,33 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 
 /* the artwork is drawn horizontally and turned for vertical cars */
 .art{position:absolute; left:50%; top:50%;
-  width:calc(var(--n) * var(--cell) * .94); height:calc(var(--cell) * .94);
+  width:calc(var(--n) * var(--cell) * .96); height:calc(var(--cell) * .96);
   transform:translate(-50%,-50%);}
 .car[data-dir="V"] .art{transform:translate(-50%,-50%) rotate(90deg);}
 .car svg{display:block; width:100%; height:100%; overflow:visible;}
 
-/* soft directional shadow on the asphalt */
+/* soft directional shadow on the tray floor, so the block sits above it */
 .drop{
-  position:absolute; left:4%; right:1%; top:23%; bottom:2%; border-radius:50%;
-  background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,.22) 56%, transparent 78%);
-  transform:translate(2.5px,3.5px);
+  position:absolute; left:6%; right:0; top:22%; bottom:-3%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(0,0,0,.62), rgba(0,0,0,.26) 54%, transparent 76%);
+  transform:translate(3.5px,5px);
   transition:transform .18s ease, opacity .18s ease;
 }
-.car.dragging .drop{transform:translate(6px,10px) scale(1.05);}
-.car[data-id="X"] .drop{background:radial-gradient(closest-side, rgba(140,10,0,.38), rgba(0,0,0,.20) 58%, transparent 80%);}
+.car.dragging .drop{transform:translate(7px,12px) scale(1.06);}
+.car[data-id="X"] .drop{background:radial-gradient(closest-side, rgba(120,8,0,.40), rgba(0,0,0,.22) 56%, transparent 78%);}
 
 .car.dragging .body{transform:translate(-1px,-1.5px);}
 .car .body{transition:transform .16s ease;}
+
+/* a car with nowhere to go: pressed against the wall, then it rocks back */
+.car.bump svg{animation:bump .34s cubic-bezier(.3,.7,.4,1);}
+@keyframes bump{
+  0%{transform:translate(0,0) rotate(0);}
+  18%{transform:translate(-2.2px,1px) rotate(-1.4deg);}
+  42%{transform:translate(2.4px,-1px) rotate(1.2deg);}
+  66%{transform:translate(-1.2px,.6px) rotate(-.6deg);}
+  100%{transform:translate(0,0) rotate(0);}
+}
 
 /* hint: a pulsing gold halo, no movement */
 .car.hinted .art{animation:hintPulse 1.05s ease-in-out infinite;}
@@ -256,41 +278,46 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   animation:badgeIn .25s ease-out both;}
 @keyframes badgeIn{from{transform:translate(-50%,-50%) scale(.4); opacity:0;} to{transform:translate(-50%,-50%) scale(1); opacity:1;}}
 
-/* ---------- exit rail ---------- */
-.rail{position:relative; display:grid; grid-template-rows:repeat(6,1fr); border-radius:0 var(--r-md) var(--r-md) 0;
-  background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.05));}
+/* ---------- the exit notch, molded through the tray wall ---------- */
+.rail{position:relative; display:grid; grid-template-rows:repeat(6,1fr);
+  border-radius:0 12px 12px 0; padding-left:3px;
+  background:linear-gradient(90deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,.10) 34%, rgba(255,255,255,.10) 100%);
+  box-shadow:inset 2px 0 0 rgba(255,255,255,.10), inset -2px 0 0 rgba(0,0,0,.25);}
 .gate{grid-row:3; position:relative; display:flex; align-items:center; justify-content:center; overflow:visible;
-  background:linear-gradient(180deg, #3a2a06 0%, #1d1503 38%, #120d02 62%, #4a3608 100%);
-  border-top:3px solid #ffd869; border-bottom:3px solid #a87800;
+  margin:1px 0; border-radius:2px 8px 8px 2px;
+  background:linear-gradient(180deg, #2a1e08 0%, #0d0903 46%, #1b1307 100%);
   box-shadow:
-    inset 0 7px 9px rgba(0,0,0,.75), inset 0 -2px 0 rgba(255,255,255,.22),
-    0 1px 0 rgba(255,255,255,.18), 0 3px 6px rgba(0,0,0,.5);
+    inset 0 8px 11px rgba(0,0,0,.85),
+    inset 0 -3px 0 rgba(255,255,255,.18),
+    inset -2px 0 4px rgba(255,214,110,.40),
+    0 0 0 1.5px rgba(0,0,0,.5),
+    0 0 18px rgba(255,180,50,.28);
 }
-.gate::before{content:""; position:absolute; left:0; top:0; bottom:0; width:8px;
-  background:linear-gradient(90deg, rgba(0,0,0,.8), transparent); pointer-events:none;}
+.gate::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px;
+  background:linear-gradient(90deg, rgba(0,0,0,.85), transparent); pointer-events:none;}
 .gate::after{content:""; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(120% 70% at 100% 50%, rgba(255,214,110,.35), transparent 70%);}
-.barrier{position:absolute; left:3px; right:3px; top:50%; height:6px; margin-top:-3px; border-radius:3px;
+  background:radial-gradient(120% 70% at 100% 50%, rgba(255,214,110,.40), transparent 70%);}
+.barrier{position:absolute; left:2px; right:2px; top:50%; height:7px; margin-top:-3.5px; border-radius:3.5px;
   background:repeating-linear-gradient(45deg,#ffd24a 0 5px,#231a06 5px 10px);
-  box-shadow:0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5);
+  box-shadow:0 2px 3px rgba(0,0,0,.6), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1.5px 0 rgba(0,0,0,.5);
   transform-origin:100% 50%; transform:rotate(0deg);
   transition:transform .5s cubic-bezier(.2,1.25,.4,1);}
 .gate.lit .barrier{transform:rotate(-80deg);}
-.gate .chevs{color:#3a2a00; text-shadow:0 1px 0 rgba(255,255,255,.35);}
 .gate svg{width:22px; height:22px;}
 .gate .chevs{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   font-family:var(--font-display); font-size:17px; letter-spacing:-2px; color:#ffd25a; opacity:.9;
   text-shadow:0 1px 2px rgba(0,0,0,.8);}
 .gate.lit{box-shadow:inset 0 6px 12px rgba(0,0,0,.6), inset 0 -2px 0 rgba(255,255,255,.25),
-    0 0 22px rgba(255,207,58,.55); animation:gatePulse 1.7s ease-in-out infinite;}
+    0 0 0 1.5px rgba(0,0,0,.5), 0 0 26px rgba(255,207,58,.6); animation:gatePulse 1.7s ease-in-out infinite;}
 @keyframes gatePulse{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.35);}}
 
 @media (prefers-color-scheme: light){
-  .drop{background:radial-gradient(closest-side, rgba(30,45,70,.42), rgba(30,45,70,.18) 58%, transparent 80%);}
-  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.20) 30%, rgba(255,196,40,.55) 100%);}
+  .rail{background:linear-gradient(90deg, rgba(45,60,85,.28) 0%, rgba(45,60,85,.10) 34%, rgba(255,255,255,.55) 100%);}
+  .exitlane{background:linear-gradient(90deg, rgba(255,196,40,0), rgba(255,196,40,.08) 50%, rgba(255,196,40,.26) 100%);}
   .exitword{color:rgba(122,74,0,.9);}
-  .gate{background:linear-gradient(180deg, rgba(120,80,0,.35), rgba(60,40,0,.55) 45%, rgba(20,14,0,.65));
-    border-top-color:#f0b000; border-bottom-color:#8a6300;}
+  .gate{background:linear-gradient(180deg, rgba(90,60,0,.55), rgba(40,26,0,.75) 48%, rgba(70,48,0,.6));
+    box-shadow:inset 0 7px 10px rgba(0,0,0,.7), inset 0 -3px 0 rgba(255,255,255,.4),
+      inset -2px 0 4px rgba(160,110,0,.45), 0 0 0 1.5px rgba(60,45,0,.45);}
   .gate .chevs{color:#ffe066; text-shadow:0 1px 2px rgba(0,0,0,.6);}
 }
 
@@ -401,7 +428,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
       <div class="boardwrap">
       <div class="board" id="board">
         <div class="lot" id="lot">
-          <div class="markings"></div>
+          <div class="pockets" id="pockets" aria-hidden="true"></div>
           <div class="exitlane"><span class="exitword">출구</span></div>
           <div class="cars" id="cars"></div>
         </div>
@@ -484,6 +511,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     tiers: document.getElementById("tiers"),
     strip: document.getElementById("strip"),
     lot: document.getElementById("lot"),
+    pockets: document.getElementById("pockets"),
     cars: document.getElementById("cars"),
     gate: document.getElementById("gate"),
     hudMoves: document.getElementById("hud-moves"),
@@ -623,30 +651,44 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   /* ---------------- sound ---------------- */
   const AUD = {};
   const bgm = { el: null, unlocked: false, base: 0.30 };
+  const SFX_VOL = { slide: 0.38, tap: 0.28, undo: 0.3, horn: 0.5, clear: 0.55 };
   function initAudio() {
     const player = new Audio("sounds/bgm.mp3");
     player.loop = true;
     player.preload = "auto";
     player.volume = bgm.base;
     bgm.el = player;
-    ["slide", "tap", "undo", "clear"].forEach(function (name) {
+    ["slide", "tap", "undo", "horn", "clear"].forEach(function (name) {
       const a = new Audio("sounds/" + name + ".mp3");
       a.preload = "auto";
       a.setAttribute("playsinline", "");
-      AUD[name] = { pool: [a, a.cloneNode(true)], i: 0, vol: name === "slide" ? 0.32 : name === "tap" ? 0.28 : name === "undo" ? 0.3 : 0.5 };
+      AUD[name] = { pool: [a, a.cloneNode(true)], i: 0, vol: SFX_VOL[name] || 0.4 };
     });
   }
-  function sfx(name) {
+  function sfx(name, gain) {
     if (!S.sound) return;
     const entry = AUD[name];
     if (!entry) return;
     const a = entry.pool[entry.i++ % entry.pool.length];
     try {
-      a.volume = entry.vol;
+      a.volume = Math.min(1, entry.vol * (gain == null ? 1 : gain));
       a.currentTime = 0;
       const p = a.play();
       if (p && p.catch) p.catch(function () {});
     } catch (e) { /* audio is a bonus, never a blocker */ }
+  }
+
+  /* 빵빵! — a car with nowhere to go rocks in place and honks */
+  function honk(car) {
+    sfx("horn");
+    if (car && car.node) {
+      const node = car.node;
+      node.classList.remove("bump");
+      void node.offsetWidth;          /* restart the animation */
+      node.classList.add("bump");
+      setTimeout(function () { node.classList.remove("bump"); }, 420);
+    }
+    if (navigator.vibrate) { try { navigator.vibrate([10, 28, 14]); } catch (e) {} }
   }
 
   function startBgm() {
@@ -798,25 +840,41 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   }
 
   /* ---------------- rendering ---------------- */
+  /* ---------------- rendering ---------------- */
+  /* Toy-plastic palette: [shine, face, side, depth].  The face is the colour
+   * of the moulded top, shine is where the light catches it, side is the wall
+   * of the extrusion and depth the darkest lip underneath. */
   const CAR_COLORS = {
-    red: ["#ff9d92", "#ff4133", "#d81b0d", "#870b04"],
-    amber: ["#ffe38f", "#ffc02e", "#d98f00", "#8a5800"],
-    sky: ["#9fe2ff", "#34aef6", "#1a6dbb", "#0c3f6f"],
-    mint: ["#abf6db", "#38d9a2", "#0f9469", "#05563d"],
-    violet: ["#d6c2ff", "#9a6bff", "#5b2fc4", "#321671"],
-    orange: ["#ffc99a", "#ff8534", "#c44e08", "#6f2a02"],
-    lime: ["#e5f9a6", "#b3d92c", "#79960a", "#445500"],
-    pink: ["#ffc2d8", "#ff6ea8", "#c42760", "#70102f"],
-    teal: ["#b4f4f6", "#2fc9d1", "#0a8a92", "#034b4f"],
-    indigo: ["#c2c9ff", "#6373ff", "#2e3cb0", "#161d63"],
-    olive: ["#ece1ab", "#bfa94b", "#86731e", "#463c0c"],
-    plum: ["#f7c3f9", "#cf62d8", "#8a2794", "#480f4c"],
-    slate: ["#dde4f1", "#96a3ba", "#59667f", "#2c3341"]
+    red: ["#ff9182", "#f42916", "#b31404", "#6a0600"],
+    amber: ["#ffe489", "#ffbe10", "#cf8700", "#794c00"],
+    sky: ["#93ddff", "#1ea2f2", "#0c6cb8", "#043c6b"],
+    mint: ["#9cf6cf", "#1fc98c", "#0a875c", "#02503a"],
+    violet: ["#ccb2ff", "#8a4aff", "#5124b6", "#280f66"],
+    orange: ["#ffc27c", "#ff781c", "#c74900", "#6b2300"],
+    lime: ["#dcf87e", "#a8d017", "#6e8c03", "#3c4e00"],
+    pink: ["#ffb1cc", "#ff4c91", "#bd1750", "#650828"],
+    teal: ["#a4f3f5", "#12c0c9", "#047d86", "#024347"],
+    indigo: ["#abb5ff", "#4a5af5", "#2431a6", "#11185c"],
+    olive: ["#e5d88e", "#ae9833", "#776512", "#3e3408"],
+    plum: ["#f1aff3", "#c143c8", "#7b1884", "#3e0943"],
+    slate: ["#d6dfeb", "#8897ae", "#4f5c72", "#262e3b"]
   };
 
-  /* One toy car / truck as an SVG. Drawn horizontally in a 30-unit tall box;
-   * the front (and the exit) is on the right. Layers, bottom to top:
-   * wheels, extruded chassis, lit body, cabin, glass, lamps, highlights.
+  /* A rounded box with its own radius in each corner. */
+  function rrBox(x, y, w, h, rtl, rtr, rbr, rbl) {
+    return "M" + (x + rtl) + " " + y +
+      "H" + (x + w - rtr) + "A" + rtr + " " + rtr + " 0 0 1 " + (x + w) + " " + (y + rtr) +
+      "V" + (y + h - rbr) + "A" + rbr + " " + rbr + " 0 0 1 " + (x + w - rbr) + " " + (y + h) +
+      "H" + (x + rbl) + "A" + rbl + " " + rbl + " 0 0 1 " + x + " " + (y + h - rbl) +
+      "V" + (y + rtl) + "A" + rtl + " " + rtl + " 0 0 1 " + (x + rtl) + " " + y + "Z";
+  }
+
+  /* One toy car / truck as an SVG, drawn horizontally in a 30-unit tall box
+   * with the front (and the exit) on the right.  It is built the way the
+   * physical game's pieces are moulded: a thick slab of glossy ABS with a
+   * stepped cabin on top, and a lip of side-wall showing under its edge.
+   * Layers, bottom to top: wheels, extrusion (three stepped copies), top face,
+   * gloss, cabin step, glass, roof panel, lamps.
    */
   function carSvg(car) {
     const col = CAR_COLORS[car.color] || CAR_COLORS.slate;
@@ -825,88 +883,168 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     const W = car.len * 30;
     const u = "k" + car.id;
     const hero = car.id === HERO;
+    /* the lip always steps towards the screen's bottom-right, whatever way the
+     * piece is turned, so the light stays where the rest of the page has it */
+    const vy = car.dir === "V" ? -1 : 1;
+    const lift = function (k) {
+      return "translate(" + (4.6 * k).toFixed(2) + " " + (4.6 * k * vy).toFixed(2) + ")";
+    };
 
-    // body silhouette: long sides, softly squared nose (right) and tail (left)
+    // the slab: a chunky moulded block, softly squared, fuller at the nose
     const bodyD = truck
-      ? "M5 4.5 H83 C87 4.5 89 6.5 89 10 V20 C89 23.5 87 25.5 83 25.5 H5 C1.8 25.5 1 23 1 20 V10 C1 7 1.8 4.5 5 4.5 Z"
-      : "M8.5 4.5 H43 C50 4.5 55.6 7.6 57.4 12.6 C57.9 13.9 58 14.6 58 15 C58 15.4 57.9 16.1 57.4 17.4 C55.6 22.4 50 25.5 43 25.5 H8.5 C4 25.5 1.6 22 1.6 15 C1.6 8 4 4.5 8.5 4.5 Z";
+      ? rrBox(1.6, 4.0, W - 3.2, 22.0, 3.0, 2.6, 2.6, 3.0)
+      : rrBox(1.8, 3.8, W - 3.6, 22.4, 4.2, 5.2, 5.2, 4.2);
+    // the top face sits inside the silhouette, so the moulded wall shows round it
+    const IN = 1.15;
+    const topD = truck
+      ? rrBox(1.6 + IN, 4.0 + IN, W - 3.2 - 2 * IN, 22.0 - 2 * IN,
+              2.2, 1.8, 1.8, 2.2)
+      : rrBox(1.8 + IN, 3.8 + IN, W - 3.6 - 2 * IN, 22.4 - 2 * IN,
+              3.2, 4.2, 4.2, 3.2);
 
-    // wheels: dark discs just outside the body, with a hint of rim
-    const wheelX = truck ? [7, 31, 67] : [8, 41];
+    // wheels: fat matte-black plastic, standing proud of the slab on each side
+    const wheelX = truck ? [5.0, 24.5, W - 18.5] : [6.0, W - 15.5];
     let wheels = "";
     wheelX.forEach(function (x) {
-      [1.2, 22.6].forEach(function (y) {
-        wheels += '<rect x="' + x + '" y="' + y + '" width="8" height="6.2" rx="2.6" fill="#07090d"/>' +
-                  '<rect x="' + (x + 1.2) + '" y="' + (y + 0.9) + '" width="5.6" height="1.8" rx=".9" fill="#66707f" opacity=".55"/>';
+      [-0.4, 23.2].forEach(function (y) {
+        wheels +=
+          '<rect x="' + x + '" y="' + y + '" width="9.5" height="7.2" rx="3.2" fill="#14181f" stroke="#05070a" stroke-width=".4"/>' +
+          '<rect x="' + (x + 0.9) + '" y="' + (y + 0.9) + '" width="7.7" height="5.2" rx="2.6" fill="#252b34"/>' +
+          '<rect x="' + (x + 1.8) + '" y="' + (y + 1.6) + '" width="5.9" height="1.7" rx=".85" fill="#5b6474" opacity=".55"/>';
       });
     });
-    // shadowed wheel wells inside the body
+    // shadowed wheel wells, so the rubber sits in the moulding
     const wells = wheelX.map(function (x) {
-      return '<rect x="' + (x + 1) + '" y="4.6" width="6" height="3.2" rx="1.6" fill="#000" opacity=".22"/>' +
-             '<rect x="' + (x + 1) + '" y="22.2" width="6" height="3.2" rx="1.6" fill="#000" opacity=".22"/>';
+      return '<rect x="' + (x + 1.4) + '" y="3.3" width="8.2" height="4.4" rx="2.2" fill="#000" opacity=".24"/>' +
+             '<rect x="' + (x + 1.4) + '" y="22.3" width="8.2" height="4.4" rx="2.2" fill="#000" opacity=".24"/>';
     }).join("");
 
-    const cab = truck ? { x: 64, w: 22 } : { x: 18.5, w: 27 };
-    const roof = truck ? { x: 68, w: 14 } : { x: 23.5, w: 17 };
+    /* cabin: a raised step over the middle of the slab, with the hood in front
+     * of it and the boot behind; the glass is the front and rear faces of the
+     * step, which is how the moulded toy pieces read from above */
+    const step = truck
+      ? { x: W - 28, w: 23.5, y: 7.4, h: 15.2, r: 4.6 }
+      : { x: 14.0, w: 31.0, y: 7.0, h: 16.0, r: 5.4 };
+    /* glass sits in the step as recessed slits around a moulded roof, the way
+     * the toy pieces are made — a dark windshield, a rear window and thin side
+     * windows, not a bubble of glass */
+    const glassFill = "#33506a";
+    const gx = step.x, gw = step.w, gy = step.y, gh = step.h;
 
+    const windshield =
+      '<path d="' + rrBox(gx + gw - 7.4, gy + 0.8, 5.8, gh - 1.6, 2.4, 3.0, 3.0, 2.4) + '" fill="' + glassFill + '" opacity=".93"/>' +
+      '<path d="M' + (gx + gw - 6.4) + ' ' + (gy + 2.6) + ' L' + (gx + gw - 2.4) + ' ' + (gy + 4.0) +
+      '" stroke="#cfe9ff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/>';
+    const rearWindow =
+      '<path d="' + rrBox(gx + 0.9, gy + 1.2, 4.4, gh - 2.4, 2.0, 2.2, 2.2, 2.0) + '" fill="' + glassFill + '" opacity=".88"/>' +
+      '<path d="M' + (gx + 2.0) + ' ' + (gy + 3.0) + ' L' + (gx + 4.2) + ' ' + (gy + 4.0) +
+      '" stroke="#cfe9ff" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>';
+    const sideGlass =
+      '<path d="' + rrBox(gx + 6.4, gy + 0.7, gw - 14.6, 2.2, 1.1, 1.1, 1.1, 1.1) + '" fill="' + glassFill + '" opacity=".72"/>' +
+      '<path d="' + rrBox(gx + 6.4, gy + gh - 2.9, gw - 14.6, 2.2, 1.1, 1.1, 1.1, 1.1) + '" fill="' + glassFill + '" opacity=".72"/>';
+
+    // the truck's cargo box: a moulded panel with ribs down its sides
+    let ribs = "";
+    const boxX = 3.4, boxW = step.x - 7.0;
+    if (truck) {
+      for (let i = 0; i < 5; i++) {
+        ribs += '<rect x="' + (boxX + 3 + i * ((boxW - 6) / 5)) + '" y="8.8" width="1.5" height="12.4" rx=".75"/>';
+      }
+    }
     const box = truck
-      ? '<rect x="2.6" y="6.2" width="59" height="17.6" rx="2.2" fill="#000" opacity=".13"/>' +
-        '<rect x="3.4" y="7" width="57.4" height="16" rx="1.8" fill="none" stroke="#fff" stroke-opacity=".22"/>' +
-        '<g fill="#fff" opacity=".13">' +
-        Array.from({ length: 6 }, function (_, i) { return '<rect x="' + (7.5 + i * 9.2) + '" y="9" width="1.2" height="12" rx=".6"/>'; }).join("") +
-        '</g>'
-      : '';
+      ? '<rect x="' + boxX + '" y="6.6" width="' + boxW + '" height="16.8" rx="2.4" fill="#000" opacity=".12"/>' +
+        '<rect x="' + (boxX + 0.8) + '" y="7.2" width="' + (boxW - 1.6) + '" height="15.6" rx="2" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width=".9"/>' +
+        '<g fill="#fff" opacity=".12">' + ribs + '</g>'
+      : "";
 
-    const lamps = (hero
-      ? '<ellipse cx="' + (W - 3.2) + '" cy="9" rx="4.2" ry="2.8" fill="#ffe89a" opacity=".38"/>' +
-        '<ellipse cx="' + (W - 3.2) + '" cy="21" rx="4.2" ry="2.8" fill="#ffe89a" opacity=".38"/>'
-      : '') +
-      '<ellipse cx="' + (W - 2.8) + '" cy="9.3" rx="1.7" ry="1.9" fill="url(#l' + u + ')"/>' +
-      '<ellipse cx="' + (W - 2.8) + '" cy="20.7" rx="1.7" ry="1.9" fill="url(#l' + u + ')"/>' +
-      '<ellipse cx="3" cy="9.5" rx="1.4" ry="1.7" fill="#ff5b48"/>' +
-      '<ellipse cx="3" cy="20.5" rx="1.4" ry="1.7" fill="#ff5b48"/>';
+    // lamps: the hero glows a little, every car gets a headlight and a tail light
+    const lamps =
+      (hero
+        ? '<ellipse cx="' + (W - 4.2) + '" cy="10.2" rx="5.4" ry="3.6" fill="#ffe89a" opacity=".26"/>' +
+          '<ellipse cx="' + (W - 4.2) + '" cy="19.8" rx="5.4" ry="3.6" fill="#ffe89a" opacity=".26"/>'
+        : "") +
+      '<rect x="' + (W - 6.4) + '" y="8.4" width="3.4" height="3.6" rx="1.5" fill="url(#l' + u + ')"/>' +
+      '<rect x="' + (W - 6.4) + '" y="18.0" width="3.4" height="3.6" rx="1.5" fill="url(#l' + u + ')"/>' +
+      '<rect x="3.4" y="9.2" width="2.8" height="3.2" rx="1.2" fill="#ff5b48"/>' +
+      '<rect x="3.4" y="17.6" width="2.8" height="3.2" rx="1.2" fill="#ff5b48"/>';
 
     return '' +
       '<svg viewBox="0 0 ' + W + ' 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="b' + u + '" x1=".15" y1="0" x2=".5" y2="1">' +
-            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".35" stop-color="' + c2 + '"/>' +
-            '<stop offset=".85" stop-color="' + c3 + '"/><stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
+          '<linearGradient id="t' + u + '" x1=".1" y1="0" x2=".35" y2="1">' +
+            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".34" stop-color="' + c2 + '"/>' +
+            '<stop offset="1" stop-color="' + c3 + '"/></linearGradient>' +
+          '<linearGradient id="s' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="' + c3 + '"/><stop offset="1" stop-color="' + c4 + '"/></linearGradient>' +
           '<linearGradient id="r' + u + '" x1=".1" y1="0" x2=".4" y2="1">' +
-            '<stop offset="0" stop-color="#fff" stop-opacity=".5"/>' +
-            '<stop offset=".3" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
-          '<linearGradient id="g' + u + '" x1="0" y1="0" x2=".35" y2="1">' +
-            '<stop offset="0" stop-color="#d6ecff"/><stop offset=".3" stop-color="#7ba5c6"/>' +
-            '<stop offset="1" stop-color="#1d3549"/></linearGradient>' +
+            '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".3" stop-color="' + c2 + '"/>' +
+            '<stop offset="1" stop-color="' + c3 + '"/></linearGradient>' +
+          '<linearGradient id="g' + u + '" x1=".1" y1="0" x2=".5" y2="1">' +
+            '<stop offset="0" stop-color="#b9dcf0"/><stop offset=".30" stop-color="#5a7f9c"/>' +
+            '<stop offset="1" stop-color="#12293d"/></linearGradient>' +
           '<radialGradient id="l' + u + '"><stop offset="0" stop-color="#fffdf0"/>' +
-            '<stop offset=".55" stop-color="#ffe27a"/><stop offset="1" stop-color="#eea41c"/></radialGradient>' +
-          '<clipPath id="c' + u + '"><path d="' + bodyD + '"/></clipPath>' +
+            '<stop offset=".55" stop-color="#ffe27a"/><stop offset="1" stop-color="#e89a12"/></radialGradient>' +
+          '<radialGradient id="h' + u + '" cx=".26" cy=".16" r=".9">' +
+            '<stop offset="0" stop-color="#fff" stop-opacity=".46"/>' +
+            '<stop offset=".4" stop-color="#fff" stop-opacity=".09"/>' +
+            '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+          '<clipPath id="c' + u + '"><path d="' + topD + '"/></clipPath>' +
         '</defs>' +
         '<g class="body">' +
           wheels +
-          '<path d="' + bodyD + '" transform="translate(1.6 2.9)" fill="' + c4 + '"/>' +
-          '<path d="' + bodyD + '" fill="url(#b' + u + ')" stroke="rgba(0,0,0,.45)" stroke-width=".45"/>' +
+          /* the extrusion: stepped copies of the silhouette walking away from
+             the light, which is what makes the slab look thick */
+          '<path d="' + bodyD + '" transform="' + lift(1.0) + '" fill="' + c4 + '"/>' +
+          '<path d="' + bodyD + '" transform="' + lift(0.66) + '" fill="url(#s' + u + ')"/>' +
+          '<path d="' + bodyD + '" transform="' + lift(0.32) + '" fill="' + c3 + '"/>' +
+          /* the wall of the slab, then the top face pushed up towards the light
+             so the moulded side shows as a thick lip on the shaded edge */
+          '<path d="' + bodyD + '" fill="url(#s' + u + ')"/>' +
+          '<g transform="translate(-0.85 ' + (-0.85 * vy).toFixed(2) + ')">' +
+          '<path d="' + topD + '" fill="url(#t' + u + ')" stroke="rgba(0,0,0,.5)" stroke-width=".6"/>' +
           '<g clip-path="url(#c' + u + ')">' +
             wells +
             box +
-            (hero ? '<rect x="0" y="8.3" width="' + W + '" height="2.2" fill="#fff" opacity=".95"/>' +
-                    '<rect x="0" y="19.5" width="' + W + '" height="2.2" fill="#fff" opacity=".95"/>' : '') +
-            '<rect x="0" y="0" width="' + W + '" height="9" fill="#fff" opacity=".09"/>' +
-            '<rect x="0" y="21" width="' + W + '" height="9" fill="#000" opacity=".11"/>' +
-            '<rect x="' + cab.x + '" y="7.2" width="' + cab.w + '" height="15.6" rx="5.4" fill="url(#g' + u + ')" stroke="rgba(0,0,0,.4)" stroke-width=".45"/>' +
-            '<path d="M' + (cab.x + 2) + ' 8.2 L' + (cab.x + cab.w - 4) + ' 7.2 V22.8 L' + (cab.x + 2) + ' 21.8 Z" fill="#fff" opacity=".14"/>' +
-            '<rect x="' + roof.x + '" y="9.4" width="' + roof.w + '" height="11.2" rx="3.6" fill="url(#r' + u + ')" stroke="rgba(0,0,0,.22)" stroke-width=".35"/>' +
-            '<path d="M' + (roof.x + 2) + ' 11 H' + (roof.x + roof.w - 2) + '" stroke="#fff" stroke-opacity=".75" stroke-width=".85" stroke-linecap="round"/>' +
-            '<path d="M' + (roof.x + 2) + ' 19 H' + (roof.x + roof.w - 2) + '" stroke="#000" stroke-opacity=".12" stroke-width=".8" stroke-linecap="round"/>' +
-            '<ellipse cx="' + (W * 0.22) + '" cy="7.4" rx="' + (W * 0.1) + '" ry="1.4" fill="#fff" opacity=".38"/>' +
-            '<path d="M' + (cab.x + cab.w + 3.5) + ' 6.6 Q' + (cab.x + cab.w + 5.5) + ' 15 ' + (cab.x + cab.w + 3.5) + ' 23.4" stroke="#000" stroke-opacity=".14" stroke-width=".7" fill="none"/>' +
-            '<path d="M' + (cab.x - 3.5) + ' 6.6 Q' + (cab.x - 5.5) + ' 15 ' + (cab.x - 3.5) + ' 23.4" stroke="#000" stroke-opacity=".14" stroke-width=".7" fill="none"/>' +
+            /* gloss: a broad sheen off the top-left and a hot edge band */
+            '<rect x="0" y="0" width="' + W + '" height="30" fill="url(#h' + u + ')"/>' +
+            '<rect x="0" y="3.2" width="' + W + '" height="3.2" fill="#fff" opacity=".30"/>' +
+            '<rect x="0" y="0" width="' + W + '" height="1.8" fill="#fff" opacity=".22"/>' +
+            '<rect x="0" y="21.6" width="' + W + '" height="3.6" fill="#000" opacity=".16"/>' +
+            (hero
+              ? '<rect x="0" y="9.6" width="' + W + '" height="2.6" fill="#fff" opacity=".92"/>' +
+                '<rect x="0" y="17.8" width="' + W + '" height="2.6" fill="#fff" opacity=".92"/>'
+              : "") +
+            /* the cabin step: its own little wall on the shaded side, then the
+               moulded top with the windshield and rear window recessed into it */
+            '<rect x="' + (step.x + 2.4) + '" y="' + (step.y + 3.6 * vy) + '" width="' + step.w + '" height="' + step.h + '" rx="' + step.r + '" fill="' + c4 + '" opacity=".62"/>' +
+            '<rect x="' + step.x + '" y="' + step.y + '" width="' + step.w + '" height="' + step.h + '" rx="' + step.r + '" fill="url(#r' + u + ')" stroke="rgba(0,0,0,.38)" stroke-width=".5"/>' +
+            windshield + rearWindow + sideGlass +
+            '<path d="M' + (step.x + 2.0) + ' ' + (step.y + 1.6) + ' H' + (step.x + step.w - 2.0) +
+              '" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<path d="M' + (step.x + 2.0) + ' ' + (step.y + step.h - 1.4) + ' H' + (step.x + step.w - 2.0) +
+              '" stroke="#000" stroke-opacity=".18" stroke-width="1" stroke-linecap="round"/>' +
+            /* a couple of moulded creases where the doors would be */
+            '<path d="M' + (step.x + step.w + 2.6) + ' 4.6 Q' + (step.x + step.w + 4.4) + ' 15 ' + (step.x + step.w + 2.6) + ' 25.4" stroke="#000" stroke-opacity=".14" stroke-width=".8" fill="none"/>' +
+            '<path d="M' + (step.x - 2.6) + ' 4.6 Q' + (step.x - 4.4) + ' 15 ' + (step.x - 2.6) + ' 25.4" stroke="#000" stroke-opacity=".14" stroke-width=".8" fill="none"/>' +
           '</g>' +
-          '<path d="' + bodyD + '" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/>' +
-          '<rect x="' + (W - 5) + '" y="12" width="3.2" height="6" rx="1.3" fill="#0b1119" opacity=".55"/>' +
+          /* the rim catching the light, then the lights themselves */
+          '<path d="' + topD + '" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width=".6"/>' +
+          '</g>' +
           lamps +
         '</g>' +
       '</svg>';
+  }
+
+
+  function buildPockets() {
+    if (!el.pockets || el.pockets.childElementCount) return;
+    let html = "";
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        html += '<i style="--r:' + r + ';--c:' + c + '"' + (r === EXIT_ROW ? ' class="ex"' : '') + '></i>';
+      }
+    }
+    el.pockets.innerHTML = html;
   }
 
   function carMarkup(car) {
@@ -1077,6 +1215,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   /* ---------------- input ---------------- */
   function onPointerDown(e) {
     if (S.won || S.busy || e.button > 0) return;
+    unlockAudio();
     const node = e.currentTarget;
     const car = S.cars.find(function (c) { return c.node === node; });
     if (!car) return;
@@ -1111,6 +1250,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     let cells = raw / d.cell;
     cells = Math.max(d.range.min, Math.min(d.range.max, cells));
     d.cells = cells;
+    d.raw = raw;
     if (d.axis === "H") {
       d.node.style.setProperty("--dx", (cells * d.cell).toFixed(1) + "px");
       d.node.style.setProperty("--dy", "0px");
@@ -1142,6 +1282,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       nudge(d.car);
     } else {
       settle();
+      /* dragged against a wall or another car: 빵빵! */
+      const raw = d.raw || 0;
+      const tried = raw > d.cell * 0.4 ? 1 : (raw < -d.cell * 0.4 ? -1 : 0);
+      if ((tried > 0 && d.range.max <= 0) || (tried < 0 && d.range.min >= 0)) honk(d.car);
       d.node.classList.add("returning");
       setTimeout(function () { d.node.classList.remove("returning"); }, 240);
     }
@@ -1157,8 +1301,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     let dir = 0;
     if (range.max > 0) dir = 1;
     else if (range.min < 0) dir = -1;
-    if (!dir) return;
+    if (!dir) { honk(car); return; }
     move(car, dir, true);
+    // tapping the red hero answers with a little happy honk of its own
+    if (car.id === HERO) setTimeout(function () { sfx("horn", 0.62); }, 60);
   }
 
   function move(car, cells, count) {
@@ -1391,6 +1537,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   window.addEventListener("orientationchange", function () { setTimeout(measure, 260); });
 
   loadPrefs();
+  buildPockets();
   initAudio();
   paintSoundIcon();
   paintBgmIcon();
