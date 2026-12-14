@@ -837,8 +837,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       edge: { color: 0xe6ebf2, rough: 0.28, metal: 0.06 },
       exit: "slot",
       glow: 0xffc247,
+      carKind: "abs",
       carFinish: "gloss",
       glass: { color: 0x24405e, rough: 0.05, metal: 0.6 },
+      chrome: 0xd7dee8,
       cars: {
         red: 0xef2a17, amber: 0xffc21a, sky: 0x1fa6f2, mint: 0x1ecb8f, violet: 0x8a4aff,
         orange: 0xff7a1c, lime: 0xa8d017, pink: 0xff4c91, teal: 0x12c0c9, indigo: 0x4a5af5,
@@ -863,12 +865,16 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       edge: { color: 0x8a5a30, rough: 0.42, metal: 0.08 },
       exit: "brass",
       glow: 0xffc46a,
+      carKind: "diecast",
       carFinish: "enamel",
-      glass: { color: 0x2b3a48, rough: 0.08, metal: 0.62 },
+      glass: { color: 0x131c26, rough: 0.04, metal: 0.72 },
+      chrome: 0x9fa8b6,
       cars: {
-        red: 0xb81f16, amber: 0xd6a428, sky: 0x2c7fa8, mint: 0x2f8f6a, violet: 0x6b3aa0,
-        orange: 0xc25a1c, lime: 0x7e8f2a, pink: 0xc2486f, teal: 0x1d7d84, indigo: 0x2b3a86,
-        olive: 0x8a7a34, plum: 0x6d2a6d, slate: 0x9aa0a8
+        /* metallic enamel: burgundy, deep navy, british racing green,
+         * mustard gold, copper, black, silver — a shelf of die-casts */
+        red: 0x8e1c22, amber: 0xb08a2e, sky: 0x2a5f8f, mint: 0x1f5c3a, violet: 0x4b2a6b,
+        orange: 0xa2561f, lime: 0x6f6a2a, pink: 0x8c3350, teal: 0x1d5f66, indigo: 0x1e2c55,
+        olive: 0x6b5f34, plum: 0x5a2145, slate: 0x9aa1a9
       }
     },
     city: {
@@ -889,12 +895,15 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       edge: { color: 0x84d072, rough: 0.4 },
       exit: "arrow",
       glow: 0xffffff,
+      carKind: "brick",
       carFinish: "toy",
       glass: { color: 0x3a5468, rough: 0.1, metal: 0.45 },
+      chrome: 0xfff6e6,
       cars: {
-        red: 0xf0392f, amber: 0xffcc2f, sky: 0x46c8f0, mint: 0x6fdc9e, violet: 0xb479f0,
-        orange: 0xff9a3c, lime: 0xb6e23c, pink: 0xff8ec4, teal: 0x3fd6cf, indigo: 0x6f7bf0,
-        olive: 0xc8c35a, plum: 0xd77ad8, slate: 0xb9c4d1
+        /* toy-pop pastels: bubble pink, mint, sky, lemon, lilac, peach */
+        red: 0xff8272, amber: 0xffdb5c, sky: 0x74c8f0, mint: 0x86e0b4, violet: 0xbf9df0,
+        orange: 0xffab6b, lime: 0xc8ea5c, pink: 0xffa1cc, teal: 0x6fdcd4, indigo: 0x8f9bf0,
+        olive: 0xcfd06f, plum: 0xe08ad2, slate: 0xc3cfda
       }
     }
   };
@@ -908,7 +917,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     /* what this device's WebGL context can actually do, decided at boot */
     glTier: 0, envOK: true, shadows: true, tone: true
   };
-  const view = { az: 0.0, el: 0.80, azT: 0.0, elT: 0.80, home: { az: 0.0, el: 0.80 } };
+  /* the default seat is a high three-quarter view: ~62° down, so the 6×6 grid
+   * reads at a glance and no car hides the one behind it, while the sides,
+   * wheels and tray wall still show. The exit stays at 3 o'clock (az 0). */
+  const view = { az: 0.0, el: 1.08, azT: 0.0, elT: 1.08, home: { az: 0.0, el: 1.08 } };
   const TARGET = { x: 3.15, y: 0.05, z: 3.0 };
 
   const nowMs = function () { return performance.now(); };
@@ -1326,14 +1338,19 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   function buildCarMesh(car, t) {
     const group = new THREE.Group();
     const L = car.len === 3 ? 2.86 : 1.86;
-    const W = 0.8;
     const truck = car.len === 3;
+    /* the style builds a different car: a moulded ABS miniature, a die-cast
+     * classic trimmed in chrome, or a pastel brick toy with studs */
+    const kind = t.carKind || "abs";
+    const W = kind === "diecast" ? 0.72 : (kind === "brick" ? 0.88 : 0.8);
+    const chromeMat = mat({ color: 0xeef3fb, roughness: 0.26, metalness: 0.45, envMapIntensity: 1.0 });
+    const brickMat = mat({ color: 0xf7f1e4, roughness: 0.42, metalness: 0.02, envMapIntensity: 0.8 });
     const paint = new THREE.Color(t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate);
 
     const bodyMat = t.carFinish === "gloss"
       ? physMat({ color: paint, roughness: 0.2, metalness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 })
       : t.carFinish === "enamel"
-        ? physMat({ color: paint, roughness: 0.3, metalness: 0.72, clearcoat: 0.85, clearcoatRoughness: 0.14, envMapIntensity: 1.3 })
+        ? physMat({ color: paint, roughness: 0.26, metalness: 0.45, clearcoat: 0.9, clearcoatRoughness: 0.10, envMapIntensity: 1.15 })
         : mat({ color: paint, roughness: 0.52, metalness: 0.02, envMapIntensity: 0.85 });
     const glassMat = physMat({
       color: t.glass.color, roughness: t.glass.rough, metalness: t.glass.metal,
@@ -1345,42 +1362,50 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     const tailMat = new THREE.MeshStandardMaterial({ color: 0xff5442, emissive: 0xd81200, emissiveIntensity: 0.75, roughness: 0.35 });
     D.mats.push(headMat, tailMat);
 
-    const BODY_BOTTOM = 0.13, BODY_H = 0.3;
-    const body = new THREE.Mesh(slabGeometry(L, W, BODY_H, 0.2, 0.035, 6), bodyMat);
+    const BODY_BOTTOM = 0.13;
+    const BODY_H = kind === "diecast" ? 0.26 : (kind === "brick" ? 0.34 : 0.3);
+    const body = new THREE.Mesh(slabGeometry(L, W, BODY_H, kind === "brick" ? 0.06 : 0.2, 0.035, 6), bodyMat);
     body.position.y = BODY_BOTTOM;
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
 
     /* wheels tucked under the body, standing a hair proud of its sides */
-    const wheelGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.085, 14);
+    const wheelR = kind === "brick" ? 0.14 : 0.115;
+    const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, kind === "brick" ? 0.11 : 0.085, 16);
     wheelGeo.rotateX(Math.PI / 2);
-    const hubGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.09, 10);
+    const hubR = kind === "brick" ? 0.086 : 0.055;
+    const hubGeo = new THREE.CylinderGeometry(hubR, hubR, kind === "brick" ? 0.115 : 0.09, 14);
     hubGeo.rotateX(Math.PI / 2);
     const axles = truck ? [L * 0.32, -L * 0.18, -L * 0.36] : [L * 0.29, -L * 0.29];
     axles.forEach(function (ax) {
       [W / 2 - 0.02, -W / 2 + 0.02].forEach(function (az) {
         const wheel = new THREE.Mesh(wheelGeo, rubberMat);
-        wheel.position.set(ax, 0.115, az);
+        wheel.position.set(ax, wheelR, az);
         wheel.castShadow = true;
         group.add(wheel);
-        const hub = new THREE.Mesh(hubGeo, trimMat);
-        hub.position.set(ax, 0.115, az);
+        const hub = new THREE.Mesh(hubGeo, kind === "brick" ? brickMat : trimMat);
+        hub.position.set(ax, wheelR, az);
         group.add(hub);
       });
     });
 
     /* cabin: a glass block that shows as a windscreen at each end, with a
-     * body-coloured roof panel overhanging it like a real roof */
-    const cabLen = truck ? L * 0.3 : L * 0.46;
-    const cabX = truck ? L / 2 - cabLen / 2 - 0.06 : L * 0.03;
-    const cabin = new THREE.Mesh(slabGeometry(cabLen, W - 0.24, 0.23, 0.09, 0.018, 5), glassMat);
-    cabin.position.set(cabX, BODY_BOTTOM + BODY_H, 0);
+     * body-coloured roof panel overhanging it like a real roof.  The die-cast
+     * sits its cabin further back under a smaller roof, as a classic does. */
+    const cabLen = truck ? L * 0.3 : (kind === "diecast" ? L * 0.36 : L * 0.46);
+    const cabX = truck ? L / 2 - cabLen / 2 - 0.06 : (kind === "diecast" ? -L * 0.13 : L * 0.03);
+    const cabH = kind === "diecast" ? 0.19 : 0.23;
+    const cabin = new THREE.Mesh(slabGeometry(cabLen, W - 0.24, cabH, kind === "brick" ? 0.12 : 0.09, 0.018, 5), glassMat);
+    cabin.position.set(cabX, BODY_BOTTOM + BODY_H - 0.012, 0);
     cabin.castShadow = true;
     group.add(cabin);
 
-    const roof = new THREE.Mesh(slabGeometry(cabLen - 0.16, W - 0.2, 0.06, 0.09, 0.012, 5), bodyMat);
-    roof.position.set(cabX - 0.05, BODY_BOTTOM + BODY_H + 0.215, 0);
+    const roofLen = cabLen - (kind === "diecast" ? 0.22 : 0.16);
+    const roofWid = W - (kind === "diecast" ? 0.26 : 0.2);
+    const roofY = BODY_BOTTOM + BODY_H + cabH - 0.02;
+    const roof = new THREE.Mesh(slabGeometry(roofLen, roofWid, 0.06, 0.09, 0.012, 5), bodyMat);
+    roof.position.set(cabX - (kind === "diecast" ? 0 : 0.05), roofY, 0);
     roof.castShadow = true;
     group.add(roof);
 
@@ -1398,10 +1423,14 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       }
     }
 
-    /* bumpers and lamps */
+    /* bumpers and lamps: moulded in the paint, fat chrome, or cream plastic */
+    const bumperMat = kind === "diecast" ? chromeMat : (kind === "brick" ? brickMat : trimMat);
+    const bumperW = kind === "diecast" ? 0.14 : (kind === "brick" ? 0.16 : 0.07);
+    const bumperH = kind === "diecast" ? 0.10 : (kind === "brick" ? 0.15 : 0.08);
     [1, -1].forEach(function (s) {
-      const bumper = new THREE.Mesh(boxGeometry(0.07, 0.08, W - 0.06), trimMat);
-      bumper.position.set(s * (L / 2 - 0.02), BODY_BOTTOM + 0.055, 0);
+      const bumper = new THREE.Mesh(boxGeometry(bumperW, bumperH, W - (kind === "abs" ? 0.06 : 0.02)), bumperMat);
+      bumper.position.set(s * (L / 2 - bumperW / 2 + 0.02), BODY_BOTTOM + bumperH / 2 + 0.004, 0);
+      bumper.castShadow = true;
       group.add(bumper);
       const lampGeo = boxGeometry(0.04, 0.07, 0.15);
       [W / 2 - 0.19, -W / 2 + 0.19].forEach(function (z) {
@@ -1410,6 +1439,69 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         group.add(lamp);
       });
     });
+
+    /* the trim each style is known for */
+    if (kind === "diecast") {
+      /* a chrome grille between round headlamps, wing mirrors, a rubbing
+       * strip down each flank and a chrome rim around the roof panel */
+      const grille = new THREE.Mesh(boxGeometry(0.03, 0.12, 0.38), mat({ color: 0x14171c, roughness: 0.62 }));
+      grille.position.set(L / 2 + 0.002, BODY_BOTTOM + 0.185, 0);
+      group.add(grille);
+      for (let i = 0; i < 5; i++) {
+        const bar = new THREE.Mesh(boxGeometry(0.036, 0.10, 0.02), chromeMat);
+        bar.position.set(L / 2 + 0.006, BODY_BOTTOM + 0.185, -0.15 + i * 0.075);
+        group.add(bar);
+      }
+      const lensGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.05, 14);
+      lensGeo.rotateZ(Math.PI / 2);
+      const ringGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.028, 14);
+      ringGeo.rotateZ(Math.PI / 2);
+      [-1, 1].forEach(function (s) {
+        const lens = new THREE.Mesh(lensGeo, headMat);
+        lens.position.set(L / 2 + 0.012, BODY_BOTTOM + 0.195, s * 0.238);
+        group.add(lens);
+        const ring = new THREE.Mesh(ringGeo, chromeMat);
+        ring.position.set(L / 2 - 0.004, BODY_BOTTOM + 0.195, s * 0.238);
+        group.add(ring);
+        const mirror = new THREE.Mesh(boxGeometry(0.045, 0.032, 0.07), chromeMat);
+        mirror.position.set(cabX + cabLen / 2 + 0.012, BODY_BOTTOM + BODY_H + 0.04, s * (W / 2 + 0.028));
+        group.add(mirror);
+        const strip = new THREE.Mesh(boxGeometry(L - 0.34, 0.022, 0.018), chromeMat);
+        strip.position.set(0, BODY_BOTTOM + 0.085, s * (W / 2 + 0.005));
+        group.add(strip);
+      });
+      const rimY = roofY + 0.034;
+      [1, -1].forEach(function (s) {
+        const along = new THREE.Mesh(boxGeometry(roofLen - 0.03, 0.016, 0.018), chromeMat);
+        along.position.set(roof.position.x, rimY, s * (roofWid / 2 - 0.011));
+        group.add(along);
+        const across = new THREE.Mesh(boxGeometry(0.018, 0.016, roofWid - 0.03), chromeMat);
+        across.position.set(roof.position.x + s * (roofLen / 2 - 0.011), rimY, 0);
+        group.add(across);
+      });
+    }
+    if (kind === "brick") {
+      /* round studs on the lid, the way a brick toy is built */
+      const studGeo = new THREE.CylinderGeometry(0.085, 0.092, 0.062, 16);
+      const studTopY = truck ? BODY_BOTTOM + BODY_H + 0.2 : roofY + 0.031;
+      if (truck) {
+        for (let i = 0; i < 2; i++) {
+          for (let j = 0; j < 2; j++) {
+            const stud = new THREE.Mesh(studGeo, bodyMat);
+            stud.position.set(-L * 0.16 + (i ? 1 : -1) * 0.52, studTopY, (j ? 1 : -1) * 0.17);
+            stud.castShadow = true;
+            group.add(stud);
+          }
+        }
+      } else {
+        [-1, 1].forEach(function (s) {
+          const stud = new THREE.Mesh(studGeo, bodyMat);
+          stud.position.set(cabX + s * (roofLen * 0.27), studTopY, 0);
+          stud.castShadow = true;
+          group.add(stud);
+        });
+      }
+    }
 
     /* the red hero carries a pair of racing stripes on its roof */
     if (car.id === HERO) {
@@ -1798,7 +1890,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       brass: 0xe7cf92, brassDark: 0x8b6a24,
       boom: [0xffd34a, 0x231f1a], post: 0x33383f,
       cone: 0xff7a2e, sign: 0xf7f9fb, signInk: 0x2b7a37, kerb: 0x4f8f45,
-      body: { gloss: 0.85, glass: 0x27425e, glassTop: 0x3d5f80, tyre: 0x14181e, hub: 0x5a6472, wheel: 0.72 },
+      body: { gloss: 0.92, glass: 0x1e3a58, glassTop: 0x2f5378, tyre: 0x14181e, hub: 0x5a6472, wheel: 0.72, chrome: 0xd7dee8, trim: 0xf2f6fc },
       lamp: 0xfff4d2, tail: 0xd8241c, stripe: 0xfdfdfd,
       text: { label: "RUSH HOUR", ink: "rgba(255,255,255,.72)", shadow: "rgba(24,34,50,.45)", size: 0.22, z: 6.49, y: 0.08 }
     },
@@ -1816,7 +1908,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       brass: 0xf2d489, brassDark: 0x8a6418,
       boom: [0xe8d9a8, 0x2a1c0a], post: 0x4a3018,
       cone: 0xd9662e, sign: 0xfdf6e6, signInk: 0x2b7a37, kerb: 0x7d4d22,
-      body: { gloss: 0.55, glass: 0x22303d, glassTop: 0x33475a, tyre: 0x121316, hub: 0xa9a49a, wheel: 0.80 },
+      body: { gloss: 0.60, glass: 0x131b25, glassTop: 0x1b2533, tyre: 0x101216, hub: 0xc9ccd2, wheel: 0.80, chrome: 0xe4e9f1, trim: 0xd9c9a6 },
       lamp: 0xfff0c6, tail: 0xa81a12, stripe: 0xf6efdc,
       text: { label: "RUSH HOUR", ink: "rgba(255,226,178,.42)", shadow: "rgba(24,10,0,.55)", size: 0.18, z: 6.49, y: 0.08 }
     },
@@ -1834,7 +1926,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       brass: 0xf2d489, brassDark: 0x8b6a24,
       boom: [0xffcc2f, 0x2a2a2a], post: 0x4f8f45,
       cone: 0xff7a2e, sign: 0xfdfefe, signInk: 0x2b7a37, kerb: 0x63b95c,
-      body: { gloss: 0.30, glass: 0x37536a, glassTop: 0x496b85, tyre: 0x1a1d22, hub: 0xd8dde4, wheel: 0.92 },
+      body: { gloss: 0.34, glass: 0x30506b, glassTop: 0x40627f, tyre: 0x2b2f36, hub: 0xf4efe4, wheel: 0.95, chrome: 0xfff6e6, trim: 0xf7f0e2 },
       lamp: 0xffffff, tail: 0xe33b2c, stripe: 0xffffff,
       text: { label: "RUSH HOUR", ink: "rgba(255,255,255,.95)", shadow: "rgba(24,72,24,.55)", size: 0.20, z: 6.49, y: 0.08 }
     }
@@ -2523,7 +2615,21 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     return p ? p[2] : 0;
   }
 
+  /* ---------- three cars, three materials ----------
+   * The style decides the car itself, not only its colour: a moulded ABS
+   * miniature, a chrome-trimmed die-cast classic, or a pastel brick toy.
+   * All three keep the same footprint, so the rules and the hit test never
+   * move; only what is painted inside that footprint changes. */
   function paintFlatCar(list, car, t, stl) {
+    const kind = t.carKind || "abs";
+    if (kind === "diecast") return paintCarDiecast(list, car, t, stl);
+    if (kind === "brick") return paintCarBrick(list, car, t, stl);
+    return paintCarAbs(list, car, t, stl);
+  }
+
+  /* A — the moulded ABS miniature: one glossy piece of colour, a soft bloom
+   * of specular light, bumpers moulded in the same plastic. */
+  function paintCarAbs(list, car, t, stl) {
     if (car.hidden) return;
     const truck = car.len === 3;
     const L = truck ? 2.84 : 1.88;
@@ -2703,13 +2809,13 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         at(L / 2 + 0.007, W / 2, lampY + 0.22), at(L / 2 + 0.007, -W / 2, lampY + 0.22)
       ], { rad: [np[0], np[1], rad * 1.6], s: [[0, rgbaOf(stl.lamp, 0.26)], [1, "rgba(0,0,0,0)"]] }, { bias: -0.22 });
     }
-    /* chrome back and front: one bright line along each bumper */
+    /* one-piece bumpers: the same plastic, so the car reads as moulded */
     [-1, 1].forEach(function (end) {
       const u = end * (L / 2 + 0.008);
       pushFace(list, [
         at(u, -0.30, 0.052), at(u, 0.30, 0.052),
         at(u, 0.30, 0.086), at(u, -0.30, 0.086)
-      ], body.gloss > 0.4 ? "rgba(236,242,250,.55)" : "rgba(220,226,236,.35)", { bias: -0.07 });
+      ], lightenOf(paint, 0.26), { bias: -0.07, alpha: 0.85 });
     });
 
     /* the grille: three dark bars under the nose */
@@ -2742,6 +2848,408 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
         at(-L * 0.06, -W * 0.30, TOP + 0.006), at(L * 0.30, -W * 0.24, TOP + 0.006),
         at(L * 0.30, 0.02, TOP + 0.006), at(-L * 0.06, -0.02, TOP + 0.006)
       ], "rgba(255,255,255," + a.toFixed(2) + ")", { bias: -0.14 });
+    }
+  }
+
+  /* ---------- pieces every style needs: a box, a stud, a round lens ---------- */
+  function carBox(list, at, u0, u1, v0, v1, y0, y1, color, gloss, opts) {
+    const c = at((u0 + u1) / 2, (v0 + v1) / 2, (y0 + y1) / 2);
+    function P(u, v, y) { return at(u, v, y); }
+    const faces = [
+      [P(u0, v0, y1), P(u1, v0, y1), P(u1, v1, y1), P(u0, v1, y1)],
+      [P(u0, v0, y0), P(u1, v0, y0), P(u1, v1, y0), P(u0, v1, y0)],
+      [P(u1, v0, y0), P(u1, v1, y0), P(u1, v1, y1), P(u1, v0, y1)],
+      [P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1)],
+      [P(u0, v0, y0), P(u1, v0, y0), P(u1, v0, y1), P(u0, v0, y1)],
+      [P(u0, v1, y0), P(u1, v1, y0), P(u1, v1, y1), P(u0, v1, y1)]
+    ];
+    for (let i = 0; i < faces.length; i++) {
+      pushLitQuad(list, faces[i][0], faces[i][1], faces[i][2], faces[i][3], c, color, gloss, opts);
+    }
+  }
+
+  /* a round brick stud standing on a roof */
+  function carStud(list, at, u0, v0, y, r, h, color, capColor) {
+    function st(u, v, yy) { return at(u0 + u, v0 + v, yy); }
+    function sc(yy) { return at(u0, v0, yy); }
+    loft(list, [
+      { y: y, hl: r, hw: r, r: r * 0.99 },
+      { y: y + h * 0.55, hl: r * 0.98, hw: r * 0.98, r: r * 0.97 },
+      { y: y + h, hl: r * 0.90, hw: r * 0.90, r: r * 0.89 }
+    ], st, sc, { seg: 5, color: color, gloss: 0.3 });
+    cap(list, { y: y + h, hl: r * 0.90, hw: r * 0.90, r: r * 0.89 }, st, capColor, {
+      seg: 5, hi: 0.24, lo: 0.08, stroke: "rgba(255,255,255,.36)"
+    });
+  }
+
+  /* a round lens on the nose or the tail, glowing from its own centre */
+  function carLens(list, at, u, v0, y0, r, tint, glow, bias) {
+    const pts = [];
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      pts.push(at(u, v0 + Math.cos(a) * r, y0 + Math.sin(a) * r));
+    }
+    const c = at(u, v0, y0);
+    const cp = flatProject(c[0], c[1], c[2]);
+    const ep = flatProject.apply(null, at(u, v0 + r, y0));
+    if (!cp || !ep) { pushFace(list, pts, tint, { bias: bias }); return; }
+    const rad = Math.max(1.5, Math.abs(ep[0] - cp[0]));
+    pushFace(list, pts, { rad: [cp[0], cp[1], rad], s: [[0, glow], [0.5, tint], [1, tint]] }, { bias: bias });
+  }
+
+  /* a hub cap on the side of a wheel */
+  function carHub(list, at, u0, v, y0, r, color, bias) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      pts.push(at(u0 + Math.cos(a) * r, v, y0 + Math.sin(a) * r));
+    }
+    pushFace(list, pts, color, { bias: bias });
+  }
+
+  /* a soft specular streak lying across the paint, the way a metal finish
+   * catches a window: bright in a band, gone at the edges */
+  function carSheen(list, at, u0, u1, v0, v1, y, alpha) {
+    const c0 = at(u0, v0, y), c1 = at(u0, v1, y);
+    const s0 = flatProject(c0[0], c0[1], c0[2]), s1 = flatProject(c1[0], c1[1], c1[2]);
+    if (!s0 || !s1) return;
+    pushFace(list, [c0, at(u1, v0, y), at(u1, v1, y), c1], {
+      g: [s0[0], s0[1], s1[0], s1[1]],
+      s: [[0, "rgba(255,255,255,0)"], [0.45, "rgba(255,255,255," + alpha.toFixed(2) + ")"], [1, "rgba(255,255,255,0)"]]
+    }, { bias: -0.16 });
+  }
+
+  /* B — the die-cast classic: a long bonnet, a narrow painted roof ringed
+   * with chrome, deep tinted glass, and thick chrome bumpers, grille and
+   * mirrors.  Enamel is metal, so its highlight is a hard line, not a bloom. */
+  function paintCarDiecast(list, car, t, stl) {
+    if (car.hidden) return;
+    const truck = car.len === 3;
+    const L = truck ? 2.84 : 1.88;
+    const W = 0.78;
+    const horiz = car.dir === "H";
+    const paint = t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate;
+    const body = stl.body;
+    const chrome = body.chrome;
+    const chromeCss = cssOf(rgbOf(chrome));
+    const rock = car.shakeK ? Math.sin(car.shakeK * Math.PI * 7) * (1 - car.shakeK) * 0.10 : 0;
+    const cx = car.fx + (horiz ? 0 : rock);
+    const cz = car.fz + (horiz ? rock : 0);
+    const SEG = 4;
+    const TOP = 0.30, ROOF = 0.47;
+
+    function at(u, v, y) { return horiz ? [cx + u, y, cz + v] : [cx + v, y, cz + u]; }
+    function ctr(y) { return [cx, y, cz]; }
+    function sub(u0, v0) { return function (u, v, y) { return at(u0 + u, v0 + v, y); }; }
+
+    /* rubber under the sill */
+    loft(list, [
+      { y: 0.008, hl: L / 2 - 0.16, hw: W / 2 - 0.14, r: 0.07 },
+      { y: 0.072, hl: L / 2 - 0.05, hw: W / 2 - 0.04, r: 0.10 }
+    ], at, ctr, { seg: SEG, color: 0x171a1f, gloss: 0 });
+
+    /* the body: low and long, its shoulders curving over the wheels */
+    const secs = [
+      { y: 0.040, hl: L / 2 - 0.085, hw: W / 2 - 0.055, r: 0.06 },
+      { y: 0.095, hl: L / 2 - 0.040, hw: W / 2 - 0.020, r: 0.085 },
+      { y: 0.165, hl: L / 2 - 0.008, hw: W / 2 - 0.002, r: 0.115 },
+      { y: 0.240, hl: L / 2, hw: W / 2, r: 0.13 },
+      { y: TOP, hl: L / 2 - 0.040, hw: W / 2 - 0.045, r: 0.085 }
+    ];
+    const shade = [0.50, 0.30, 0.12, 0.01, -0.05];
+    loft(list, secs, at, ctr, {
+      seg: SEG, gloss: body.gloss * 0.55,
+      band: function (s) { return shade[s] > 0 ? darkenOf(paint, shade[s]) : lightenOf(paint, -shade[s]); },
+      bandGloss: function (s) { return s < 2 ? 0.06 : 0.14; }
+    });
+    cap(list, secs[secs.length - 1], at, paint, {
+      seg: SEG, hi: 0.04, lo: 0.32, stroke: "rgba(255,255,255,.14)"
+    });
+
+    /* the wheel arches: a dark scallop where the body meets the tyre */
+    const axles = truck ? [L * 0.33, -L * 0.20, -L * 0.35] : [L * 0.30, -L * 0.31];
+    const wheelHalf = 0.085, wheelLen = 0.28;
+    axles.forEach(function (off) {
+      [-1, 1].forEach(function (s) {
+        const vv = s * (W / 2 + 0.003);
+        const u0 = off - wheelLen * 0.62, u1 = off + wheelLen * 0.62;
+        pushFace(list, [
+          at(u0, vv, 0.050), at(u1, vv, 0.050),
+          at(u1, vv, 0.195), at(u0, vv, 0.195)
+        ], darkenOf(paint, 0.52), { bias: -0.07, alpha: 0.92 });
+        pushFace(list, [
+          at(u0, vv, 0.180), at(u1, vv, 0.180),
+          at(u1, vv, 0.202), at(u0, vv, 0.202)
+        ], lightenOf(paint, 0.22), { bias: -0.075, alpha: 0.45 });
+      });
+    });
+
+    /* wheels, with a chrome hub on the side that faces the room */
+    axles.forEach(function (off) {
+      [-1, 1].forEach(function (s) {
+        const v0 = s * (W / 2 - 0.050);
+        loft(list, [
+          { y: 0.020, hl: wheelLen / 2 - 0.02, hw: wheelHalf * 0.84, r: 0.035 },
+          { y: 0.105, hl: wheelLen / 2, hw: wheelHalf, r: 0.04 },
+          { y: 0.190, hl: wheelLen / 2 - 0.025, hw: wheelHalf * 0.86, r: 0.035 }
+        ], sub(off, v0), function (y) { return at(off, v0 - s * 0.12, y); }, { seg: 3, color: body.tyre, gloss: 0.16 });
+        carHub(list, at, off, v0 + s * (wheelHalf + 0.004), 0.105, 0.056, "rgba(188,196,208,.95)", -0.10);
+      });
+    });
+
+    /* the greenhouse: a raked glass box under a small painted roof */
+    const cabLen = truck ? L * 0.26 : L * 0.34;
+    const cabOff = truck ? L / 2 - cabLen / 2 - 0.17 : -L * 0.135;
+    const cabAt = sub(cabOff, 0);
+    const cabSecs = [
+      { y: TOP - 0.014, hl: cabLen / 2 + 0.030, hw: W / 2 - 0.070, r: 0.05 },
+      { y: TOP + 0.012, hl: cabLen / 2 + 0.004, hw: W / 2 - 0.088, r: 0.045 },
+      { y: ROOF - 0.055, hl: cabLen / 2 - 0.075, hw: W / 2 - 0.135, r: 0.04 },
+      { y: ROOF, hl: cabLen / 2 - 0.115, hw: W / 2 - 0.170, r: 0.035 }
+    ];
+    loft(list, cabSecs, cabAt, ctr, {
+      seg: SEG, gloss: 0.95,
+      band: function (s) { return s === 1 ? body.glass : paint; },
+      bandGloss: function (s) { return s === 1 ? 1.0 : 0.10; }
+    });
+    cap(list, cabSecs[3], cabAt, paint, { seg: SEG, hi: -0.04, lo: 0.40 });
+
+    /* the chrome rim around the roof panel */
+    const rl = cabLen / 2 - 0.185, rw = W / 2 - 0.235, ry = ROOF + 0.003, rt = 0.014;
+    [
+      [cabOff - rl, cabOff + rl, -rw, -rw + rt],
+      [cabOff - rl, cabOff + rl, rw - rt, rw],
+      [cabOff - rl, cabOff - rl + rt, -rw, rw],
+      [cabOff + rl - rt, cabOff + rl, -rw, rw]
+    ].forEach(function (q) {
+      pushFace(list, [
+        at(q[0], q[2], ry), at(q[1], q[2], ry), at(q[1], q[3], ry), at(q[0], q[3], ry)
+      ], chromeCss, { bias: -0.13, alpha: 0.45 });
+    });
+
+    /* the chrome rubbing strip low on the body, where a real one sits */
+    [-1, 1].forEach(function (s) {
+      const v = s * (W / 2 - 0.006);
+      pushFace(list, [
+        at(-L / 2 + 0.12, v, 0.120), at(L / 2 - 0.12, v, 0.120),
+        at(L / 2 - 0.12, v, 0.152), at(-L / 2 + 0.12, v, 0.152)
+      ], chromeCss, { bias: -0.06, alpha: 0.42 });
+    });
+
+    /* thick chrome bumpers with their guards */
+    [-1, 1].forEach(function (end) {
+      const uA = end > 0 ? L / 2 - 0.030 : -L / 2 - 0.052;
+      const uB = end > 0 ? L / 2 + 0.052 : -L / 2 + 0.030;
+      carBox(list, at, uA, uB, -W / 2 + 0.035, W / 2 - 0.035, 0.040, 0.122, chrome, 0.18);
+      [-1, 1].forEach(function (s) {
+        carBox(list, at, uA - 0.014, uB + 0.014, s * 0.085 - 0.028, s * 0.085 + 0.028, 0.026, 0.150, chrome, 0.15);
+      });
+    });
+
+    /* the radiator: a dark grille between round headlamps */
+    const noseU = L / 2 + 0.050;
+    pushFace(list, [
+      at(noseU, -0.215, 0.148), at(noseU, 0.215, 0.148), at(noseU, 0.215, 0.250), at(noseU, -0.215, 0.250)
+    ], "rgba(9,12,16,.85)", { bias: -0.07 });
+    for (let i = 0; i < 5; i++) {
+      const v = -0.175 + i * 0.0875;
+      pushFace(list, [
+        at(noseU + 0.002, v - 0.009, 0.152), at(noseU + 0.002, v + 0.009, 0.152),
+        at(noseU + 0.002, v + 0.009, 0.246), at(noseU + 0.002, v - 0.009, 0.246)
+      ], chromeCss, { bias: -0.09, alpha: 0.95 });
+    }
+    [-1, 1].forEach(function (s) {
+      carLens(list, at, noseU + 0.002, s * 0.288, 0.205, 0.055, "rgba(252,246,222,.95)", "rgba(255,255,255,1)", -0.10);
+      carLens(list, at, -L / 2 - 0.054, s * 0.285, 0.200, 0.042, "rgba(150,20,16,.95)", "rgba(255,120,90,.95)", -0.10);
+    });
+
+    /* wing mirrors on the front corners of the greenhouse */
+    const mirU = cabOff + cabLen / 2 + 0.012;
+    [-1, 1].forEach(function (s) {
+      carBox(list, at, mirU, mirU + 0.058, s * (W / 2 - 0.030), s * (W / 2 + 0.052), 0.300, 0.360, chrome, 0.9);
+    });
+
+    /* the pressed crease down the bonnet */
+    const creaseEnd = L / 2 - 0.095, creaseStart = cabOff + cabLen / 2 + 0.020;
+    pushFace(list, [
+      at(creaseStart, -0.013, TOP + 0.004), at(creaseEnd, -0.013, TOP + 0.004),
+      at(creaseEnd, 0.013, TOP + 0.004), at(creaseStart, 0.013, TOP + 0.004)
+    ], lightenOf(paint, 0.45), { bias: -0.12, alpha: 0.8 });
+
+    /* enamel is metal: one long, hard highlight down the bonnet */
+    carSheen(list, at, creaseStart - 0.06, L / 2 - 0.075, -W * 0.34, W * 0.06, TOP + 0.005, 0.30);
+
+    if (truck) {
+      /* a panelled van body behind the cab, ribbed with chrome rails */
+      const boxFront = cabOff - cabLen / 2 - 0.08, boxRear = -L / 2 + 0.06;
+      const bl = (boxFront - boxRear) / 2, bc = boxRear + bl, boxAt = sub(bc, 0);
+      const bSecs = [
+        { y: TOP - 0.02, hl: bl, hw: W / 2 - 0.020, r: 0.05 },
+        { y: 0.560, hl: bl, hw: W / 2 - 0.020, r: 0.05 },
+        { y: 0.598, hl: bl - 0.035, hw: W / 2 - 0.055, r: 0.04 }
+      ];
+      loft(list, bSecs, boxAt, ctr, { seg: 3, gloss: body.gloss * 0.6, band: function () { return paint; } });
+      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.20, lo: 0.22, stroke: "rgba(255,255,255,.16)" });
+      [-1, 1].forEach(function (s) {
+        carBox(list, at, bc - bl + 0.05, bc + bl - 0.05, s * (W / 2 - 0.052) - 0.011, s * (W / 2 - 0.052) + 0.011, 0.598, 0.616, chrome, 0.6);
+        const v = s * (W / 2 - 0.026);
+        pushFace(list, [
+          at(bc - bl + 0.06, v, 0.280), at(bc + bl - 0.06, v, 0.280),
+          at(bc + bl - 0.06, v, 0.308), at(bc - bl + 0.06, v, 0.308)
+        ], chromeCss, { bias: -0.06, alpha: 0.55 });
+      });
+    }
+
+    /* the hero wears its racing stripes over roof and bonnet */
+    if (car.id === HERO) {
+      [-0.10, 0.10].forEach(function (v) {
+        pushFace(list, [
+          at(cabOff - cabLen / 2 + 0.06, v - 0.032, ROOF + 0.004), at(cabOff + cabLen / 2 - 0.06, v - 0.032, ROOF + 0.004),
+          at(cabOff + cabLen / 2 - 0.06, v + 0.032, ROOF + 0.004), at(cabOff - cabLen / 2 + 0.06, v + 0.032, ROOF + 0.004)
+        ], stl.stripe, { bias: -0.14, alpha: 0.9 });
+        pushFace(list, [
+          at(creaseStart - 0.04, v - 0.032, TOP + 0.005), at(creaseEnd, v - 0.032, TOP + 0.005),
+          at(creaseEnd, v + 0.032, TOP + 0.005), at(creaseStart - 0.04, v + 0.032, TOP + 0.005)
+        ], stl.stripe, { bias: -0.14, alpha: 0.9 });
+      });
+    }
+  }
+
+  /* C — the toy-city brick: a puffy pastel block with a studded roof, a ring
+   * of dark glass around it, fat cream bumpers and chunky wheels. */
+  function paintCarBrick(list, car, t, stl) {
+    if (car.hidden) return;
+    const truck = car.len === 3;
+    const L = truck ? 2.84 : 1.88;
+    const W = 0.88;
+    const horiz = car.dir === "H";
+    const paint = t.cars[car.color] != null ? t.cars[car.color] : t.cars.slate;
+    const body = stl.body;
+    const trim = body.trim;
+    const rock = car.shakeK ? Math.sin(car.shakeK * Math.PI * 7) * (1 - car.shakeK) * 0.10 : 0;
+    const cx = car.fx + (horiz ? 0 : rock);
+    const cz = car.fz + (horiz ? rock : 0);
+    const SEG = 3;
+    const TOP = 0.315, ROOF = 0.500;
+
+    function at(u, v, y) { return horiz ? [cx + u, y, cz + v] : [cx + v, y, cz + u]; }
+    function ctr(y) { return [cx, y, cz]; }
+    function sub(u0, v0) { return function (u, v, y) { return at(u0 + u, v0 + v, y); }; }
+
+    /* the block: near-vertical walls, a flat top, soft corners */
+    const secs = [
+      { y: 0.045, hl: L / 2 - 0.070, hw: W / 2 - 0.055, r: 0.070 },
+      { y: 0.100, hl: L / 2 - 0.050, hw: W / 2 - 0.028, r: 0.080 },
+      { y: 0.180, hl: L / 2 - 0.035, hw: W / 2 - 0.012, r: 0.085 },
+      { y: 0.260, hl: L / 2 - 0.032, hw: W / 2 - 0.010, r: 0.085 },
+      { y: TOP, hl: L / 2 - 0.040, hw: W / 2 - 0.024, r: 0.075 }
+    ];
+    const shade = [0.38, 0.20, 0.08, 0.00, -0.05];
+    loft(list, secs, at, ctr, {
+      seg: SEG, gloss: body.gloss * 0.7,
+      band: function (s) { return shade[s] > 0 ? darkenOf(paint, shade[s]) : lightenOf(paint, -shade[s]); },
+      bandGloss: function (s) { return s < 2 ? 0.02 : body.gloss * 0.7; }
+    });
+    cap(list, secs[secs.length - 1], at, paint, {
+      seg: SEG, hi: 0.24, lo: 0.08, stroke: "rgba(255,255,255,.34)"
+    });
+
+    /* fat toy wheels, a light hub cap on the side that faces the room */
+    const axles = truck ? [L * 0.32, -L * 0.19, -L * 0.34] : [L * 0.29, -L * 0.30];
+    const wheelHalf = 0.105, wheelLen = 0.34;
+    axles.forEach(function (off) {
+      [-1, 1].forEach(function (s) {
+        const v0 = s * (W / 2 - 0.040);
+        loft(list, [
+          { y: 0.015, hl: wheelLen / 2 - 0.02, hw: wheelHalf * 0.86, r: 0.05 },
+          { y: 0.110, hl: wheelLen / 2, hw: wheelHalf, r: 0.055 },
+          { y: 0.215, hl: wheelLen / 2 - 0.02, hw: wheelHalf * 0.86, r: 0.05 }
+        ], sub(off, v0), function (y) { return at(off, v0 - s * 0.14, y); }, { seg: 4, color: body.tyre, gloss: 0.12 });
+        carHub(list, at, off, v0 + s * (wheelHalf + 0.006), 0.115, 0.068, "rgba(251,246,234,.96)", -0.11);
+      });
+    });
+
+    /* a drum of dark glass with a small pastel roof inside it */
+    const cabLen = truck ? L * 0.30 : L * 0.46;
+    const cabOff = truck ? L / 2 - cabLen / 2 - 0.16 : -L * 0.02;
+    const cabAt = sub(cabOff, 0);
+    const glassSecs = [
+      { y: TOP - 0.012, hl: cabLen / 2 + 0.045, hw: W / 2 - 0.065, r: 0.12 },
+      { y: TOP + 0.075, hl: cabLen / 2 + 0.030, hw: W / 2 - 0.080, r: 0.12 },
+      { y: ROOF - 0.030, hl: cabLen / 2 + 0.005, hw: W / 2 - 0.105, r: 0.12 }
+    ];
+    loft(list, glassSecs, cabAt, ctr, { seg: 5, gloss: 0.95, band: function () { return body.glass; } });
+    cap(list, glassSecs[2], cabAt, body.glassTop, { seg: 5, hi: 0.10, lo: 0.20 });
+    const roofSec = { y: ROOF, hl: cabLen / 2 - 0.055, hw: W / 2 - 0.150, r: 0.11 };
+    loft(list, [
+      { y: ROOF - 0.020, hl: roofSec.hl + 0.008, hw: roofSec.hw + 0.008, r: 0.11 },
+      roofSec
+    ], cabAt, ctr, { seg: 5, color: paint, gloss: body.gloss * 0.8 });
+    cap(list, roofSec, cabAt, paint, { seg: 5, hi: 0.28, lo: 0.06, stroke: "rgba(255,255,255,.40)" });
+
+    /* two studs on the cab roof of a car */
+    if (!truck) {
+      const studR = Math.min(roofSec.hw * 0.52, 0.095);
+      [-1, 1].forEach(function (s) {
+        carStud(list, at, cabOff + s * (roofSec.hl - studR - 0.015), 0, ROOF + 0.008, studR, 0.055, paint, brightenOf(paint, 0.30));
+      });
+    }
+
+    /* fat cream bumpers */
+    [-1, 1].forEach(function (end) {
+      const uA = end > 0 ? L / 2 - 0.045 : -L / 2 - 0.055;
+      const uB = end > 0 ? L / 2 + 0.055 : -L / 2 + 0.045;
+      carBox(list, at, uA, uB, -W / 2 + 0.035, W / 2 - 0.035, 0.040, 0.185, trim, 0.30);
+    });
+
+    /* big round lamps, white at the nose and red at the tail */
+    [-1, 1].forEach(function (s) {
+      carLens(list, at, L / 2 + 0.056, s * 0.275, 0.235, 0.052, "rgba(255,252,232,.96)", "rgba(255,255,255,1)", -0.10);
+      carLens(list, at, -L / 2 - 0.056, s * 0.275, 0.230, 0.046, "rgba(226,70,54,.95)", "rgba(255,150,120,.95)", -0.10);
+    });
+
+    if (truck) {
+      /* a brick bus body: a row of toy windows, four studs on the lid */
+      const boxFront = cabOff - cabLen / 2 - 0.07, boxRear = -L / 2 + 0.05;
+      const bl = (boxFront - boxRear) / 2, bc = boxRear + bl, boxAt = sub(bc, 0);
+      const bSecs = [
+        { y: TOP - 0.02, hl: bl, hw: W / 2 - 0.014, r: 0.055 },
+        { y: 0.560, hl: bl, hw: W / 2 - 0.014, r: 0.055 },
+        { y: 0.600, hl: bl - 0.030, hw: W / 2 - 0.045, r: 0.050 }
+      ];
+      loft(list, bSecs, boxAt, ctr, { seg: 3, gloss: body.gloss * 0.7, band: function () { return paint; } });
+      cap(list, bSecs[2], boxAt, paint, { seg: 3, hi: 0.26, lo: 0.08, stroke: "rgba(255,255,255,.34)" });
+      const winW = (bl * 2 - 0.26) / 3 - 0.05;
+      [-1, 1].forEach(function (s) {
+        const v = s * (W / 2 - 0.006);
+        for (let i = 0; i < 3; i++) {
+          const u0 = bc - bl + 0.13 + i * (bl * 2 - 0.26) / 3;
+          pushFace(list, [
+            at(u0, v, 0.360), at(u0 + winW, v, 0.360),
+            at(u0 + winW, v, 0.500), at(u0, v, 0.500)
+          ], body.glass, { bias: -0.05, alpha: 0.92 });
+        }
+      });
+      const sr = 0.095;
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+          carStud(list, at, bc + (i ? 1 : -1) * (bl * 0.34), (j ? 1 : -1) * 0.155, 0.606, sr, 0.060, paint, brightenOf(paint, 0.30));
+        }
+      }
+    }
+
+    /* the hero's stripes, in a toy white */
+    if (car.id === HERO) {
+      [-0.10, 0.10].forEach(function (v) {
+        pushFace(list, [
+          at(cabOff - roofSec.hl + 0.02, v - 0.030, ROOF + 0.006), at(cabOff + roofSec.hl - 0.02, v - 0.030, ROOF + 0.006),
+          at(cabOff + roofSec.hl - 0.02, v + 0.030, ROOF + 0.006), at(cabOff - roofSec.hl + 0.02, v + 0.030, ROOF + 0.006)
+        ], stl.stripe, { bias: -0.16, alpha: 0.92 });
+        pushFace(list, [
+          at(cabOff + roofSec.hl + 0.03, v - 0.030, TOP + 0.005), at(L / 2 - 0.10, v - 0.030, TOP + 0.005),
+          at(L / 2 - 0.10, v + 0.030, TOP + 0.005), at(cabOff + roofSec.hl + 0.03, v + 0.030, TOP + 0.005)
+        ], stl.stripe, { bias: -0.16, alpha: 0.92 });
+      });
     }
   }
 
@@ -3412,6 +3920,34 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
 
   /* average colour of what the canvas actually drew (a theme really changed
    * the picture only if these differ) */
+  /* the average colour of the pixels around one piece — how a check tells
+   * that the styles really build different cars, not just different trays */
+  function carAverage(index) {
+    if (!D.canvas) return null;
+    const car = S.cars[index];
+    if (!car) return null;
+    let px = null, py = null;
+    if (FLAT.on) {
+      const p = flatProject(car.fx, 0.50, car.fz);
+      if (p) { px = p[0] * (D.canvas.width / FLAT.w); py = p[1] * (D.canvas.height / FLAT.h); }
+    } else if (car.group && D.camera) {
+      const v = new THREE.Vector3(car.group.position.x, 0.50, car.group.position.z).project(D.camera);
+      px = (v.x * 0.5 + 0.5) * D.canvas.width;
+      py = (-v.y * 0.5 + 0.5) * D.canvas.height;
+    }
+    if (px == null || !isFinite(px) || !isFinite(py)) return null;
+    const box = Math.max(12, Math.round(Math.min(D.canvas.width, D.canvas.height) * 0.035));
+    const off = document.createElement("canvas");
+    off.width = box; off.height = box;
+    const g = off.getContext("2d");
+    g.drawImage(D.canvas, px - box / 2, py - box / 2, box, box, 0, 0, box, box);
+    const d = g.getImageData(0, 0, box, box).data;
+    let r = 0, gg = 0, b = 0, a = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; a += d[i + 3]; }
+    const n = d.length / 4;
+    return [Math.round(r / n), Math.round(gg / n), Math.round(b / n), Math.round(a / n)];
+  }
+
   function canvasAverage() {
     if (!D.canvas) return null;
     function sample() {
@@ -3987,6 +4523,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
       return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
     },
     canvasAverage: canvasAverage,
+    carAverage: carAverage,
     applyTheme: applyTheme,
     ready: function () { return !!D.ready; },
     touch: function () { wake(900); },

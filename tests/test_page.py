@@ -138,6 +138,25 @@ class MiniAppRuleTests(unittest.TestCase):
         for key in ("plastic:", "wood:", "city:"):
             self.assertIn(key, flat_part, f"the flat board needs its own {key[:-1]} palette")
 
+    def test_each_style_builds_its_own_car(self):
+        # the style is not only a tray colour: ABS miniature, die-cast classic
+        # and brick toy are drawn by three different painters in both boards
+        for name in ("function paintCarAbs(", "function paintCarDiecast(", "function paintCarBrick("):
+            self.assertIn(name, APP, f"the flat board needs {name[:-1]}")
+        self.assertIn('carKind: "abs"', APP)
+        self.assertIn('carKind: "diecast"', APP)
+        self.assertIn('carKind: "brick"', APP)
+        # chrome trim on the classic, studs on the brick, and both in 3D too
+        self.assertIn("function carStud(", APP)
+        self.assertIn("function carBox(", APP)
+        self.assertIn('kind === "diecast"', APP)
+        self.assertIn('kind === "brick"', APP)
+        self.assertIn("const kind = t.carKind || \"abs\"", APP)
+        # the enamel shelf and the pastel shelf are not the plastic shelf
+        pals = re.findall(r"cars: \{(.*?)\}", APP, re.S)
+        self.assertGreaterEqual(len(pals), 3)
+        self.assertEqual(len(set(pals)), 3, "each style must bring its own car colours")
+
     def test_a_tilt_is_possible_but_limited(self):
         self.assertIn("S.tilt", APP)
         self.assertIn("view.home.az - 0.34", APP, "the camera may only lean, never spin")

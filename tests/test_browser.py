@@ -183,6 +183,19 @@ class BoardCase(unittest.TestCase):
             self.assertEqual(page.evaluate("() => __rushhour.theme()"), key)
         return seen
 
+    def car_tones(self):
+        """The colour of the pixels around one piece in each style."""
+        page = self.page
+        page.evaluate("() => __rushhour.renderNow()")
+        seen = {}
+        for key in ("plastic", "wood", "city"):
+            page.evaluate("(k) => __rushhour.setTheme(k)", key)
+            page.wait_for_timeout(320)
+            page.evaluate("() => __rushhour.renderNow()")
+            page.wait_for_timeout(60)
+            seen[key] = page.evaluate("() => __rushhour.carAverage(0)")
+        return seen
+
     def assertPainted(self):
         avg = self.page.evaluate("() => __rushhour.canvasAverage()")
         self.assertIsNotNone(avg)
@@ -300,6 +313,18 @@ class FullWebGLTests(BoardCase):
                 self.assertNotEqual(a[:3], b[:3],
                                     f"{keys[i]} and {keys[j]} must not draw the same picture ({a} vs {b})")
 
+    def test_the_three_styles_build_different_cars(self):
+        self.fresh(0)
+        tones = self.car_tones()
+        for key, tone in tones.items():
+            self.assertIsNotNone(tone, f"{key} reported no car")
+        keys = list(tones)
+        for i in range(len(keys)):
+            for j in range(i + 1, len(keys)):
+                a, b = tones[keys[i]], tones[keys[j]]
+                diff = max(abs(a[c] - b[c]) for c in range(3))
+                self.assertGreater(diff, 6, f"{keys[i]} and {keys[j]} paint the same car ({a} vs {b})")
+
     def test_the_style_choice_survives_a_reload(self):
         page = self.page
         page.evaluate("() => { localStorage.removeItem('rh_theme'); __rushhour.setTheme('wood'); }")
@@ -395,6 +420,18 @@ class FlatBoardTests(BoardCase):
                 self.assertNotEqual(a[:3], b[:3],
                                     f"{keys[i]} and {keys[j]} must not draw the same picture ({a} vs {b})")
         self.assertEqual(self.page.evaluate("() => document.documentElement.getAttribute('data-theme')"), "city")
+
+    def test_the_flat_board_paints_a_different_car_in_each_style(self):
+        self.fresh(0)
+        tones = self.car_tones()
+        for key, tone in tones.items():
+            self.assertIsNotNone(tone, f"{key} reported no car")
+        keys = list(tones)
+        for i in range(len(keys)):
+            for j in range(i + 1, len(keys)):
+                a, b = tones[keys[i]], tones[keys[j]]
+                diff = max(abs(a[c] - b[c]) for c in range(3))
+                self.assertGreater(diff, 6, f"{keys[i]} and {keys[j]} paint the same car ({a} vs {b})")
 
     def test_the_flat_board_switches_style_without_losing_moves(self):
         page = self.page
