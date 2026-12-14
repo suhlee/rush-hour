@@ -2629,6 +2629,9 @@ const DATA = /*__PUZZLES__*/;
 
   function clearGL() {
     if (D.raf) { try { cancelAnimationFrame(D.raf); } catch (e) {} D.raf = 0; }
+    try { if (D.world) disposeWorld(); } catch (e) {}
+    if (D.envRT) { try { D.envRT.dispose(); } catch (e) {} D.envRT = null; }
+    D.pmrem = null;
     if (D.renderer) {
       try { D.renderer.dispose(); } catch (e) {}
       try { if (D.renderer.forceContextLoss) D.renderer.forceContextLoss(); } catch (e) {}
