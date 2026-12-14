@@ -126,7 +126,8 @@ docs/                       README 스크린샷
 
 ```bash
 python3 build.py                                  # 템플릿 + 데이터 + three.js → index.html
-python3 -m unittest discover -s tests -t . -v     # 35개(브라우저 있으면 52개)
+python3 -m unittest discover -s tests -t . -v     # 브라우저 없이 35개(브라우저 테스트는 건너뜀)
+                                                  # 브라우저 있으면 49개 전부
 ```
 
 테스트가 확인하는 것:
