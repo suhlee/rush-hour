@@ -67,7 +67,7 @@ button{font:inherit; color:inherit; border:0; background:none; cursor:pointer;}
 button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
 
 .wrap{
-  max-width:520px; margin:0 auto;
+  max-width:520px; margin:0 auto; overflow-x:clip;
   min-height:100dvh; display:flex; flex-direction:column; gap:8px;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);
 }
@@ -765,7 +765,9 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
               if (parent.has(nk)) continue;
               parent.set(nk, [stKey, i, sign * d]);
               if (i === 0 && ns[0] % SIZE === gate) {
-                return unwind(parent, nk);
+                const path = unwind(parent, nk);
+                hintCache.set(startKey, path);
+                return path;
               }
               next.push(ns);
             }
@@ -792,12 +794,10 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
   }
 
   function hintMove(cars) {
-    const key = cars.map(function (c) { return c.row * SIZE + c.col; }).join(",");
-    if (hintCache.has(key)) return hintCache.get(key);
+    /* the cache holds the whole shortest line (bfsSolve), so both the hint
+     * and __rushhour.solvePath can share one search for the same board */
     const path = bfsSolve(cars);
-    const first = path && path.length ? path[0] : null;
-    hintCache.set(key, first);
-    return first;
+    return path && path.length ? path[0] : null;
   }
 
   /* ======================================================================
@@ -3990,9 +3990,35 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     }, 1400);
   }
 
+  function probeGL(tier) {
+    /* A WebView that refuses WebGL answers null from getContext(); three.js
+     * would log a console error for every tier it tries.  Ask a throwaway
+     * canvas first with the same attributes and let the failed tier pass
+     * silently to the next one (and on to the 2.5D board). */
+    let probe = null;
+    try {
+      probe = document.createElement("canvas");
+      const attrs = {
+        antialias: !!tier.antialias, alpha: !!tier.alpha, stencil: !!tier.stencil,
+        depth: true, preserveDrawingBuffer: !!tier.preserve,
+        powerPreference: tier.power === "low-power" ? "low-power" : "default",
+        failIfMajorPerformanceCaveat: false
+      };
+      const ctx = probe.getContext("webgl2", attrs) || probe.getContext("webgl", attrs)
+        || probe.getContext("experimental-webgl", attrs);
+      if (!ctx) return false;
+      const lose = ctx.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function tryGL(tier, index) {
     const board = document.getElementById("board");
     if (!board || typeof THREE === "undefined") return false;
+    if (!probeGL(tier)) return false;
     const canvas = document.createElement("canvas");
     canvas.id = "gl";
     canvas.setAttribute("aria-label", "러시아워 3D 보드");
@@ -4352,7 +4378,7 @@ const DATA = {"game":"러시아워","boardSize":6,"exitRow":2,"parNote":"par = m
     el.hudMoves.textContent = String(S.moves);
     el.hudPar.textContent = String(S.level.par);
     paintStars(el.hudStars, starsFor(S.moves, S.level.par));
-    el.btnUndo.disabled = !S.history.length;
+    el.btnUndo.disabled = !S.history.length || S.won;
     paintProgress();
   }
 
